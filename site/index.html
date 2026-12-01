@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CBB Hype</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f07c22'/%3E%3Cpath d='M2 16h28M16 2v28M6.1 6.1c5.5 5.5 5.5 14.3 0 19.8M25.9 6.1c-5.5 5.5-5.5 14.3 0 19.8' fill='none' stroke='%231b1b1b' stroke-width='1.6'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1f3864">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -226,11 +228,127 @@ details.settings input { width: 72px; }
   input[type="search"] { min-width: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ================================================================ visual refresh */
+:root { --stripe: rgba(20, 26, 36, .028); --strong: #0b7a3b; --strong-bg: #d9f2e3; --lean: #1f4fa0; --lean-bg: #e5ecf8; --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --stripe: rgba(255,255,255,.025); --strong: #6fd59a; --strong-bg: #163322; --lean: #8db0ec; --lean-bg: #1d2a42; --shadow: none; } }
+:root[data-theme="dark"] { --stripe: rgba(255,255,255,.025); --strong: #6fd59a; --strong-bg: #163322; --lean: #8db0ec; --lean-bg: #1d2a42; --shadow: none; }
+
+/* header */
+.top { background: linear-gradient(100deg, var(--bar) 0%, color-mix(in srgb, var(--bar) 78%, #2b5cab) 100%); padding: 12px 20px; }
+.brand { display: flex; align-items: center; gap: 9px; font-size: 28px; }
+.brand .mark svg { width: 26px; height: 26px; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.fileinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; opacity: 1; }
+.upd { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,.12); font-weight: 600; font-size: 12.5px; }
+.upd i { width: 7px; height: 7px; border-radius: 50%; background: #fab219; }
+.upd.fresh i { background: #4fd27e; box-shadow: 0 0 0 3px rgba(79,210,126,.25); }
+.fi-meta { opacity: .75; font-size: 12.5px; }
+.panel { box-shadow: var(--shadow); }
+.panel h2 { font-size: 22px; }
+
+/* tables: striping, pinned columns, more-columns toggle */
+tbody tr:nth-child(even) { background: var(--stripe); }
+tbody tr:hover { background: var(--accent-soft); }
+th.stick, td.stick { position: sticky; z-index: 2; background: var(--panel); }
+th.stick { z-index: 3; }
+tbody tr:nth-child(even) td.stick { background: color-mix(in srgb, var(--panel) 97%, var(--ink)); }
+tbody tr:hover td.stick { background: var(--accent-soft); }
+.stick-edge { box-shadow: inset -1px 0 0 var(--line); }
+.tabletools { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
+.btn-sm { padding: 4px 10px; font-size: 12.5px; }
+
+/* game cards: scoreboard look */
+.game { padding: 0; gap: 0; overflow: hidden; box-shadow: var(--shadow); transition: border-color .12s, transform .12s; }
+.game:hover { transform: translateY(-1px); }
+.game > * { padding-left: 14px; padding-right: 14px; }
+.game .g-top { padding-top: 10px; padding-bottom: 8px; }
+.game.edgy { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.g-state { font: 700 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.g-state.final { color: var(--muted); }
+.g-state.live { color: #fff; background: #e34948; border-radius: 4px; padding: 3px 6px; }
+.g-tags { margin-left: auto; display: flex; gap: 6px; }
+.g-team { grid-template-columns: 30px 1fr auto; padding-top: 7px; padding-bottom: 7px; border-left: 4px solid var(--tc, transparent); padding-left: 10px !important; }
+.g-team + .g-team { border-top: 1px dashed var(--line); }
+.g-name { min-width: 0; }
+.g-sub { display: block; }
+.g-name .tname { font-weight: 600; font-size: 15px; }
+.g-sub { color: var(--muted); font-size: 11.5px; }
+.score { font-size: 28px; }
+.g-team.loss .tname { color: var(--muted); }
+.g-lines { margin: 0; padding-top: 10px; padding-bottom: 10px; background: var(--stripe); border-top: 1px solid var(--line); }
+.g-res { padding-top: 8px; padding-bottom: 10px; border-top: 1px solid var(--line); }
+
+/* team page banner */
+.t-banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 24px; align-items: flex-end; margin: 0 -16px 16px; padding: 20px 20px 18px;
+  background: linear-gradient(120deg, var(--tb) 0%, color-mix(in srgb, var(--tb) 72%, #000) 100%); color: var(--tbi); }
+.t-banner h2 { font: 700 40px/1 var(--display); margin: 2px 0 10px; text-transform: uppercase; letter-spacing: .01em; }
+.t-eyebrow { font-size: 12px; opacity: .85; text-transform: uppercase; letter-spacing: .05em; }
+.t-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.t-chip { padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: color-mix(in srgb, var(--tbi) 16%, transparent); }
+.t-chip.strong { background: var(--tbi); color: var(--tb); }
+.t-next { text-align: right; }
+.t-next-opp { font: 700 22px/1.15 var(--display); text-transform: uppercase; margin: 2px 0; }
+.panel:has(> .controls + .t-banner) { overflow: hidden; }
+.pbar .fill.good { background: var(--good); }
+.pbar .fill.bad { background: var(--neg); }
+
+/* picks: today's cards */
+.hero-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.hcard { border: 1px solid var(--line); border-top: 4px solid var(--lean); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; background: var(--panel); box-shadow: var(--shadow); }
+.hcard.strong { border-top-color: var(--strong); }
+.hcard .h-top { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.hcard .h-top .pill { margin-right: auto; }
+.pill.strong { background: var(--strong-bg); color: var(--strong); }
+.pill.lean { background: var(--lean-bg); color: var(--lean); }
+.hcard .h-call { font: 700 26px/1.05 var(--display); text-transform: uppercase; }
+.hcard .h-game { font-size: 13px; color: var(--muted); }
+.meter { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.meter .bar { height: 8px; border-radius: 99px; background: var(--even-bg); position: relative; overflow: hidden; }
+.meter .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--lean); }
+.hcard.strong .meter .bar i { background: var(--strong); }
+.meter .bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--muted); opacity: .6; }
+.hcard .h-why { font-size: 12px; color: var(--muted); }
+.stat-strip { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-top: 14px; }
+.stat-strip .tile .v { font-size: 24px; }
+.v.good { color: var(--good); } .v.bad { color: var(--bad); }
+details.fold { border-top: 1px solid var(--line); padding-top: 12px; }
+.panel > details.fold:first-child { border-top: 0; padding-top: 0; }
+details.fold > summary { cursor: pointer; font: 600 16px/1.2 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--muted); list-style: none; display: flex; align-items: center; gap: 8px; }
+details.fold > summary::before { content: "▸"; transition: transform .15s; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+details.fold > summary:hover { color: var(--ink); }
+details.fold[open] > summary { margin-bottom: 12px; }
+.empty-note { color: var(--muted); padding: 14px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
+
+/* loading skeleton */
+.skel { display: grid; gap: 14px; }
+.skel i { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--even-bg) 0%, var(--line) 50%, var(--even-bg) 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite linear; }
+.skel-h { height: 26px; width: 40%; }
+.skel-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.skel-card { height: 120px; }
+.skel-row { height: 16px; }
+.skel-row.short { width: 60%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* phones: tabs become a bottom bar */
+@media (max-width: 640px) {
+  .brand { font-size: 22px; }
+  .tabs { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 20; border-top: 1px solid var(--line); border-bottom: 0; padding: 0 4px env(safe-area-inset-bottom);
+    box-shadow: 0 -4px 14px rgba(0,0,0,.08); }
+  .tabs a { padding: 15px 11px 13px; font-size: 14px; border-bottom: 0; border-top: 3px solid transparent; }
+  .tabs a[aria-current="page"] { border-top-color: var(--accent); }
+  body { padding-bottom: 64px; }
+  .t-banner h2 { font-size: 32px; }
+  .t-next { text-align: left; }
+  .hcard .h-call { font-size: 24px; }
+  .btn, .seg button, select, input[type="date"] { min-height: 38px; }
+  .mv-side { position: static; }
+}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1 class="brand">CBB <span>Hype</span></h1>
+  <h1 class="brand"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f07c22"/><path d="M2 16h28M16 2v28M6.1 6.1c5.5 5.5 5.5 14.3 0 19.8M25.9 6.1c-5.5 5.5-5.5 14.3 0 19.8" fill="none" stroke="#1b1b1b" stroke-width="1.6"/></svg></span>CBB <span>Hype</span></h1>
   <div class="fileinfo" id="fileinfo">Loading…</div>
 </header>
 <nav class="tabs" id="tabs" aria-label="Views">
@@ -356,6 +474,7 @@ const TEAM_COLS = {
   adjNet: ["Adj Net", num], netRk: ["Net Rk", num], srs: ["SRS", num], adjO: ["Adj O", num], oRk: ["O Rk", num],
   adjD: ["Adj D", num], dRk: ["D Rk", num], pace: ["Pace", num], efg: ["eFG%", num], oefg: ["Opp eFG%", num],
   to: ["TO%", num], oto: ["Opp TO%", num], orb: ["ORB%", num], oorb: ["Opp ORB%", num], games: ["Games", num], mascot: ["Mascot", str],
+  color: ["Color", v => /^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v) : null],
 };
 const GAME_COLS = {
   date: ["Date", dateKey], min: ["Time (ET)", minutesOf], team: ["Team", str], conf: ["Conference", str], site: ["Site", str],
@@ -579,6 +698,14 @@ function atsSummary(rows) {
 }
 
 /* ---------------------------------------------------------------- shared UI bits */
+/** A team's primary color (from the API), or null. */
+function teamColor(name) { return S.teamBy.get(name)?.color || null; }
+/** Black or white, whichever reads better on this background color. */
+function inkOn(hex) {
+  const c = String(hex || "").replace("#", ""); if (c.length !== 6) return "#fff";
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? "#141a24" : "#fff";
+}
 function teamLink(name, cls) {
   if (!name) return el("span", { text: DASH });
   if (!S.teamBy.has(name)) return el("span", { class: cls || "", text: name });
@@ -599,22 +726,55 @@ function seg(options, value, onpick, label) {
     options.map(o => el("button", { type: "button", "aria-pressed": String(o === value), text: o, onclick: () => onpick(o) })));
 }
 
-/** Sortable table. cols: {key, label, get(row), fmt(v,row)?, r?:right-align, cell(row)?:Node, title?} */
-function sortTable({ cols, rows, sort, onSort, onRow, maxH }) {
-  const col = cols.find(c => c.key === sort.key) || cols[0];
+/** Background shade for a stat cell: green when the value is good nationally, red when it's bad. */
+function heat(k, v) {
+  const pc = percentile(k, v);
+  if (pc == null || PCT_BY[k]?.neutral) return null;
+  const d = Math.abs(pc - 0.5) * 2;               // 0 at the median, 1 at the extremes
+  if (d < 0.15) return null;
+  return `background: color-mix(in srgb, ${pc > 0.5 ? "var(--good-bg)" : "var(--bad-bg)"} ${Math.round(35 + d * 65)}%, transparent)`;
+}
+/** Keep the columns marked `stick` pinned on the left while the table scrolls sideways. */
+function pinColumns(wrap) {
+  requestAnimationFrame(() => {
+    const ths = [...wrap.querySelectorAll("thead th")];
+    ths.forEach((th, i) => {
+      if (!th.classList.contains("stick")) return;
+      const left = th.offsetLeft + "px";
+      th.style.left = left;
+      for (const row of wrap.querySelectorAll("tbody tr")) { const td = row.children[i]; if (td) td.style.left = left; }
+    });
+    const last = ths.filter(th => th.classList.contains("stick")).pop();
+    if (last) { const i = ths.indexOf(last); last.classList.add("stick-edge"); for (const row of wrap.querySelectorAll("tbody tr")) row.children[i]?.classList.add("stick-edge"); }
+  });
+}
+/** Sortable table. cols: {key, label, get(row), fmt(v,row)?, r?:right-align, cell(row)?:Node, title?, stick?: pin on the left, heat?: stat key for shading, more?: hidden until "More columns"} */
+function sortTable({ cols, rows, sort, onSort, onRow, maxH, moreKey }) {
+  const showMore = moreKey ? !!(S.moreCols || {})[moreKey] : true;
+  const allCols = cols;
+  cols = cols.filter(c => showMore || !c.more);
+  const col = allCols.find(c => c.key === sort.key) || cols[0];
   const sorted = [...rows].sort((a, b) => {
     const x = col.get(a), y = col.get(b);
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
     return (typeof x === "string" ? x.localeCompare(y) : x - y) * sort.dir;
   });
+  const cls = c => [c.r ? "r" : "", c.stick ? "stick" : ""].filter(Boolean).join(" ") || null;
   const thead = el("thead", null, el("tr", null, cols.map(c => el("th", {
-    class: c.r ? "r" : "", scope: "col", title: c.title,
+    class: cls(c), scope: "col", title: c.title,
     "aria-sort": c.key === col.key ? (sort.dir > 0 ? "ascending" : "descending") : null,
   }, c.noSort ? c.label : el("button", { type: "button", onclick: () => onSort(c.key) }, c.label, c.key === col.key ? (sort.dir > 0 ? " ▲" : " ▼") : "")))));
   const tbody = el("tbody", null, sorted.map((r, i) => el("tr", { class: onRow ? "click" : "", onclick: onRow ? () => onRow(r) : null },
-    cols.map(c => el("td", { class: c.r ? "r" : "" }, c.cell ? c.cell(r, i) : (c.fmt ? c.fmt(c.get(r), r) : (c.get(r) ?? DASH)))))));
+    cols.map(c => el("td", { class: cls(c), style: c.heat ? heat(c.heat, c.get(r)) : null }, c.cell ? c.cell(r, i) : (c.fmt ? c.fmt(c.get(r), r) : (c.get(r) ?? DASH)))))));
   const wrap = el("div", { class: "tablewrap" }, el("table", null, thead, tbody));
   if (maxH) wrap.style.maxHeight = maxH;
+  if (cols.some(c => c.stick)) pinColumns(wrap);
+  if (moreKey && allCols.some(c => c.more)) {
+    const n = allCols.filter(c => c.more).length;
+    const btn = el("button", { class: "btn btn-sm", type: "button", text: showMore ? "Fewer columns" : `More columns (${n})`,
+      onclick: () => { S.moreCols = { ...(S.moreCols || {}), [moreKey]: !showMore }; render.keepScroll = true; render(); } });
+    return el("div", { class: "tablebox" }, el("div", { class: "tabletools" }, btn), wrap);
+  }
   return wrap;
 }
 function toggleSort(state, key, defaultDir = -1) { if (state.sort === key) state.dir *= -1; else { state.sort = key; state.dir = defaultDir; } render(); }
@@ -627,7 +787,8 @@ function viewEmpty(root, err) {
     err ? el("div", { class: "drop" }, el("h2", { text: "Couldn't load today's data" }), el("p", { class: "error", text: err }),
       el("p", { text: "The daily update writes the data this site reads. If this keeps happening, check the latest run under the repo's Actions tab." }),
       el("button", { class: "btn", type: "button", text: "Try again", onclick: () => location.reload() }))
-      : el("p", { class: "muted", text: "Loading the latest data…" })));
+      : el("div", { class: "skel", "aria-label": "Loading the latest data", role: "status" },
+        el("i", { class: "skel-h" }), el("div", { class: "skel-cards" }, [0, 1, 2, 3].map(() => el("i", { class: "skel-card" }))), el("i", { class: "skel-row" }), el("i", { class: "skel-row" }), el("i", { class: "skel-row short" }))));
 }
 
 /* ---- shared date controls */
@@ -674,10 +835,10 @@ function gameCard(g) {
   const h = S.teamBy.get(g.home), a = S.teamBy.get(g.away);
   const p = project(g.home, g.away, g.neutral), e = edgesFor(g, p);
   const homeWon = g.final && g.homePts > g.awayPts;
-  const teamRow = (name, conf, t, pts, won, prefix) => el("div", { class: "g-team" + (g.final ? (won ? " win" : " loss") : "") },
+  const teamRow = (name, conf, t, pts, won, prefix) => el("div", { class: "g-team" + (g.final ? (won ? " win" : " loss") : ""), style: teamColor(name) ? `--tc:${teamColor(name)}` : null },
     el("span", { class: "rk num", text: t?.netRk ? "#" + t.netRk : "" }),
-    el("span", null, prefix ? el("span", { class: "muted", text: prefix + " " }) : null, teamLink(name, "tname"), el("span", { class: "cf", text: conf || "" }),
-      t && hasLines(t.atsAll) ? el("span", { class: "cf", title: "Record against the spread", text: ` · ATS ${t.atsAll.atsRec}` }) : null),
+    el("span", { class: "g-name" }, prefix ? el("span", { class: "muted", text: prefix + " " }) : null, teamLink(name, "tname"),
+      el("span", { class: "g-sub" }, conf || "", t && hasLines(t.atsAll) ? el("span", { title: "Record against the spread", text: ` · ATS ${t.atsAll.atsRec}` }) : null)),
     el("span", { class: "score num", text: g.final ? pts : "" }));
   const lines = el("dl", { class: "g-lines" },
     el("div", null, el("dt", { text: "Line" }), el("dd", null, favText(g, e.line) ?? DASH,
@@ -697,10 +858,15 @@ function gameCard(g) {
     if (e.spread != null && Math.abs(e.spread) >= 0.5) res.append(resultPill(`Spread edge: ${e.spreadSide} ${Math.abs(e.spread).toFixed(1)}`, "edge"));
     if (e.total != null && Math.abs(e.total) >= 1) res.append(resultPill(`${e.totalSide} ${Math.abs(e.total).toFixed(1)}`, "edge"));
   }
-  const tags = [g.neutral ? "Neutral" : null, g.confGame ? "Conference" : null, g.final ? "Final" : (g.status && g.status !== "Scheduled" ? g.status : null)].filter(Boolean);
+  const live = !g.final && /progress|half|live/i.test(g.status || "");
+  const odd = !g.final && !live && g.status && !/^scheduled$/i.test(g.status) ? g.status : null;   // postponed, canceled, ...
+  const state = g.final ? el("span", { class: "g-state final", text: "Final" }) : live ? el("span", { class: "g-state live", text: "Live" })
+    : el("span", { class: "g-state", text: odd || fmtTime(g.min) });
+  const tags = [g.neutral ? "Neutral" : null, g.confGame ? "Conference" : null].filter(Boolean);
   const open = () => goMatchup(g.away, g.home, g.neutral ? "neutral" : "b", g.id);
-  return el("article", { class: "game", tabindex: "0", "aria-label": `${g.away} at ${g.home}`, onclick: open, onkeydown: ev => { if (ev.key === "Enter") open(); } },
-    el("div", { class: "g-top" }, el("span", { class: "time num", text: fmtTime(g.min) }), tags.map(t => el("span", { class: "tag", text: t }))),
+  const edgy = !g.final && ((e.spread != null && Math.abs(e.spread) >= 3) || (e.total != null && Math.abs(e.total) >= 5));
+  return el("article", { class: "game" + (edgy ? " edgy" : "") + (g.final ? " done" : ""), tabindex: "0", "aria-label": `${g.away} at ${g.home}`, onclick: open, onkeydown: ev => { if (ev.key === "Enter") open(); } },
+    el("div", { class: "g-top" }, state, g.final ? el("span", { class: "muted num", text: fmtTime(g.min) }) : null, el("span", { class: "g-tags" }, tags.map(t => el("span", { class: "tag", text: t })))),
     teamRow(g.away, g.awayConf, a, g.awayPts, g.final && !homeWon, null),
     teamRow(g.home, g.homeConf, h, g.homePts, homeWon, g.neutral ? "vs" : "@"),
     lines, res.childNodes.length ? res : null);
@@ -923,8 +1089,8 @@ function viewModel(root) {
     el("p", { class: "sub", text: "Click a row for the full matchup. ATS columns are each team's season record against the spread; L5 is the last five games." }),
     sortTable({
       cols: [
-        { key: "time", label: "Time", get: r => r.g.min, fmt: v => fmtTime(v) },
-        { key: "game", label: "Game", get: r => r.g.home, cell: r => el("span", null, teamLink(r.g.away), el("span", { class: "muted", text: r.g.neutral ? " vs " : " @ " }), teamLink(r.g.home)) },
+        { key: "time", label: "Time", stick: true, get: r => r.g.min, fmt: v => fmtTime(v) },
+        { key: "game", label: "Game", stick: true, get: r => r.g.home, cell: r => el("span", null, teamLink(r.g.away), el("span", { class: "muted", text: r.g.neutral ? " vs " : " @ " }), teamLink(r.g.home)) },
         { key: "line", label: "Line", get: r => r.e.line, fmt: (v, r) => favText(r.g, v) ?? DASH },
         { key: "model", label: "Model", get: r => r.p?.margin, fmt: (v, r) => v == null ? DASH : `${v >= 0 ? r.g.home : r.g.away} ${Math.abs(v).toFixed(1)}` },
         { key: "spreadEdge", label: "Spread edge", get: r => r.e.spread == null ? null : Math.abs(r.e.spread), cell: r => r.e.spread == null ? el("span", { class: "muted", text: DASH }) : el("span", null, `${r.e.spreadSide} ${Math.abs(r.e.spread).toFixed(1)}`, edgeBar(r.e.spread)) },
@@ -933,16 +1099,16 @@ function viewModel(root) {
         { key: "mt", label: "Model total", r: true, get: r => r.p?.total, fmt: v => v == null ? DASH : v.toFixed(1) },
         { key: "totalEdge", label: "Total edge", get: r => r.e.total == null ? null : Math.abs(r.e.total), cell: r => r.e.total == null ? el("span", { class: "muted", text: DASH }) : el("span", null, `${r.e.totalSide} ${Math.abs(r.e.total).toFixed(1)}`, edgeBar(r.e.total, 8)) },
         { key: "ou", label: "O/U %", r: true, get: r => r.e.ouProb, fmt: fpct0 },
-        { key: "win", label: "Win %", get: r => r.p ? Math.max(r.p.winH, 1 - r.p.winH) : null, fmt: (v, r) => v == null ? DASH : `${r.p.winH >= 0.5 ? r.g.home : r.g.away} ${fpct0(v)}` },
-        { key: "ml", label: "ML value", get: r => r.e.mlEdge, fmt: (v, r) => v == null || v < 0.005 ? DASH : `${r.e.mlSide} +${(v * 100).toFixed(1)}%`, title: "Model win % minus the moneyline's no-vig win %" },
-        { key: "atsA", label: "ATS away", get: r => r.pa.all.coverPct, cell: r => atsCell(r.pa.all) },
-        { key: "atsH", label: "ATS home", get: r => r.ph.all.coverPct, cell: r => atsCell(r.ph.all) },
-        { key: "l5", label: "L5 ATS (A / H)", get: r => r.pa.l5.coverPct, fmt: (v, r) => `${hasLines(r.pa.l5) ? r.pa.l5.atsRec : DASH} / ${hasLines(r.ph.l5) ? r.ph.l5.atsRec : DASH}` },
+        { key: "win", label: "Win %", more: true, get: r => r.p ? Math.max(r.p.winH, 1 - r.p.winH) : null, fmt: (v, r) => v == null ? DASH : `${r.p.winH >= 0.5 ? r.g.home : r.g.away} ${fpct0(v)}` },
+        { key: "ml", label: "ML value", more: true, get: r => r.e.mlEdge, fmt: (v, r) => v == null || v < 0.005 ? DASH : `${r.e.mlSide} +${(v * 100).toFixed(1)}%`, title: "Model win % minus the moneyline's no-vig win %" },
+        { key: "atsA", label: "ATS away", more: true, get: r => r.pa.all.coverPct, cell: r => atsCell(r.pa.all) },
+        { key: "atsH", label: "ATS home", more: true, get: r => r.ph.all.coverPct, cell: r => atsCell(r.ph.all) },
+        { key: "l5", label: "L5 ATS (A / H)", more: true, get: r => r.pa.l5.coverPct, fmt: (v, r) => `${hasLines(r.pa.l5) ? r.pa.l5.atsRec : DASH} / ${hasLines(r.ph.l5) ? r.ph.l5.atsRec : DASH}` },
         { key: "res", label: "Result", get: r => r.g.final ? 1 : 0, cell: r => r.g.final ? el("span", { text: `${r.g.awayPts}-${r.g.homePts}` }) : el("span", { class: "muted", text: "" }) },
       ],
       rows, sort: { key: sortState.sort, dir: sortState.dir },
       onSort: k => toggleSort(sortState, k, ["time", "game", "line"].includes(k) ? 1 : -1),
-      onRow: r => goMatchup(r.g.away, r.g.home, r.g.neutral ? "neutral" : "b", r.g.id),
+      onRow: r => goMatchup(r.g.away, r.g.home, r.g.neutral ? "neutral" : "b", r.g.id), moreKey: "model",
     })));
 }
 
@@ -962,9 +1128,21 @@ function viewTeam(root) {
   root.append(head);
   if (!t) { head.append(el("p", { class: "muted", text: "Pick a team to see its profile." })); return; }
   const rows = S.byTeam.get(t.name) || [];
+  const bg = t.color || "var(--bar)", ink = t.color ? inkOn(t.color) : "#fff";
+  const upNext = rows.find(r => r.result == null && r.date && r.date >= todayET());
   head.append(
-    el("div", { class: "t-head" }, el("h2", { text: t.name }),
-      el("span", { class: "meta" }, `${t.conf || ""} · ${t.rec || DASH} overall · ${t.confRec || DASH} conference`, t.mascot ? ` · ${t.mascot}` : "")),
+    el("div", { class: "t-banner", style: `--tb:${bg};--tbi:${ink}` },
+      el("div", { class: "t-banner-main" },
+        el("div", { class: "t-eyebrow", text: [t.conf, t.mascot].filter(Boolean).join(" · ") }),
+        el("h2", { text: t.name }),
+        el("div", { class: "t-chips" },
+          t.netRk ? el("span", { class: "t-chip strong", text: `#${t.netRk} nationally` }) : null,
+          el("span", { class: "t-chip", text: `${t.rec || "0-0"} overall` }),
+          el("span", { class: "t-chip", text: `${t.confRec || "0-0"} conference` }),
+          hasLines(t.atsAll) ? el("span", { class: "t-chip", text: `${t.atsAll.atsRec} ATS` }) : null)),
+      upNext ? el("div", { class: "t-next" }, el("div", { class: "t-eyebrow", text: "Next game" }),
+        el("div", { class: "t-next-opp" }, upNext.site === "Away" ? "@ " : "vs ", upNext.opp, upNext.site === "Neutral" ? " (N)" : ""),
+        el("div", { class: "t-eyebrow", text: `${dateLabel(upNext.date)} · ${fmtTime(upNext.min)}` })) : null),
     el("div", { class: "tiles" },
       tile("Adj Net", fs1(t.adjNet), t.netRk ? `${ordinal(t.netRk)} nationally` : ""),
       tile("Adj Offense", f1(t.adjO), t.oRk ? `${ordinal(t.oRk)}` : ""),
@@ -1054,7 +1232,7 @@ function pbar(k, v) {
   const p = PCT_BY[k], pc = percentile(k, v);
   return el("div", { class: "pbar" }, el("span", { text: p.label }),
     el("div", { class: "track", role: "img", "aria-label": pc == null ? "no data" : `better than ${fpct0(pc)} of teams` },
-      el("div", { class: "fill", style: `width:${pc == null ? 0 : Math.max(2, pc * 100)}%` })),
+      el("div", { class: "fill" + (pc == null ? "" : pc >= 0.67 ? " good" : pc <= 0.33 ? " bad" : ""), style: `width:${pc == null ? 0 : Math.max(2, pc * 100)}%` })),
     el("span", { class: "val num" }, p.fmt(v), el("small", { text: pc == null ? "" : ` · ${Math.round(pc * 100)}th` })));
 }
 function atsSiteLine(rows, site) {
@@ -1248,27 +1426,27 @@ function viewRankings(root) {
     el("span", { class: "muted", text: plural(rows.length, "team") }));
   const table = sortTable({
     cols: [
-      { key: "netRk", label: "Rk", r: true, get: t => t.netRk },
-      { key: "name", label: "Team", get: t => t.name, cell: t => teamLink(t.name) },
+      { key: "netRk", label: "Rk", r: true, stick: true, get: t => t.netRk },
+      { key: "name", label: "Team", stick: true, get: t => t.name, cell: t => teamLink(t.name) },
       { key: "conf", label: "Conf", get: t => t.conf },
       { key: "winPct", label: "Record", get: t => t.winPct, fmt: (v, t) => t.rec || DASH },
       { key: "confPct", label: "Conf", get: t => t.confPct, fmt: (v, t) => t.confRec || DASH },
-      { key: "adjNet", label: "Adj Net", r: true, get: t => t.adjNet, fmt: fs1 },
-      { key: "adjO", label: "Adj O", r: true, get: t => t.adjO, fmt: f1 },
-      { key: "oRk", label: "O Rk", r: true, get: t => t.oRk },
-      { key: "adjD", label: "Adj D", r: true, get: t => t.adjD, fmt: f1 },
-      { key: "dRk", label: "D Rk", r: true, get: t => t.dRk },
-      { key: "srs", label: "SRS", r: true, get: t => t.srs, fmt: fs1 },
+      { key: "adjNet", label: "Adj Net", r: true, heat: "adjNet", get: t => t.adjNet, fmt: fs1 },
+      { key: "adjO", label: "Adj O", r: true, heat: "adjO", get: t => t.adjO, fmt: f1 },
+      { key: "oRk", label: "O Rk", r: true, more: true, get: t => t.oRk },
+      { key: "adjD", label: "Adj D", r: true, heat: "adjD", get: t => t.adjD, fmt: f1 },
+      { key: "dRk", label: "D Rk", r: true, more: true, get: t => t.dRk },
+      { key: "srs", label: "SRS", r: true, heat: "srs", get: t => t.srs, fmt: fs1 },
       { key: "pace", label: "Pace", r: true, get: t => t.pace, fmt: f1 },
-      { key: "efg", label: "eFG%", r: true, get: t => t.efg, fmt: f1 },
-      { key: "oefg", label: "Opp eFG%", r: true, get: t => t.oefg, fmt: f1 },
-      { key: "to", label: "TO%", r: true, get: t => t.to, fmt: f1 },
-      { key: "orb", label: "ORB%", r: true, get: t => t.orb, fmt: f1 },
+      { key: "efg", label: "eFG%", r: true, heat: "efg", more: true, get: t => t.efg, fmt: f1 },
+      { key: "oefg", label: "Opp eFG%", r: true, heat: "oefg", more: true, get: t => t.oefg, fmt: f1 },
+      { key: "to", label: "TO%", r: true, heat: "to", more: true, get: t => t.to, fmt: f1 },
+      { key: "orb", label: "ORB%", r: true, heat: "orb", more: true, get: t => t.orb, fmt: f1 },
       { key: "cover", label: "ATS", r: true, get: t => t.atsAll.coverPct, fmt: (v, t) => t.atsAll.c + t.atsAll.m ? `${t.atsAll.atsRec}` : DASH, title: "Against-the-spread record (sorts by cover %)" },
     ],
     rows, sort: { key: R.sort, dir: R.dir },
     onSort: k => toggleSort(R, k, ["netRk", "oRk", "dRk", "name", "conf", "adjD", "to", "oefg"].includes(k) ? 1 : -1),
-    onRow: t => goTeam(t.name),
+    onRow: t => goTeam(t.name), moreKey: "rankings",
   });
   root.append(scatterPanel, el("section", { class: "panel" }, el("h3", { text: "All teams" }), controls, table));
   requestAnimationFrame(() => scatter(box, R.conf));
@@ -1394,7 +1572,7 @@ function viewAts(root) {
     controls,
     sortTable({
       cols: [
-        { key: "name", label: "Team", get: r => r.t.name, cell: r => teamLink(r.t.name) },
+        { key: "name", label: "Team", stick: true, get: r => r.t.name, cell: r => teamLink(r.t.name) },
         { key: "conf", label: "Conf", get: r => r.t.conf },
         { key: "g", label: "Games", r: true, get: r => r.g },
         { key: "c", label: "ATS", r: true, get: r => r.c, fmt: (v, r) => r.atsRec },
@@ -1414,9 +1592,10 @@ function fileInfo() {
   if (!S.loaded) { box.textContent = lastErr ? "Data unavailable" : "Loading…"; return; }
   const when = S.file?.updated ? new Date(S.file.updated) : null;
   const whenKey = when ? new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(when) : null;
-  box.replaceChildren(el("b", { text: "Updated" }),
-    when ? ` ${when.toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} ET` : " —",
-    ` · ${plural(S.teams.length, "team")} · ${plural(S.games.size, "game")}`,
+  const fresh = whenKey && whenKey >= todayET();
+  box.replaceChildren(el("span", { class: "upd" + (fresh ? " fresh" : "") }, el("i", { "aria-hidden": "true" }), "Updated ",
+      when ? `${when.toLocaleString("en-US", { timeZone: "America/New_York", ...(fresh ? {} : { weekday: "short", month: "short", day: "numeric" }), hour: "numeric", minute: "2-digit" })} ET` : "—"),
+    el("span", { class: "fi-meta", text: `${plural(S.teams.length, "team")} · ${plural(S.games.size, "game")}` }),
     ...(whenKey && whenKey < todayET() ? [el("span", { class: "stale", title: "Today's daily update hasn't run yet", text: "Not updated today" })] : []));
 }
 function currentView() { const h = location.hash.slice(1); return VIEWS[h] ? h : (S.modelInfo ? "picks" : "games"); }
@@ -1632,53 +1811,71 @@ render.keepScroll = true;
       [...METHODS, "All methods"].map(m => h("option", { value: m, text: m === "All methods" ? "All methods side by side" : m, selected: m === UI.method })));
     const types = h("div", { class: "seg", role: "group", "aria-label": "Bet type" },
       ["Spread", "Total", "Both"].map(t => h("button", { type: "button", "aria-pressed": String(UI.type === t), text: t === "Spread" ? "Spreads" : t === "Total" ? "Totals" : "Both", onclick: () => { UI.type = t; render(); } })));
-    root.append(h("section", { class: "panel" },
-      h("h2", { text: `Picks · ${dlabel(date)}` }),
-      h("p", { class: "sub", text: all ? "Every method's call on each game. Bold = cleared the pick bar." : ABOUT[UI.method] }),
+    /* header: title, controls, then today's picks as cards with the season in stat tiles */
+    const mine = ofType.filter(r => all || r.method === UI.method);
+    const dayPicks = day.filter(r => r.tier && (all || r.method === UI.method))
+      .sort((a, b) => (b.tier === "Strong") - (a.tier === "Strong") || (b.conf ?? 0) - (a.conf ?? 0));
+    const season = record(mine), thru7 = record(mine.filter(r => r.date <= date && r.date > shift(date, -7))), dayR = record(mine.filter(r => r.date === date));
+    const uCls = u => u > 0.05 ? " good" : u < -0.05 ? " bad" : "";
+    const statTile = (k, v, s, cls) => h("div", { class: "tile" }, h("div", { class: "k", text: k }), h("div", { class: "v num" + (cls || ""), text: v }), h("div", { class: "s", text: s || "" }));
+    const hero = h("section", { class: "panel" },
+      h("h2", { text: `${date === t0 ? "Today's picks" : "Picks"} · ${dlabel(date)}` }),
+      h("p", { class: "sub", text: all ? "Every method's picks for this day. Expand the games below to compare their calls side by side." : ABOUT[UI.method] }),
       h("div", { class: "controls" },
         h("label", null, "Method", sel), types,
         h("button", { class: "btn", type: "button", text: "‹ Prev", "aria-label": "Previous day", onclick: () => setDate(shift(date, -1)) }),
         h("input", { type: "date", value: date, "aria-label": "Date", onchange: e => e.target.value && setDate(e.target.value) }),
         h("button", { class: "btn", type: "button", text: "Next ›", "aria-label": "Next day", onclick: () => setDate(shift(date, 1)) }),
-        h("button", { class: "btn", type: "button", text: "Today", onclick: () => setDate(t0) }),
-        all ? null : h("label", null, h("input", { type: "checkbox", checked: UI.onlyPicks || null, onchange: e => { UI.onlyPicks = e.target.checked; render(); } }), "Picks only")),
-      h("p", { class: "sub", text: `Pick bar: ${pct(LEAN)} (Lean), ${pct(STRONG)} (Strong); 52.4% breaks even at −110. Graded at the closing line. Each day uses only games played before it.` +
-        (manualOn() ? " Model + Trends, Trends and Consensus are using YOUR manual trend weights." : "") })));
+        date === t0 ? null : h("button", { class: "btn", type: "button", text: "Today", onclick: () => setDate(t0) })),
+      dayPicks.length ? h("div", { class: "hero-cards" }, dayPicks.map(r => heroCard(r, all)))
+        : h("div", { class: "empty-note" }, date > t0 ? "No picks yet for this day. Lines may not be posted until the morning of the game."
+          : `Nothing cleared the pick bar${all ? "" : " for " + UI.method} on this day. `,
+          !day.length ? (() => { const near = M.dates.filter(d => d >= t0)[0] || M.dates[M.dates.length - 1];
+            return near && near !== date ? h("button", { class: "linkish", type: "button", text: `Jump to ${dlabel(near)}`, onclick: () => setDate(near) }) : null; })() : null),
+      h("div", { class: "stat-strip" },
+        statTile("Season", season.n ? season.text : "—", all ? "all methods" : UI.method),
+        statTile("Win %", pct(season.pct), "52.4% breaks even"),
+        statTile("Units", season.n ? sgn(season.units) : "—", "1 unit per pick at −110", uCls(season.units)),
+        statTile("Last 7 days", thru7.n ? thru7.text : "—", thru7.n ? `${sgn(thru7.units)} units` : "no graded picks", uCls(thru7.units)),
+        statTile(date === t0 ? "Today" : "This day", dayR.n ? dayR.text : `${dayPicks.length} pick${dayPicks.length === 1 ? "" : "s"}`,
+          dayR.n ? `${sgn(dayR.units)} units` : dayPicks.length ? "not graded yet" : "", uCls(dayR.units))),
+      h("p", { class: "sub", style: "margin:12px 0 0", text: `Lean = ${pct(LEAN)}+ model chance, Strong = ${pct(STRONG)}+. Graded at the closing line; each day uses only games played before it.` +
+        (manualOn() ? " Model + Trends, Trends and Consensus are using YOUR manual trend weights." : "") }));
+    root.append(h("div", { class: "mv-layout" }, hero, daySidebar(rows, date, setDate)));
 
-    /* records */
+    /* every game this day, folded away */
+    const gamesBox = h("div");
+    if (!day.length) gamesBox.append(h("p", { class: "muted", text: "No games with lines on this day." }));
+    else if (all) gamesBox.append(compareTable(day));
+    else {
+      let list = day.filter(r => r.method === UI.method);
+      if (UI.onlyPicks) list = list.filter(r => r.tier);
+      list.sort((a, b) => (b.tier ? 1 : 0) - (a.tier ? 1 : 0) || (b.conf ?? 0) - (a.conf ?? 0));
+      gamesBox.append(h("div", { class: "controls" }, h("label", null, h("input", { type: "checkbox", checked: UI.onlyPicks || null, onchange: e => { UI.onlyPicks = e.target.checked; render.keepScroll = true; render(); } }), "Picks only")));
+      gamesBox.append(list.length ? singleTable(list) : h("p", { class: "muted", text: "This method has no numbers for this day (it may need more finished games, or Torvik was unreachable)." }));
+    }
+    const nGames = new Set(day.map(r => r.id + r.type)).size;
+    root.append(h("section", { class: "panel" }, fold("games", `Every game this day · ${nGames} line${nGames === 1 ? "" : "s"}`, gamesBox)));
+
+    /* method comparison, folded away */
     const recRows = METHODS.map(m => {
-      const mine = ofType.filter(r => r.method === m);
-      return { m, season: record(mine), dayR: record(mine.filter(r => r.date === date)), thru: record(mine.filter(r => r.date <= date)) };
+      const mm = ofType.filter(r => r.method === m);
+      return { m, season: record(mm), dayR: record(mm.filter(r => r.date === date)), thru: record(mm.filter(r => r.date <= date)) };
     });
     const recTable = h("div", { class: "tablewrap" }, h("table", null,
       h("thead", null, h("tr", null, ["Method", "Season", "Win %", "Units", "Through this date", "This date"].map((c, i) => h("th", { class: i && i !== 1 && i !== 4 && i !== 5 ? "r" : "", text: c })))),
       h("tbody", null, recRows.map(r => h("tr", { class: "click", style: r.m === UI.method ? "font-weight:600" : null, onclick: () => { UI.method = r.m; render(); } },
         h("td", { text: r.m }), h("td", { text: r.season.n ? r.season.text : "—" }), h("td", { class: "r", text: pct(r.season.pct) }),
-        h("td", { class: "r", text: r.season.n ? sgn(r.season.units) : "—" }), h("td", { text: r.thru.n ? `${r.thru.text} (${sgn(r.thru.units)})` : "—" }),
+        h("td", { class: "r" + (r.season.units > 0.05 ? " pos-t" : r.season.units < -0.05 ? " neg-t" : ""), text: r.season.n ? sgn(r.season.units) : "—" }),
+        h("td", { text: r.thru.n ? `${r.thru.text} (${sgn(r.thru.units)})` : "—" }),
         h("td", { text: r.dayR.n ? `${r.dayR.text} (${sgn(r.dayR.units)})` : "—" }))))));
-    root.append(h("section", { class: "panel" }, h("h3", { text: `Records · ${UI.type === "Both" ? "spreads and totals" : UI.type === "Spread" ? "spreads" : "totals"}` }),
-      h("p", { class: "sub", text: "Only picks that cleared the bar count. Click a method to switch to it. Under ~200 picks, a record is mostly luck; compare methods over weeks, not days." }), recTable));
-
-    /* games for the date, with the day's record in a sidebar beside them */
-    const games = h("section", { class: "panel" }, h("h3", { text: "Games" }));
-    root.append(h("div", { class: "mv-layout" }, games, daySidebar(rows, date, setDate)));
-    if (!day.length) {
-      const near = M.dates.find(d => d > date) || M.dates.filter(d => d < date).pop();
-      games.append(h("p", { class: "muted" }, "No games with lines for this method on this day. ",
-        near ? h("button", { class: "linkish", type: "button", text: `Jump to ${dlabel(near)}`, onclick: () => setDate(near) }) : null));
-    } else if (all) games.append(compareTable(day));
-    else {
-      let list = day.filter(r => r.method === UI.method);
-      if (UI.onlyPicks) list = list.filter(r => r.tier);
-      list.sort((a, b) => (b.tier ? 1 : 0) - (a.tier ? 1 : 0) || (b.conf ?? 0) - (a.conf ?? 0));
-      if (!list.length) games.append(h("p", { class: "muted", text: UI.onlyPicks ? "Nothing cleared the bar for this method today." : "This method has no numbers for this day (it may need more finished games, or Torvik was unreachable)." }));
-      else games.append(singleTable(list));
-    }
+    root.append(h("section", { class: "panel" }, fold("records", `Compare methods · ${UI.type === "Both" ? "spreads and totals" : UI.type === "Spread" ? "spreads" : "totals"}`,
+      h("p", { class: "sub", text: "Only picks that cleared the bar count. Click a method to switch to it. Under ~200 picks, a record is mostly luck; compare methods over weeks, not days." }), recTable)));
 
     root.append(trendPanel());
     if (oldPicks) {
       const box = h("div");
-      const det = h("details", { class: "settings", open: UI.oldOpen || null, ontoggle: e => { UI.oldOpen = e.target.open; if (UI.oldOpen && !box.childNodes.length) { const y = scrollY; oldPicks(box); scrollTo(0, y); } } },
+      const det = h("details", { class: "fold", open: UI.oldOpen || null, ontoggle: e => { UI.oldOpen = e.target.open; if (UI.oldOpen && !box.childNodes.length) { const y = scrollY; oldPicks(box); scrollTo(0, y); } } },
         h("summary", { text: "Original pick engine (its picks, track record and what it has learned)" }), box);
       root.append(h("section", { class: "panel" }, det));
       if (UI.oldOpen) oldPicks(box);
@@ -1706,7 +1903,7 @@ render.keepScroll = true;
       const rc = record(picks), pending = picks.filter(r => !["W", "L", "P"].includes(r.result)).length;
       side.append(h("div", { class: "mv-head" },
         h("div", { class: "k", text: `${m} · ${typeWord}` }),
-        h("div", { class: "mv-big num" + (rc.n ? " mv-" + kind(rc.units) : ""), text: rc.n ? rc.text : picks.length ? "0-0" : "—" }),
+        picks.length ? h("div", { class: "mv-big num" + (rc.n ? " mv-" + kind(rc.units) : ""), text: rc.n ? rc.text : "0-0" }) : null,
         h("div", { class: "sub", style: "margin:0", text: rc.n
           ? `${pct(rc.pct)} wins · ${sgn(rc.units)} units` + (pending ? ` · ${pending} pending` : "")
           : picks.length ? `${plural(picks.length, "pick")}, none graded yet`
@@ -1756,10 +1953,16 @@ render.keepScroll = true;
         h("span", { class: "num", text: g.length ? `${w}-${l}${pu ? "-" + pu : ""} (${sgn(u)})` : `${plural(log.length, "pick")} pending` }))));
     }
     if (pickList) side.append(pickList);
+    if (matchMedia("(max-width: 900px)").matches) {
+      const det = h("details", { class: "fold", open: UI.sideOpen || null, ontoggle: e => { UI.sideOpen = e.target.open; } },
+        h("summary", { text: "Splits, last 7 days, every method" }), ...[...side.childNodes].slice(1));
+      side.replaceChildren(side.firstChild, det);
+    }
     return side;
   }
   if (!document.getElementById("mv-style")) document.head.append(h("style", { id: "mv-style", text: `
 .mv-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+.pos-t { color: var(--good); font-weight: 600; } .neg-t { color: var(--bad); font-weight: 600; }
 .mv-side { position: sticky; top: 52px; max-height: calc(100vh - 64px); overflow-y: auto; }
 .mv-side-top { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; text-align: center; margin-bottom: 12px; }
 .mv-side-top .btn { padding: 4px 10px; }
@@ -1783,9 +1986,27 @@ render.keepScroll = true;
 .mv-row:hover span:first-child, .mv-row.on span:first-child { color: var(--ink); font-weight: 600; }
 @media (max-width: 900px) {
   .mv-layout { grid-template-columns: 1fr; }
-  .mv-side { position: static; max-height: none; order: -1; }
+  .mv-side { position: static; max-height: none; }
 }` }));
 
+  function fold(key, title, ...kids) {
+    UI.folds = UI.folds || {};
+    return h("details", { class: "fold", open: UI.folds[key] || null, ontoggle: e => { UI.folds[key] = e.target.open; if (e.target.open) e.target.querySelectorAll(".tablewrap").forEach(w => w.scrollLeft = 0); } },
+      h("summary", { text: title }), ...kids);
+  }
+  function heroCard(r, showMethod) {
+    const strong = r.tier === "Strong", graded = ["W", "L", "P"].includes(r.result);
+    const open = () => typeof goMatchup === "function" && goMatchup(r.away, r.home, r.neutral ? "neutral" : "b", r.id);
+    const fill = Math.max(0, Math.min(100, (r.conf - 0.5) / 0.15 * 100)), even = (110 / 210 - 0.5) / 0.15 * 100;
+    return h("article", { class: "hcard" + (strong ? " strong" : ""), tabindex: "0", style: "cursor:pointer", onclick: open, onkeydown: e => { if (e.key === "Enter") open(); } },
+      h("div", { class: "h-top" }, pill(r.tier, strong ? "strong" : "lean"), h("span", { text: showMethod ? `${r.method} · ${r.type}` : r.type }),
+        h("span", { class: "num", text: tfmt(r.min) }), graded ? resPill(r.result) : null),
+      h("div", { class: "h-call", text: r.pick }),
+      h("div", { class: "h-game", text: `${r.away} ${r.neutral ? "vs" : "@"} ${r.home}` + (r.hp != null ? ` · ${r.ap}-${r.hp}` : "") }),
+      h("div", { class: "meter", title: "Model chance to win the bet (the tick is break-even at −110)" },
+        h("div", { class: "bar" }, h("i", { style: `width:${fill}%` }), h("b", { style: `left:${even}%` })), h("b", { class: "num", text: pct(r.conf) })),
+      detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null);
+  }
   function gameCell(r) {
     const open = () => typeof goMatchup === "function" && goMatchup(r.away, r.home, r.neutral ? "neutral" : "b", r.id);
     return h("button", { class: "linkish", type: "button", onclick: open, text: `${r.away} ${r.neutral ? "vs" : "@"} ${r.home}` });
@@ -1828,7 +2049,7 @@ render.keepScroll = true;
   /* ---- trend weights panel */
   function trendPanel() {
     const man = M.manual;
-    const det = h("details", { class: "settings", open: UI.trendOpen || null, ontoggle: e => { UI.trendOpen = e.target.open; } },
+    const det = h("details", { class: "fold", open: UI.trendOpen || null, ontoggle: e => { UI.trendOpen = e.target.open; } },
       h("summary", { text: `Trend weights · ${manualOn() ? "MANUAL" : "learned"}` }));
     det.append(h("p", { class: "sub", text: "Each weight is how many percentage points of confidence a factor adds at a coin flip (+ favors that side: the underdog, the home team, the over). Learned weights re-fit every day from earlier games. Switch to Manual to set your own: the page recalculates right away (in this browser only). To make the daily update use them too, Export trend_settings.json and add it to the repo's state/ folder. The Model's own weight always stays learned." }),
       manualOn() ? h("p", { class: "sub", style: "color:var(--bad)", text: "Heads up: manual weights are applied to past days too, using what you know now. If you tune them by looking at these records, the records will flatter your settings. Judge manual weights on games after you set them." }) : null,

@@ -25,11 +25,18 @@ def get_conferences():
     return {c.get("abbreviation"): c.get("name") for c in data if c.get("abbreviation")}
 
 
+def hex_color(v):
+    """'#0C2340' / '0c2340' -> '#0c2340'; anything else -> None."""
+    v = str(v or "").strip().lstrip("#")
+    return f"#{v.lower()}" if len(v) == 6 and all(c in "0123456789abcdefABCDEF" for c in v) else None
+
+
 def get_teams(season):
     data = api.get("/teams", season=season)
     return pd.DataFrame([{"TeamID": t.get("id"), "Team": t.get("school"), "Mascot": t.get("mascot"),
-                          "Conference": t.get("conference")} for t in data],
-                        columns=["TeamID", "Team", "Mascot", "Conference"])
+                          "Conference": t.get("conference"),
+                          "Color": hex_color(t.get("primaryColor") or t.get("color"))} for t in data],
+                        columns=["TeamID", "Team", "Mascot", "Conference", "Color"])
 
 
 def get_season_stats(season):
@@ -315,7 +322,7 @@ def as_percent(series):
 TEAM_COLS = ["Team", "Conference", "Record", "W", "L", "Win %", "Conf Record", "Conf W", "Conf L", "Conf Win %",
              "Home Rec", "Home +/-", "Away Rec", "Away +/-", "Neutral Rec", "Neutral +/-", "Best Win", "Worst Loss",
              "Adj Net", "Net Rk", "SRS", "Adj O", "O Rk", "Adj D", "D Rk", "Pace",
-             "eFG%", "Opp eFG%", "TO%", "Opp TO%", "ORB%", "Opp ORB%", "Games", "Mascot", "TeamID"]
+             "eFG%", "Opp eFG%", "TO%", "Opp TO%", "ORB%", "Opp ORB%", "Games", "Mascot", "Color", "TeamID"]
 
 
 def build(season=None):
