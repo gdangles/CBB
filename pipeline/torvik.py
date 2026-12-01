@@ -55,6 +55,19 @@ SKED_COLS = [
 ]
 
 
+# A projection only counts for a game if it was downloaded before the game and at most
+# this many days ahead of it (older ones miss injuries, form and rating changes).
+MAX_AGE_DAYS = 2
+
+
+def usable(games):
+    """Only the rows that are honest pre-game projections, fresh enough to use."""
+    if games is None or not len(games) or "Saved" not in games:
+        return games.iloc[0:0] if games is not None else games
+    age = (pd.to_datetime(games["Date"]) - pd.to_datetime(games["Saved"])).dt.days
+    return games[age.between(0, MAX_AGE_DAYS)]
+
+
 def fetch(filename):
     r = requests.get(f"{BASE}/{filename}", timeout=60, headers=HEADERS)
     head = r.text[:400].lower()
@@ -183,7 +196,7 @@ def match_games(sked, namer, wb):
 
 
 GAME_COLS = ["GameID", "Date", "Away", "Home", "Neutral", "Torvik Home Pts", "Torvik Away Pts",
-             "Torvik Home Margin", "Torvik Total", "Torvik Home Win %", "Torvik Prediction"]
+             "Torvik Home Margin", "Torvik Total", "Torvik Home Win %", "Torvik Prediction", "Saved"]
 
 
 def load_cache():
@@ -191,22 +204,25 @@ def load_cache():
         return pd.DataFrame(columns=GAME_COLS)
     df = pd.read_csv(config.TORVIK_GAMES, dtype={"GameID": str})
     df["Date"] = pd.to_datetime(df["Date"]).dt.date
+    df["Saved"] = pd.to_datetime(df["Saved"]).dt.date if "Saved" in df else None
     return df
 
 
-def merge_cache(cache, fresh, today):
+def merge_cache(cache, fresh, today, finished=()):
     """
     Keep the projection Torvik made BEFORE each game. Torvik's file keeps updating its numbers
-    for games already played, so for those the saved (pre-game) copy wins. Games from today
-    on take the fresh numbers.
+    for games already played, so for those the saved (pre-game) copy wins. Unplayed games take
+    the fresh numbers, stamped with the day they were downloaded ("Saved").
     """
     if fresh is None or not len(fresh):
         return cache
     fresh = fresh.copy()
     fresh["GameID"] = fresh["GameID"].astype(str)
+    fresh["Saved"] = today
+    fresh = fresh[~fresh["GameID"].isin(set(finished)) & (fresh["Date"] >= today)]
     if not len(cache):
         return fresh[GAME_COLS]
-    keep_old = cache[cache["Date"] < today]
+    keep_old = cache[(cache["Date"] < today) | cache["GameID"].isin(set(finished))]
     new = fresh[~fresh["GameID"].isin(set(keep_old["GameID"]))]
     out = pd.concat([keep_old, new], ignore_index=True)[GAME_COLS]
     return out.drop_duplicates("GameID", keep="first").sort_values(["Date", "GameID"]).reset_index(drop=True)
@@ -238,10 +254,15 @@ def run(season, teams, schedule):
     except Exception as e:
         print(f"Torvik: game predictions skipped ({e})")
     cache = load_cache()
-    games = merge_cache(cache, fresh, config.today_et())
+    done = schedule.loc[schedule["Result"].notna() & schedule["GameID"].notna(), "GameID"].map(lambda v: str(int(v)))
+    games = merge_cache(cache, fresh, config.today_et(), set(done))
     if len(games):
         config.TORVIK_GAMES.parent.mkdir(parents=True, exist_ok=True)
         games.to_csv(config.TORVIK_GAMES, index=False)
     if not len(fresh):
-        print(f"  using {len(games)} saved Torvik projections (newest game {games['Date'].max() if len(games) else '-'})")
-    return ratings, games
+        newest = games["Saved"].max() if len(games) and "Saved" in games else None
+        print(f"  Torvik download failed - using saved projections (last downloaded {newest}). "
+              f"Games more than {MAX_AGE_DAYS} days past that get no Torvik numbers.")
+    ok = usable(games)
+    print(f"  {len(ok)} games have a usable pre-game Torvik projection")
+    return ratings, ok

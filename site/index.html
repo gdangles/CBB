@@ -1654,7 +1654,7 @@ render.keepScroll = true;
     "Model": "Team ratings vs the line. Confidence = how often the model's past disagreements with the line actually came true.",
     "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement; for totals: high/low totals and total movement).",
     "Trends": "Trend factors alone, no team ratings. Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
-    "Torvik": "Torvik's projected score vs the line. Missing on days Torvik's site couldn't be reached.",
+    "Torvik": "Torvik's projected score vs the line. Only uses projections downloaded before tip-off and at most 2 days ahead, so it's blank when Torvik's site couldn't be reached.",
     "Consensus": "A pick only when 2+ of Model, Trends and Torvik lean the same way at 52%+ and none leans the other way. Model + Trends doesn't vote because it overlaps the others.",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
