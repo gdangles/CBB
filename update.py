@@ -73,6 +73,8 @@ def main(argv):
                 "Picks": export.table(engine["picks"]),
                 "Pick Log": export.table(engine["pick_log"]),
                 "Model": export.table(engine["model"]),
+                "Torvik": export.table(None if tr_games is None or not len(tr_games) else tr_games[[c for c in
+                    ["GameID", "Torvik Home Margin", "Torvik Total", "Torvik Home Win %", "Torvik Prediction", "SavedAt"] if c in tr_games]]),
             },
         }),
         "methods.json": export.write("methods.json", {

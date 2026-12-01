@@ -38,6 +38,10 @@ FACTORS = {
 PP_PER_LOGIT = 25.0
 INDEPENDENT = ("Model", "Trends", "Torvik")
 AGREE = 0.52
+# Until Torvik has this many graded games with honest pre-game numbers, its learned confidence
+# means little, so it picks on the size of its disagreement with the line instead ("Unproven").
+TORVIK_PROVEN = 300
+UNPROVEN_GAP = {"spread": 3.0, "total": 4.0}
 
 
 def sigmoid(z):
@@ -267,6 +271,7 @@ def run(teams, schedule, log, torvik_games):
             if len(tr) >= 50:
                 learned["Trends"] = fit_logistic(F_tr, y)
             okt = tr[tcol].notna().to_numpy()
+            torvik_proven = okt.sum() >= TORVIK_PROVEN
             if okt.sum() >= 50:
                 learned["Torvik"] = fit_logistic(gap_of(tr[okt], tcol)[:, None], y[okt])
             weights_latest[kind] = {"date": d.isoformat(), "n": len(tr), **{m: w.tolist() for m, w in learned.items()}}
@@ -289,9 +294,21 @@ def run(teams, schedule, log, torvik_games):
                         float(sigmoid(learned["Model + Trends"] @ np.r_[gm, fv]))
                 if "Trends" in learned:
                     probs["Trends"] = float(sigmoid((man_w if manual else learned["Trends"]) @ fv))
-                if "Torvik" in learned and gt is not None:
-                    probs["Torvik"] = float(sigmoid(learned["Torvik"][0] * gt))
-                probs["Consensus"] = consensus(probs)
+                raw_t = None                       # Torvik vs the line in points (+ = likes home / over)
+                if pd.notna(r[tcol]):
+                    raw_t = float(r[tcol] + r[line_col]) if kind == "spread" else float(r[tcol] - r[line_col])
+                votes = dict(probs)
+                if raw_t is not None:
+                    p_t = float(sigmoid(learned["Torvik"][0] * gt)) if "Torvik" in learned else 0.5
+                    if torvik_proven:
+                        probs["Torvik"] = votes["Torvik"] = p_t
+                    else:
+                        # pick the side Torvik likes; show the learned chance for that side
+                        likes_home = raw_t > 0 or (raw_t == 0 and p_t >= 0.5)
+                        probs["Torvik"] = max(p_t, 0.5 + 1e-6) if likes_home else min(p_t, 0.5 - 1e-6)
+                        if abs(raw_t) >= UNPROVEN_GAP[kind]:       # a big gap is a vote in Consensus
+                            votes["Torvik"] = max(AGREE, probs["Torvik"]) if likes_home else min(1 - AGREE, probs["Torvik"])
+                probs["Consensus"] = consensus(votes)
 
                 fin = bool(r["final"])
                 xval = r[x_col] if fin else np.nan
@@ -316,6 +333,8 @@ def run(teams, schedule, log, torvik_games):
                         side = "over" if side_home else "under"
                         text = f"{side.title()} {r['tclose']:.1f}"
                     t = tier(conf)
+                    if meth == "Torvik" and not torvik_proven:
+                        t = "Unproven" if raw_t is not None and abs(raw_t) >= UNPROVEN_GAP[kind] else ""
                     res, u = "Pending", None
                     if fin and not pd.isna(xval):
                         s = 1 if side_home else -1
@@ -330,6 +349,7 @@ def run(teams, schedule, log, torvik_games):
                         "Model Value": r[mcol] if meth in ("Model", "Model + Trends") else (r[tcol] if meth == "Torvik" else None),
                         "Model Source": r["model_src"] if meth in ("Model", "Model + Trends") else None,
                         "Home Pts": r["hp"] if fin else None, "Away Pts": r["ap"] if fin else None,
+                        "Torvik Gap": None if raw_t is None else round(raw_t if side_home else -raw_t, 1),
                     })
 
     picks = pd.DataFrame(rows)

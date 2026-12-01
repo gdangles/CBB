@@ -318,6 +318,13 @@ details.fold > summary::before { content: "▸"; transition: transform .15s; }
 details.fold[open] > summary::before { transform: rotate(90deg); }
 details.fold > summary:hover { color: var(--ink); }
 details.fold[open] > summary { margin-bottom: 12px; }
+.g-torvik { padding-top: 8px; padding-bottom: 8px; border-top: 1px solid var(--line); font-size: 13px; }
+.g-torvik b { font: 700 12px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--warn); margin-right: 2px; }
+.g-torvik small { color: var(--muted); }
+.pill.torvik, .pill.unproven { background: var(--warn-bg); color: var(--warn); }
+.hcard.unproven { border-top-color: var(--warn); }
+.hcard.unproven .meter .bar i { background: var(--warn); }
+.tv-strong { font-weight: 700; color: var(--warn); }
 .empty-note { color: var(--muted); padding: 14px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
 
 /* loading skeleton */
@@ -529,6 +536,8 @@ function loadData(wb, meta) {
   S.lgD = avg(...teams.map(t => t.adjD)) ?? S.lgO;
   S.lgPace = avg(...teams.map(t => t.pace)) ?? 68;
   S.picks = (sheetRows(wb, "Picks", "Pick") || []).map(pickRow);
+  S.torvik = new Map((sheetRows(wb, "Torvik", "GameID") || []).map(r => [String(r["GameID"]),
+    { margin: num(r["Torvik Home Margin"]), total: num(r["Torvik Total"]), win: num(r["Torvik Home Win %"]), pred: str(r["Torvik Prediction"]), at: str(r["SavedAt"]) }]));
   S.pickLog = (sheetRows(wb, "Pick Log", "Pick") || []).map(pickRow);
   S.modelInfo = null;
   const mi = sheetRows(wb, "Model", "Parameter");
@@ -639,6 +648,16 @@ function project(homeName, awayName, neutral) {
 function modelMargin(homeName, awayName, neutral) { const p = project(homeName, awayName, neutral); return p ? p.margin : null; }
 const implied = ml => ml < 0 ? -ml / (-ml + 100) : 100 / (ml + 100);
 /** Model vs market for one game. spread > 0 means the model likes the home side more than the line does. */
+/** Torvik's projection for a game vs its line: gap > 0 = Torvik likes the home side (or the over) more than the line. */
+function torvikFor(g) {
+  const t = g && S.torvik ? S.torvik.get(String(g.id)) : null;
+  if (!t || t.margin == null) return null;
+  const line = g.spread ?? g.openSpread, tl = g.ou ?? g.openOu;
+  const o = { ...t, fav: t.margin >= 0 ? g.home : g.away, by: Math.abs(t.margin) };
+  if (line != null) { o.gap = t.margin + line; o.side = o.gap >= 0 ? g.home : g.away; }
+  if (tl != null && t.total != null) { o.tgap = t.total - tl; o.tside = o.tgap >= 0 ? "Over" : "Under"; }
+  return o;
+}
 function edgesFor(g, p) {
   const o = { line: g.spread ?? g.openSpread, tl: g.ou ?? g.openOu };
   if (!p) return o;
@@ -846,6 +865,10 @@ function gameCard(g) {
     el("div", null, el("dt", { text: "Total" }), el("dd", { class: "num", text: e.tl != null ? e.tl.toFixed(1) : DASH })),
     el("div", null, el("dt", { text: "Model" }), el("dd", null, p == null ? DASH : `${p.margin >= 0 ? g.home : g.away} by ${Math.abs(p.margin).toFixed(1)}`,
       p ? el("small", { text: ` · ${p.total.toFixed(0)} total` }) : null)));
+  const tv = torvikFor(g);
+  const tvRow = tv ? el("div", { class: "g-torvik", title: tv.pred ? "Torvik: " + tv.pred : null },
+    el("b", { text: "Torvik" }), ` ${tv.fav} by ${tv.by.toFixed(1)}`, tv.total != null ? el("small", { text: ` · ${tv.total.toFixed(0)} total` }) : null,
+    tv.win != null ? el("small", { text: ` · ${fpct0(Math.max(tv.win, 1 - tv.win))} to win` }) : null) : null;
   const res = el("div", { class: "g-res" });
   if (g.final) {
     const hm = g.homePts - g.awayPts;
@@ -857,6 +880,8 @@ function gameCard(g) {
   } else {
     if (e.spread != null && Math.abs(e.spread) >= 0.5) res.append(resultPill(`Spread edge: ${e.spreadSide} ${Math.abs(e.spread).toFixed(1)}`, "edge"));
     if (e.total != null && Math.abs(e.total) >= 1) res.append(resultPill(`${e.totalSide} ${Math.abs(e.total).toFixed(1)}`, "edge"));
+    if (tv?.gap != null && Math.abs(tv.gap) >= 3) res.append(resultPill(`Torvik: ${tv.side} ${Math.abs(tv.gap).toFixed(1)}`, "torvik"));
+    if (tv?.tgap != null && Math.abs(tv.tgap) >= 4) res.append(resultPill(`Torvik: ${tv.tside} ${Math.abs(tv.tgap).toFixed(1)}`, "torvik"));
   }
   const live = !g.final && /progress|half|live/i.test(g.status || "");
   const odd = !g.final && !live && g.status && !/^scheduled$/i.test(g.status) ? g.status : null;   // postponed, canceled, ...
@@ -869,7 +894,7 @@ function gameCard(g) {
     el("div", { class: "g-top" }, state, g.final ? el("span", { class: "muted num", text: fmtTime(g.min) }) : null, el("span", { class: "g-tags" }, tags.map(t => el("span", { class: "tag", text: t })))),
     teamRow(g.away, g.awayConf, a, g.awayPts, g.final && !homeWon, null),
     teamRow(g.home, g.homeConf, h, g.homePts, homeWon, g.neutral ? "vs" : "@"),
-    lines, res.childNodes.length ? res : null);
+    lines, tvRow, res.childNodes.length ? res : null);
 }
 
 /* ---- Picks (from the pick engine's tabs) */
@@ -1052,7 +1077,7 @@ function viewModel(root) {
   const minEdge = S.minEdge ?? 0;
   const rows = list.map(g => {
     const p = project(g.home, g.away, g.neutral), e = edgesFor(g, p);
-    return { g, p, e, ha: S.teamBy.get(g.away), hh: S.teamBy.get(g.home), pa: profile(g.away), ph: profile(g.home) };
+    return { g, p, e, tv: torvikFor(g), ha: S.teamBy.get(g.away), hh: S.teamBy.get(g.home), pa: profile(g.away), ph: profile(g.home) };
   }).filter(r => minEdge <= 0 || Math.max(Math.abs(r.e.spread ?? 0), Math.abs(r.e.total ?? 0)) >= minEdge);
   const best = rows.filter(r => !r.g.final && r.e.spread != null).sort((x, y) => Math.abs(y.e.spread) - Math.abs(x.e.spread)).slice(0, 3);
   const bestT = rows.filter(r => !r.g.final && r.e.total != null).sort((x, y) => Math.abs(y.e.total) - Math.abs(x.e.total)).slice(0, 3);
@@ -1095,6 +1120,10 @@ function viewModel(root) {
         { key: "model", label: "Model", get: r => r.p?.margin, fmt: (v, r) => v == null ? DASH : `${v >= 0 ? r.g.home : r.g.away} ${Math.abs(v).toFixed(1)}` },
         { key: "spreadEdge", label: "Spread edge", get: r => r.e.spread == null ? null : Math.abs(r.e.spread), cell: r => r.e.spread == null ? el("span", { class: "muted", text: DASH }) : el("span", null, `${r.e.spreadSide} ${Math.abs(r.e.spread).toFixed(1)}`, edgeBar(r.e.spread)) },
         { key: "cover", label: "Cover %", r: true, get: r => r.e.coverProb, fmt: fpct0 },
+        { key: "tv", label: "Torvik", get: r => r.tv?.margin, fmt: (v, r) => r.tv ? `${r.tv.fav} ${r.tv.by.toFixed(1)}` : DASH, title: "Torvik's projected margin" },
+        { key: "tvEdge", label: "Torvik edge", get: r => r.tv?.gap == null ? null : Math.abs(r.tv.gap),
+          cell: r => r.tv?.gap == null ? el("span", { class: "muted", text: DASH }) : el("span", { class: Math.abs(r.tv.gap) >= 3 ? "tv-strong" : "" }, `${r.tv.side} ${Math.abs(r.tv.gap).toFixed(1)}`),
+          title: "How many points more than the line Torvik likes this side (3+ is an Unproven Torvik pick)" },
         { key: "tl", label: "Total", r: true, get: r => r.e.tl, fmt: v => v == null ? DASH : v.toFixed(1) },
         { key: "mt", label: "Model total", r: true, get: r => r.p?.total, fmt: v => v == null ? DASH : v.toFixed(1) },
         { key: "totalEdge", label: "Total edge", get: r => r.e.total == null ? null : Math.abs(r.e.total), cell: r => r.e.total == null ? el("span", { class: "muted", text: DASH }) : el("span", null, `${r.e.totalSide} ${Math.abs(r.e.total).toFixed(1)}`, edgeBar(r.e.total, 8)) },
@@ -1319,6 +1348,9 @@ function viewMatchup(root) {
       const tiles = [];
       if (e.spread != null) tiles.push(tile("Spread edge", `${e.spreadSide} ${Math.abs(e.spread).toFixed(1)}`, `Line ${favText(game, e.line)} · model ${fpct0(e.coverProb)} to cover`));
       if (e.total != null) tiles.push(tile("Total edge", `${e.totalSide} ${Math.abs(e.total).toFixed(1)}`, `Line ${e.tl.toFixed(1)} · model ${fpct0(e.ouProb)}`));
+      const tvm = torvikFor(game);
+      if (tvm) tiles.push(tile("Torvik", `${tvm.fav} by ${tvm.by.toFixed(1)}`,
+        [tvm.gap != null ? `likes ${tvm.side} by ${Math.abs(tvm.gap).toFixed(1)} vs the line` : null, tvm.total != null ? `total ${tvm.total.toFixed(1)}` : null].filter(Boolean).join(" · ")));
       if (e.mlEdge != null && e.mlEdge >= 0.005) tiles.push(tile("Moneyline value", `${e.mlSide} +${(e.mlEdge * 100).toFixed(1)}%`, `Market ${fpct0(e.mktH)} ${game.home} · model ${fpct0(p.winH)}`));
       if (game.spread != null && game.openSpread != null && game.spread !== game.openSpread) {
         const mv = game.spread - game.openSpread; // negative = moved toward home
@@ -1654,8 +1686,8 @@ render.keepScroll = true;
     "Model": "Team ratings vs the line. Confidence = how often the model's past disagreements with the line actually came true.",
     "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement; for totals: high/low totals and total movement).",
     "Trends": "Trend factors alone, no team ratings. Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
-    "Torvik": "Torvik's projected score vs the line. Only uses projections downloaded before tip-off and at most 2 days ahead, so it's blank when Torvik's site couldn't be reached.",
-    "Consensus": "A pick only when 2+ of Model, Trends and Torvik lean the same way at 52%+ and none leans the other way. Model + Trends doesn't vote because it overlaps the others.",
+    "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. Until it has a few hundred graded games, it picks when it disagrees with the line by 3+ points on a spread (4+ on a total) and labels those Unproven.",
+    "Consensus": "A pick only when 2+ of Model, Trends and Torvik lean the same way (Model and Trends at 52%+, Torvik by its 3+ point gap while Unproven) and none leans the other way. Model + Trends doesn't vote because it overlaps the others.",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
   const FACT = {
@@ -1712,6 +1744,7 @@ render.keepScroll = true;
       neutral: s(r["Neutral"]) === "Yes", type: s(r["Type"]), method: s(r["Method"]), pick: s(r["Pick"]), side: s(r["Side"]),
       line: n(r["Line"]), open: n(r["Open"]), conf: n(r["Confidence"]), tier: s(r["Tier"]) || "", result: s(r["Result"]),
       units: n(r["Units"]), mval: n(r["Model Value"]), msrc: s(r["Model Source"]), hp: n(r["Home Pts"]), ap: n(r["Away Pts"]),
+      tgap: n(r["Torvik Gap"]),
     })).filter(r => r.date && r.method);
     M.factors = rowsOf(data, "Method Factors").map(r => {
       const o = { date: dkey(r["Date"]), id: s(r["GameID"]), type: s(r["Kind"]), away: s(r["Away"]), home: s(r["Home"]), line: n(r["Line"]),
@@ -1839,7 +1872,7 @@ render.keepScroll = true;
         statTile("Last 7 days", thru7.n ? thru7.text : "—", thru7.n ? `${sgn(thru7.units)} units` : "no graded picks", uCls(thru7.units)),
         statTile(date === t0 ? "Today" : "This day", dayR.n ? dayR.text : `${dayPicks.length} pick${dayPicks.length === 1 ? "" : "s"}`,
           dayR.n ? `${sgn(dayR.units)} units` : dayPicks.length ? "not graded yet" : "", uCls(dayR.units))),
-      h("p", { class: "sub", style: "margin:12px 0 0", text: `Lean = ${pct(LEAN)}+ model chance, Strong = ${pct(STRONG)}+. Graded at the closing line; each day uses only games played before it.` +
+      h("p", { class: "sub", style: "margin:12px 0 0", text: `Lean = ${pct(LEAN)}+ model chance, Strong = ${pct(STRONG)}+, Unproven = Torvik disagrees with the line by 3+ points but has no track record yet. Graded at the closing line; each day uses only games played before it.` +
         (manualOn() ? " Model + Trends, Trends and Consensus are using YOUR manual trend weights." : "") }));
     root.append(h("div", { class: "mv-layout" }, hero, daySidebar(rows, date, setDate)));
 
@@ -1912,7 +1945,8 @@ render.keepScroll = true;
       const allPicks = mine.filter(r => r.tier);
       side.append(h("div", { class: "kv", style: "margin-top:10px" },
         split("Spreads", allPicks.filter(r => r.type === "Spread")), split("Totals", allPicks.filter(r => r.type === "Total")),
-        split("Strong", picks.filter(r => r.tier === "Strong")), split("Lean", picks.filter(r => r.tier === "Lean"))));
+        split("Strong", picks.filter(r => r.tier === "Strong")), split("Lean", picks.filter(r => r.tier === "Lean")),
+        picks.some(r => r.tier === "Unproven") ? split("Unproven", picks.filter(r => r.tier === "Unproven")) : null));
       if (picks.length) {
         const order = [...picks].sort((a, b) => (a.min ?? 9999) - (b.min ?? 9999));
         pickList = h("div", null, h("h3", { style: "margin:14px 0 6px", text: "This day's picks" }),
@@ -1996,15 +2030,17 @@ render.keepScroll = true;
       h("summary", { text: title }), ...kids);
   }
   function heroCard(r, showMethod) {
-    const strong = r.tier === "Strong", graded = ["W", "L", "P"].includes(r.result);
+    const strong = r.tier === "Strong", unproven = r.tier === "Unproven", graded = ["W", "L", "P"].includes(r.result);
     const open = () => typeof goMatchup === "function" && goMatchup(r.away, r.home, r.neutral ? "neutral" : "b", r.id);
-    const fill = Math.max(0, Math.min(100, (r.conf - 0.5) / 0.15 * 100)), even = (110 / 210 - 0.5) / 0.15 * 100;
-    return h("article", { class: "hcard" + (strong ? " strong" : ""), tabindex: "0", style: "cursor:pointer", onclick: open, onkeydown: e => { if (e.key === "Enter") open(); } },
-      h("div", { class: "h-top" }, pill(r.tier, strong ? "strong" : "lean"), h("span", { text: showMethod ? `${r.method} · ${r.type}` : r.type }),
+    const fill = unproven ? Math.min(100, Math.abs(r.tgap ?? 0) / 8 * 100) : Math.max(0, Math.min(100, (r.conf - 0.5) / 0.15 * 100)), even = (110 / 210 - 0.5) / 0.15 * 100;
+    return h("article", { class: "hcard" + (strong ? " strong" : unproven ? " unproven" : ""), tabindex: "0", style: "cursor:pointer", onclick: open, onkeydown: e => { if (e.key === "Enter") open(); } },
+      h("div", { class: "h-top" }, pill(r.tier, strong ? "strong" : unproven ? "unproven" : "lean"), h("span", { text: showMethod ? `${r.method} · ${r.type}` : r.type }),
         h("span", { class: "num", text: tfmt(r.min) }), graded ? resPill(r.result) : null),
       h("div", { class: "h-call", text: r.pick }),
       h("div", { class: "h-game", text: `${r.away} ${r.neutral ? "vs" : "@"} ${r.home}` + (r.hp != null ? ` · ${r.ap}-${r.hp}` : "") }),
-      h("div", { class: "meter", title: "Model chance to win the bet (the tick is break-even at −110)" },
+      unproven ? h("div", { class: "meter", title: "How far Torvik is from the line (bar full at 8 points). No confidence yet: not enough graded games." },
+        h("div", { class: "bar" }, h("i", { style: `width:${fill}%` })), h("b", { class: "num", text: `${Math.abs(r.tgap ?? 0).toFixed(1)} pts` }))
+      : h("div", { class: "meter", title: "Model chance to win the bet (the tick is break-even at −110)" },
         h("div", { class: "bar" }, h("i", { style: `width:${fill}%` }), h("b", { style: `left:${even}%` })), h("b", { class: "num", text: pct(r.conf) })),
       detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null);
   }
@@ -2022,14 +2058,16 @@ render.keepScroll = true;
       h("tbody", null, list.map(r => h("tr", null,
         h("td", { text: tfmt(r.min) }), h("td", null, gameCell(r)), h("td", { text: r.type }),
         h("td", { style: r.tier ? "font-weight:700" : "color:var(--muted)", text: r.pick }),
-        h("td", { class: "r" }, confCell(r.conf)),
-        h("td", null, r.tier ? pill(r.tier, r.tier === "Strong" ? "good" : "edge") : h("span", { class: "muted", text: "lean only" })),
+        h("td", { class: "r" }, r.tier === "Unproven" || (r.method === "Torvik" && Math.abs(r.conf - 0.5) < 0.001) ? h("span", { class: "muted", text: r.tgap != null ? `gap ${Math.abs(r.tgap).toFixed(1)}` : "—" }) : confCell(r.conf)),
+        h("td", null, r.tier ? pill(r.tier, r.tier === "Strong" ? "good" : r.tier === "Unproven" ? "unproven" : "edge") : h("span", { class: "muted", text: "lean only" })),
         h("td", null, resPill(r.result)), h("td", { text: scoreText(r) }),
         h("td", { class: "r", text: r.units == null ? "" : sgn(r.units) }),
         h("td", { class: "muted", style: "white-space:normal;min-width:160px", text: detail(r) }))))));
   }
   function detail(r) {
     const bits = [];
+    if (r.method === "Torvik" && r.tgap != null) bits.push(`Torvik likes this side by ${Math.abs(r.tgap).toFixed(1)} more than the line`);
+    else if (r.tgap != null && Math.abs(r.tgap) >= 3) bits.push(`Torvik ${r.tgap > 0 ? "agrees" : "disagrees"} by ${Math.abs(r.tgap).toFixed(1)}`);
     if (r.mval != null) bits.push(r.type === "Spread" ? `Projected home margin ${sgn(r.mval)}` : `Projected total ${r.mval.toFixed(1)}`);
     if (r.msrc) bits.push(`from ${r.msrc}`);
     if (r.open != null && r.line != null && r.open !== r.line) bits.push(`opened ${r.type === "Spread" ? sgn(r.open) : r.open.toFixed(1)}`);

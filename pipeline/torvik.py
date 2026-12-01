@@ -198,7 +198,7 @@ def match_games(sked, namer, wb):
 
 
 GAME_COLS = ["GameID", "Date", "Away", "Home", "Neutral", "Torvik Home Pts", "Torvik Away Pts",
-             "Torvik Home Margin", "Torvik Total", "Torvik Home Win %", "Torvik Prediction", "Saved"]
+             "Torvik Home Margin", "Torvik Total", "Torvik Home Win %", "Torvik Prediction", "Saved", "SavedAt"]
 
 
 def load_cache():
@@ -206,87 +206,121 @@ def load_cache():
         return pd.DataFrame(columns=GAME_COLS)
     df = pd.read_csv(config.TORVIK_GAMES, dtype={"GameID": str})
     df["Date"] = pd.to_datetime(df["Date"]).dt.date
-    df["Saved"] = pd.to_datetime(df["Saved"]).dt.date if "Saved" in df else None
-    return df
+    df["Saved"] = pd.to_datetime(df["Saved"]).dt.date
+    if "SavedAt" not in df:
+        df["SavedAt"] = df["Saved"].map(lambda d: f"{d.isoformat()}T03:46")      # the Nov 23 file was pulled at 3:46 AM
+    return df.loc[df["Date"] >= df["Saved"], GAME_COLS]          # rows for games already played when saved are not pre-game
 
 
-def merge_cache(cache, fresh, saved, finished=()):
+def tipoffs(schedule):
+    """GameID -> tip-off (naive Eastern datetime); None when the time isn't set."""
+    out = {}
+    g = schedule[schedule["GameID"].notna() & schedule["Date"].notna()]
+    for gid, d, t in zip(g["GameID"], g["Date"], g["Time (ET)"]):
+        gid = str(int(gid))
+        if gid in out:
+            continue
+        d = pd.to_datetime(d)
+        out[gid] = None if pd.isna(t) else d + pd.Timedelta(minutes=round(float(t) % 1 * 1440))
+    return out
+
+
+def merge_cache(cache, fresh, fetched_at, starts):
     """
-    Keep the projection Torvik made BEFORE each game. Torvik's file keeps updating its numbers
-    for games already played, so for those the saved (pre-game) copy wins. Unplayed games take
-    the fresh numbers, stamped with the day they were downloaded (`saved`).
+    Add one download to the saved projections. A game only takes numbers downloaded before it
+    tipped off (Torvik keeps changing his numbers for games already played), and for each game
+    the most recent such download wins.
     """
     if fresh is None or not len(fresh):
         return cache
     fresh = fresh.copy()
     fresh["GameID"] = fresh["GameID"].astype(str)
-    fresh["Saved"] = saved
-    fresh = fresh[~fresh["GameID"].isin(set(finished)) & (fresh["Date"] >= saved)]
-    if not len(cache):
-        return fresh[GAME_COLS]
-    keep_old = cache[(cache["Date"] < saved) | cache["GameID"].isin(set(finished))]
-    new = fresh[~fresh["GameID"].isin(set(keep_old["GameID"]))]
-    out = pd.concat([keep_old, new], ignore_index=True)[GAME_COLS]
-    return out.drop_duplicates("GameID", keep="first").sort_values(["Date", "GameID"]).reset_index(drop=True)
+    fresh["Saved"] = fetched_at.date()
+    fresh["SavedAt"] = fetched_at.strftime("%Y-%m-%dT%H:%M")
+
+    def before_tip(row):
+        tip = starts.get(row["GameID"])
+        if tip is not None:
+            return tip > fetched_at
+        return row["Date"] > fetched_at.date() or (row["Date"] == fetched_at.date() and fetched_at.hour < 11)
+    fresh = fresh[fresh.apply(before_tip, axis=1)] if len(fresh) else fresh
+    out = pd.concat([cache, fresh[GAME_COLS]], ignore_index=True) if len(cache) else fresh[GAME_COLS]
+    out = out.sort_values("SavedAt").drop_duplicates("GameID", keep="last")
+    return out.sort_values(["Date", "GameID"]).reset_index(drop=True)
 
 
-UPLOAD = config.ROOT / "torvik" / "super_sked.json"     # sent up by the Mac uploader (mac/torvik_uploader.py)
-SKED_KEEP = ["date", "team1", "team2", "prediction", "t1propt", "t2propt", "t1wp"]
+UPLOAD = config.ROOT / "torvik" / "super_sked.json"     # today's file, sent by the Mac uploader
+HISTORY = config.ROOT / "torvik" / "history.json"       # older dated snapshots (mac/torvik_backfill.py)
 
 
-def compact_sked(text, fetched, season):
-    """The few super-schedule fields the models use, as small columnar JSON (what the Mac uploads)."""
-    df = parse_sked(text)
-    df = df[[c for c in SKED_KEEP if c in df]]
-    rows = [[None if (isinstance(v, float) and np.isnan(v)) else v for v in r] for r in df.itertuples(index=False, name=None)]
-    return {"fetched": fetched, "season": season, "cols": list(df.columns), "rows": rows}
-
-
-def read_upload(season):
-    """(sked DataFrame, fetched date) from the Mac's upload, or (None, None) if missing / wrong season."""
-    if not UPLOAD.exists():
-        return None, None
-    d = json.loads(UPLOAD.read_text(encoding="utf-8"))
-    if d.get("season") != season:
-        return None, None
+def _sked_from(d):
     df = pd.DataFrame(d["rows"], columns=d["cols"])
     df["game_date"] = pd.to_datetime(df["date"], format="%m/%d/%y", errors="coerce").dt.date
     for c in ["t1propt", "t2propt", "t1wp"]:
         if c in df:
             df[c] = pd.to_numeric(df[c], errors="coerce")
-    return df, date.fromisoformat(d["fetched"][:10])
+    return df
+
+
+def _et_naive(iso):
+    t = pd.Timestamp(iso)
+    if t.tzinfo is not None:
+        t = t.tz_convert("America/New_York").tz_localize(None)
+    return t
+
+
+def read_upload(season):
+    """(sked DataFrame, fetched time) from the Mac's upload, or (None, None)."""
+    if not UPLOAD.exists():
+        return None, None
+    d = json.loads(UPLOAD.read_text(encoding="utf-8"))
+    if d.get("season") != season:
+        return None, None
+    return _sked_from(d), _et_naive(d["fetched"])
+
+
+def read_history(season):
+    """[(sked DataFrame, fetched time), ...] oldest first, from the snapshot backfill."""
+    if not HISTORY.exists():
+        return []
+    d = json.loads(HISTORY.read_text(encoding="utf-8"))
+    if d.get("season") != season:
+        return []
+    return sorted(((_sked_from(s), _et_naive(s["fetched"])) for s in d.get("snapshots", [])), key=lambda x: x[1])
 
 
 def run(season, teams, schedule):
     """
     Returns (ratings, games): games = the usable pre-game projections. The newest numbers come
-    from barttorvik.com directly if it answers, otherwise from the copy the Mac uploader sent.
-    Every projection is kept in state/torvik_games.csv with the day it was downloaded.
+    from barttorvik.com directly if it answers, otherwise from the Mac's upload. Every
+    projection is kept in state/torvik_games.csv with the time it was downloaded.
     """
     ours = set(teams["Team"].dropna().astype(str))
     namer = make_namer(ours)
-    today = config.today_et()
-    ratings, fresh, saved, source = pd.DataFrame(), pd.DataFrame(), None, None
+    starts = tipoffs(schedule)
+    wb = schedule_games(schedule)
+    cache = load_cache()
+    history = read_history(season)
+    for sked, at in history:
+        cache = merge_cache(cache, match_games(sked, namer, wb)[0], at, starts)
+    if history:
+        print(f"Torvik: replayed {len(history)} saved snapshots ({history[0][1]:%b %d} to {history[-1][1]:%b %d})")
     try:
-        sked, saved, source = parse_sked(fetch(f"{season}_super_sked.json")), today, "barttorvik.com"
+        sked, at, source = parse_sked(fetch(f"{season}_super_sked.json")), config.now_et().replace(tzinfo=None), "barttorvik.com"
     except Exception as e:
         print(f"Torvik: direct download failed ({e})")
-        sked, saved = read_upload(season)
-        source = "the Mac uploader"
+        (sked, at), source = read_upload(season), "the Mac uploader"
         if sked is None:
             print("  no upload from the Mac uploader either")
     if sked is not None:
-        age = (today - saved).days
-        fresh, unmatched = match_games(sked, namer, schedule_games(schedule))
-        print(f"Torvik: {len(sked)} games from {source} (downloaded {saved}, {age} day(s) ago); "
+        fresh, unmatched = match_games(sked, namer, wb)
+        print(f"Torvik: {len(sked)} games from {source} (downloaded {at:%b %d %I:%M %p}); "
               f"{len(fresh)} matched, {unmatched} not on our schedule")
-    cache = load_cache()
-    done = schedule.loc[schedule["Result"].notna() & schedule["GameID"].notna(), "GameID"].map(lambda v: str(int(v)))
-    games = merge_cache(cache, fresh, saved, set(done)) if saved else cache
-    if len(games):
+        cache = merge_cache(cache, fresh, at, starts)
+    if len(cache):
         config.TORVIK_GAMES.parent.mkdir(parents=True, exist_ok=True)
-        games.to_csv(config.TORVIK_GAMES, index=False)
-    ok = usable(games)
+        cache.to_csv(config.TORVIK_GAMES, index=False)
+    ok = usable(cache)
     print(f"  {len(ok)} games have a usable pre-game Torvik projection "
-          f"(downloaded before the game, at most {MAX_AGE_DAYS} days ahead)")
-    return ratings, ok
+          f"(downloaded before tip-off, at most {MAX_AGE_DAYS} days ahead)")
+    return pd.DataFrame(), ok
