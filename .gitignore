@@ -1,0 +1,10 @@
+# generated every run by update.py
+site/data/
+__pycache__/
+*.pyc
+*.tmp
+*.bak
+.venv/
+.env
+cbbd_api_key.txt
+.DS_Store
