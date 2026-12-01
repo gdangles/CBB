@@ -3,15 +3,17 @@
 College basketball ratings, schedules, betting lines and model picks. The site updates itself
 every morning.
 
-**How it works.** Every day at about 9:40 AM Eastern, a GitHub Action runs `update.py`. It:
+**How it works.** Every morning a GitHub Action runs `update.py`. It:
 
 1. pulls teams, ratings, every game and the betting lines from the
    [CollegeBasketballData.com](https://collegebasketballdata.com) API (about 19 calls),
-2. pulls Torvik's game projections from barttorvik.com,
+2. reads Torvik's game projections, which a small script on the Mac uploads (see below),
 3. grades yesterday's picks, re-learns the model and makes today's picks,
 4. writes the data the site reads (`site/data/*.json`) and publishes the site on GitHub Pages.
 
-Nothing goes through Excel, and your computer doesn't need to be on.
+Nothing goes through Excel. The update starts as soon as the Mac uploads the day's Torvik file
+(first time the Mac is on after 6 AM), or at about 11:40 AM Eastern if the Mac is off that day,
+in which case the site updates without fresh Torvik numbers.
 
 ```
 update.py              runs the whole daily update
@@ -23,6 +25,8 @@ pipeline/
   rosters.py           rosters, refreshed weekly
   config.py            settings (season, sportsbook order, ...)
 site/index.html        the website
+mac/torvik_uploader.py runs on the Mac: downloads Torvik's projections and uploads them
+torvik/super_sked.json the latest upload (written by the Mac, read by update.py)
 state/                 the model's memory, saved back to the repo after every run
   games_log.csv        every game the engine has logged: projection, line, result
   model_params.json    what it has learned
@@ -41,6 +45,23 @@ state/                 the model's memory, saved back to the repo after every ru
 
 After that it runs every morning by itself. Use **Run workflow** any time you want a fresh
 update (each run uses about 19 API calls).
+
+## Torvik uploader (on the Mac)
+
+barttorvik.com refuses downloads from GitHub's servers (status 403), so the Mac does that part.
+
+1. **Make a token** so the Mac can upload: on GitHub, click your picture → **Settings** →
+   **Developer settings** → **Personal access tokens** → **Fine-grained tokens** →
+   **Generate new token**. Name it "CBB Hype Mac", set an expiration (up to a year),
+   choose **Only select repositories → CBB**, and under **Repository permissions** set
+   **Contents** to **Read and write**. Generate it and copy it (it starts with `github_pat_`).
+2. **Run the setup:** open `mac/torvik_uploader.py`, copy the whole file into a JupyterLab cell
+   and run it. Paste the token when it asks. It uploads today's file, schedules itself
+   (at login and hourly, uploading once a day after 6 AM), and turns off the old PythonFun daily update.
+
+Check on it any time with `!python ~/Library/Application\ Support/CBBHype/torvik_uploader.py status`.
+When the token expires, make a new one, delete `~/Library/Application Support/CBBHype/github_token`,
+and run the setup cell again.
 
 ## Running it on your own computer (optional)
 

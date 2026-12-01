@@ -3,18 +3,41 @@ CBB Hype daily update: pull the data, run the models, write the website's data f
 
     python update.py              full update (needs CBBD_API_KEY)
     python update.py --no-torvik  skip the Torvik download
+    python update.py --skip-if-done   do nothing if today's update already ran
 
 Writes site/data/*.json (what the website reads) and updates state/ (the pick engine's
 memory). In GitHub this runs every morning from .github/workflows/daily.yml.
 """
+import json
+import os
 import sys
 import time
 
 from pipeline import api, config, export, methods, picks, records, rosters, torvik
 
 
+def already_done_today():
+    try:
+        return json.loads(config.PARAMS_FILE.read_text()).get("as_of") == config.today_et().isoformat()
+    except (OSError, ValueError):
+        return False
+
+
+def set_output(**kv):
+    """Tell the GitHub workflow what happened (no-op when run by hand)."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a") as f:
+            for k, v in kv.items():
+                f.write(f"{k}={v}\n")
+
+
 def main(argv):
     t0 = time.time()
+    if "--skip-if-done" in argv and already_done_today():
+        print("Today's update already ran (the Mac uploader started it) - nothing to do.")
+        set_output(ran="false")
+        return
     built = records.build()
     season, teams, schedule = built["season"], built["teams"], built["schedule"]
 
@@ -56,6 +79,7 @@ def main(argv):
     }
     print("Wrote " + ", ".join(f"{k} ({v / 1e6:.1f} MB)" for k, v in sizes.items())
           + f" - {api.CALLS} API calls, {time.time() - t0:.0f}s")
+    set_output(ran="true")
 
 
 if __name__ == "__main__":

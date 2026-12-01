@@ -1,14 +1,14 @@
 name: Daily update
 
 on:
-  schedule:
-    - cron: "41 14 * * *"     # every day around 9:40 AM Eastern (GitHub can start it a few minutes late)
-  workflow_dispatch:           # adds a "Run workflow" button on the Actions tab
-  push:                        # any code change (from you or Claude) rebuilds the site right away
+  push:                        # code changes and the Mac's Torvik upload rebuild the site right away
     branches: [main]
     paths-ignore:
       - "state/**"             # the run's own saves don't start another run
       - "**.md"
+  schedule:
+    - cron: "41 16 * * *"     # backup at ~11:40 AM Eastern, for days the Mac is off (skips if already done)
+  workflow_dispatch:           # adds a "Run workflow" button on the Actions tab
 
 permissions:
   contents: write              # save the model's memory (state/) back to the repo
@@ -37,11 +37,13 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Pull data and run the models
+        id: update
         env:
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
-        run: python update.py
+        run: python update.py ${{ github.event_name == 'schedule' && '--skip-if-done' || '' }}
 
       - name: Save the model's memory
+        if: steps.update.outputs.ran == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -50,14 +52,18 @@ jobs:
             echo "Nothing new to save."
           else
             git commit -m "Daily update $(TZ=America/New_York date +%F)"
+            git pull --rebase --quiet
             git push
           fi
 
-      - uses: actions/configure-pages@v5
+      - if: steps.update.outputs.ran == 'true'
+        uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.update.outputs.ran == 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
       - id: deploy
+        if: steps.update.outputs.ran == 'true'
         uses: actions/deploy-pages@v4
