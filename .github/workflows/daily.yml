@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "41 14 * * *"     # every day around 9:40 AM Eastern (GitHub can start it a few minutes late)
   workflow_dispatch:           # adds a "Run workflow" button on the Actions tab
+  push:                        # any code change (from you or Claude) rebuilds the site right away
+    branches: [main]
+    paths-ignore:
+      - "state/**"             # the run's own saves don't start another run
+      - "**.md"
 
 permissions:
   contents: write              # save the model's memory (state/) back to the repo
