@@ -16,6 +16,9 @@ import time
 from pipeline import api, config, export, methods, picks, records, rosters, torvik
 
 
+LAST_METHODS = None
+
+
 def already_done_today():
     try:
         return json.loads(config.PARAMS_FILE.read_text()).get("as_of") == config.today_et().isoformat()
@@ -51,6 +54,8 @@ def main(argv):
         print(f"Methods engine failed: {e!r}")
         meth = {}
 
+    global LAST_METHODS
+    LAST_METHODS = meth
     roster = rosters.load_or_refresh(season, teams)
 
     now = config.now_et()
@@ -82,8 +87,49 @@ def main(argv):
     set_output(ran="true")
 
 
+class Tee:
+    """Print to the screen and keep a copy for state/last_run.log (so the run can be checked later)."""
+    def __init__(self, stream):
+        self.stream, self.lines = stream, []
+
+    def write(self, s):
+        self.stream.write(s)
+        self.lines.append(s)
+
+    def flush(self):
+        self.stream.flush()
+
+
+def summary(meth):
+    """Today's and tomorrow's pick counts per method, saved with the log."""
+    picks = meth.get("method_picks") if meth else None
+    if picks is None or not len(picks):
+        return {}
+    days = {config.today_et().isoformat(), (config.today_et() + __import__("datetime").timedelta(days=1)).isoformat()}
+    p = picks[picks["Date"].isin(days)]
+    out = {}
+    for (d, m, t), g in p.groupby(["Date", "Method", "Type"]):
+        out.setdefault(d, {}).setdefault(m, {})[t] = {"games": int(len(g)), "picks": int((g["Tier"] != "").sum()),
+                                                    "top_conf": round(float(g["Confidence"].max()), 3)}
+    return out
+
+
 if __name__ == "__main__":
+    tee = Tee(sys.stdout)
+    sys.stdout = tee
     try:
         main(sys.argv[1:])
     except api.ApiError as e:
-        sys.exit(f"Update failed: {e}")
+        print(f"Update failed: {e}")
+        code = 1
+    else:
+        code = 0
+    finally:
+        sys.stdout = tee.stream
+    if not ("--skip-if-done" in sys.argv and already_done_today()) or code:
+        log = "".join(tee.lines)
+        config.STATE.mkdir(exist_ok=True)
+        (config.STATE / "last_run.log").write_text(f"{config.now_et():%Y-%m-%d %H:%M ET}\n{log}", encoding="utf-8")
+        if LAST_METHODS:
+            (config.STATE / "last_run_picks.json").write_text(json.dumps(summary(LAST_METHODS), indent=1))
+    sys.exit(code)

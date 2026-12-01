@@ -1938,10 +1938,11 @@ render.keepScroll = true;
 
     side.append(h("h3", { style: "margin:14px 0 6px", text: `All methods this day · ${typeWord}` }),
       h("div", { class: "kv" }, METHODS.map(m => {
-        const x = record(dayOf(m).filter(typeOk));
+        const mp = dayOf(m).filter(typeOk), x = record(mp), pend = mp.filter(r => r.tier && !["W", "L", "P"].includes(r.result)).length;
+        const txt = x.n ? recText(x) + (pend ? ` · ${pend} pending` : "") : pend ? `${plural(pend, "pick")} pending` : "no picks";
         return h("div", { class: "mv-row" + (m === UI.method ? " on" : ""), role: "button", tabindex: "0", title: "Switch to this method",
           onclick: () => { UI.method = m; render(); }, onkeydown: e => { if (e.key === "Enter") { UI.method = m; render(); } } },
-          h("span", { text: m }), h("span", { class: "num" + (x.n ? " mv-" + kind(x.units) : ""), text: recText(x) }));
+          h("span", { text: m }), h("span", { class: "num" + (x.n ? " mv-" + kind(x.units) : pend ? "" : " muted"), text: txt }));
       })));
 
     const log = (S.pickLog || []).filter(p => p.date === date && (UI.type === "Both" || p.type === UI.type));
