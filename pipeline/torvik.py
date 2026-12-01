@@ -16,8 +16,16 @@ import numpy as np
 import pandas as pd
 import requests
 
+from . import config
+
 BASE = "https://barttorvik.com"
-HEADERS = {"User-Agent": "Mozilla/5.0 (CBB Hype personal project)"}
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
+                  "Chrome/131.0 Safari/537.36",
+    "Accept": "text/csv,application/json,text/plain,*/*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://barttorvik.com/",
+}
 
 # Torvik name -> CollegeBasketballData name (the ones the automatic swaps can't work out).
 NAME_FIX = {
@@ -51,7 +59,8 @@ def fetch(filename):
     r = requests.get(f"{BASE}/{filename}", timeout=60, headers=HEADERS)
     head = r.text[:400].lower()
     if not r.ok or "<html" in head or "<!doctype" in head or len(r.text) < 1000:
-        raise RuntimeError(f"{filename}: download didn't return data (status {r.status_code})")
+        hint = " - looks like a bot check" if ("just a moment" in head or "cloudflare" in r.text[:3000].lower()) else ""
+        raise RuntimeError(f"{filename}: download didn't return data (status {r.status_code}{hint})")
     return r.text
 
 
@@ -173,11 +182,45 @@ def match_games(sked, namer, wb):
     return pd.DataFrame(out), unmatched
 
 
+GAME_COLS = ["GameID", "Date", "Away", "Home", "Neutral", "Torvik Home Pts", "Torvik Away Pts",
+             "Torvik Home Margin", "Torvik Total", "Torvik Home Win %", "Torvik Prediction"]
+
+
+def load_cache():
+    if not config.TORVIK_GAMES.exists():
+        return pd.DataFrame(columns=GAME_COLS)
+    df = pd.read_csv(config.TORVIK_GAMES, dtype={"GameID": str})
+    df["Date"] = pd.to_datetime(df["Date"]).dt.date
+    return df
+
+
+def merge_cache(cache, fresh, today):
+    """
+    Keep the projection Torvik made BEFORE each game. Torvik's file keeps updating its numbers
+    for games already played, so for those the saved (pre-game) copy wins. Games from today
+    on take the fresh numbers.
+    """
+    if fresh is None or not len(fresh):
+        return cache
+    fresh = fresh.copy()
+    fresh["GameID"] = fresh["GameID"].astype(str)
+    if not len(cache):
+        return fresh[GAME_COLS]
+    keep_old = cache[cache["Date"] < today]
+    new = fresh[~fresh["GameID"].isin(set(keep_old["GameID"]))]
+    out = pd.concat([keep_old, new], ignore_index=True)[GAME_COLS]
+    return out.drop_duplicates("GameID", keep="first").sort_values(["Date", "GameID"]).reset_index(drop=True)
+
+
 def run(season, teams, schedule):
-    """Returns (ratings, games). Either can be an empty DataFrame if Torvik is unreachable."""
+    """
+    Returns (ratings, games). games always includes the saved projections in
+    state/torvik_games.csv, so the Torvik methods keep their history on days Torvik
+    can't be reached.
+    """
     ours = set(teams["Team"].dropna().astype(str))
     namer = make_namer(ours)
-    ratings, games = pd.DataFrame(), pd.DataFrame()
+    ratings, fresh = pd.DataFrame(), pd.DataFrame()
     try:
         ratings = parse_ratings(fetch(f"{season}_team_results.csv"))
         ratings["Team"] = ratings["Torvik Team"].map(namer)
@@ -190,8 +233,15 @@ def run(season, teams, schedule):
         print(f"Torvik: ratings skipped ({e})")
     try:
         sked = parse_sked(fetch(f"{season}_super_sked.json"))
-        games, unmatched = match_games(sked, namer, schedule_games(schedule))
-        print(f"  game predictions: {len(sked)} Torvik games; {len(games)} matched, {unmatched} not on our schedule")
+        fresh, unmatched = match_games(sked, namer, schedule_games(schedule))
+        print(f"  game predictions: {len(sked)} Torvik games; {len(fresh)} matched, {unmatched} not on our schedule")
     except Exception as e:
         print(f"Torvik: game predictions skipped ({e})")
+    cache = load_cache()
+    games = merge_cache(cache, fresh, config.today_et())
+    if len(games):
+        config.TORVIK_GAMES.parent.mkdir(parents=True, exist_ok=True)
+        games.to_csv(config.TORVIK_GAMES, index=False)
+    if not len(fresh):
+        print(f"  using {len(games)} saved Torvik projections (newest game {games['Date'].max() if len(games) else '-'})")
     return ratings, games

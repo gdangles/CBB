@@ -12,6 +12,7 @@ LOG_FILE = STATE / "games_log.csv"
 PARAMS_FILE = STATE / "model_params.json"
 TREND_SETTINGS = STATE / "trend_settings.json"
 ROSTERS_FILE = STATE / "rosters.json"
+TORVIK_GAMES = STATE / "torvik_games.csv"     # Torvik's projection for each game, saved before tip-off
 
 # CollegeBasketballData.com. The key comes from the CBBD_API_KEY environment variable
 # (a GitHub Actions secret when it runs in the cloud). Never put the key in this file.
