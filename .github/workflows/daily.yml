@@ -23,9 +23,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      ran: ${{ steps.update.outputs.ran }}
     steps:
       - uses: actions/checkout@v4
 
@@ -56,14 +55,20 @@ jobs:
             git push
           fi
 
-      - if: steps.update.outputs.ran == 'true'
-        uses: actions/configure-pages@v5
-
-      - if: steps.update.outputs.ran == 'true'
+      - name: Package the site
+        if: steps.update.outputs.ran == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
+  publish:
+    needs: update
+    if: needs.update.outputs.ran == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deploy
-        if: steps.update.outputs.ran == 'true'
         uses: actions/deploy-pages@v4
