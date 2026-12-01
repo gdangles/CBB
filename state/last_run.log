@@ -1,25 +1,25 @@
-2026-12-01 11:47 ET
+2026-12-01 12:25 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
   games: 11327 team-game rows (2941 with results), lines for 1347 games
   365 teams across 32 conferences; best win / worst loss by SRS
 Torvik: direct download failed (2027_super_sked.json: download didn't return data (status 403))
-Torvik: 6067 games from the Mac uploader (downloaded 2026-12-01, 0 day(s) ago); 5590 matched, 477 not on our schedule
-  285 games have a usable pre-game Torvik projection (downloaded before the game, at most 2 days ahead)
+Torvik: 6067 games from the Mac uploader (downloaded Dec 01 11:32 AM); 5590 matched, 477 not on our schedule
+  285 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
 Pick engine - Tue Dec 01: graded 0 newly finished games; 259 graded in total (learned share 39%)
   home court 5.15 pts, spread gap that comes true 0.19, total gap 0.23
   pick record 19-24, units -6.73 (flagged picks tracked separately)
     2026-12-01 Lean   Columbia +27.0               (Columbia @ St. John's)  55.9%  FLAGGED
-    2026-12-01 Lean   Stonehill +30.5              (Stonehill @ Providence)  54.8%
-    2026-12-01 Strong Over 132.0                   (Mercyhurst @ West Virginia)  57.2%
+    2026-12-01 Strong Over 130.5                   (Mercyhurst @ West Virginia)  58.0%
     2026-12-01 Lean   Georgia State -1.0           (Mercer @ Georgia State)  54.9%
-    2026-12-01 Strong Over 130.0                   (Drexel @ Old Dominion)  58.2%
-    2026-12-01 Lean   Delaware State +1.0          (New Haven @ Delaware State)  54.8%
+    2026-12-01 Strong Over 130.0                   (Drexel @ Old Dominion)  58.1%
+    2026-12-01 Lean   Western Kentucky -7.0        (Belmont @ Western Kentucky)  54.7%
+    2026-12-01 Lean   Delaware State +1.0          (New Haven @ Delaware State)  54.7%
     2026-12-01 Strong Over 130.0                   (New Haven @ Delaware State)  57.2%
     2026-12-01 Lean   Mississippi Valley State +40.5 (Mississippi Valley State @ Michigan)  55.9%  FLAGGED
     2026-12-01 Lean   Alcorn State +43.0           (Alcorn State @ Iowa State)  54.9%
-    2026-12-01 Lean   UT Arlington +13.0           (UT Arlington @ Colorado State)  54.9%
-    2026-12-01 Lean   San Diego -5.5               (Hawai'i @ San Diego)  56.2%  FLAGGED
+    2026-12-01 Lean   UT Arlington +13.0           (UT Arlington @ Colorado State)  55.0%
+    2026-12-01 Lean   San Diego -5.0               (Hawai'i @ San Diego)  56.2%  FLAGGED
 Methods engine - Tue Dec 01: 5959 games, 1641 final; 375 with logged model numbers, 285 with Torvik numbers; trend weights: learned
   records (picks that cleared the bar, graded at the closing line):
     Model           Spread    0-0    units +0.0
@@ -28,9 +28,9 @@ Methods engine - Tue Dec 01: 5959 games, 1641 final; 375 with logged model numbe
     Model + Trends  Total    21-25   units -5.9
     Trends          Spread  189-151  units +20.8
     Trends          Total    35-31   units +0.8
-    Torvik          Spread    0-0    units +0.0
-    Torvik          Total     1-0    units +0.9
+    Torvik          Spread   18-13   units +3.4
+    Torvik          Total    17-15   units +0.5
     Consensus       Spread    2-2    units -0.2
     Consensus       Total     3-2    units +0.7
 Rosters: 5583 players (saved 0 day(s) ago)
-Wrote core.json (2.7 MB), methods.json (1.8 MB), rosters.json (0.5 MB) - 19 API calls, 17s
+Wrote core.json (2.7 MB), methods.json (1.8 MB), rosters.json (0.5 MB) - 19 API calls, 16s
