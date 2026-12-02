@@ -1,9 +1,10 @@
-2026-12-02 14:16 ET
+2026-12-02 14:26 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
   games: 11331 team-game rows (3058 with results), lines for 1410 games
   365 teams across 32 conferences; best win / worst loss by SRS
-Torvik: 6073 games from barttorvik.com (downloaded Dec 02 02:16 PM); 5592 matched, 481 not on our schedule
+Torvik: direct download failed (2027_super_sked.json: download didn't return data (status 403))
+Torvik: 6069 games from the Mac uploader (downloaded Dec 02 07:01 AM); 5591 matched, 478 not on our schedule
   306 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
 Pick engine - Wed Dec 02: graded 0 newly finished games; 311 graded in total (learned share 44%)
   home court 5.00 pts, spread gap that comes true 0.18, total gap 0.24
@@ -34,4 +35,4 @@ Methods engine - Wed Dec 02: 5963 games, 1706 final; 399 with logged model numbe
     Consensus       Spread  183-142  units +24.4
     Consensus       Total    26-21   units +2.6
 Rosters: 5583 players (saved 1 day(s) ago)
-Wrote core.json (2.8 MB), methods.json (2.0 MB), rosters.json (0.5 MB) - 0 API calls (19 reused from this morning), 6s
+Wrote core.json (2.8 MB), methods.json (2.0 MB), rosters.json (0.5 MB) - 0 API calls (19 reused from this morning), 10s
