@@ -318,6 +318,13 @@ details.fold > summary::before { content: "▸"; transition: transform .15s; }
 details.fold[open] > summary::before { transform: rotate(90deg); }
 details.fold > summary:hover { color: var(--ink); }
 details.fold[open] > summary { margin-bottom: 12px; }
+.votes { display: flex; flex-wrap: wrap; gap: 5px; }
+.vote { font-size: 11.5px; border-radius: 99px; padding: 2px 8px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.vote b { font-weight: 600; color: var(--ink); }
+.vote.yes { background: var(--good-bg); border-color: transparent; color: var(--good); }
+.vote.yes b { color: var(--good); }
+.vote.no { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
+.vote.no b { color: var(--bad); }
 .g-torvik { padding-top: 8px; padding-bottom: 8px; border-top: 1px solid var(--line); font-size: 13px; }
 .g-torvik b { font: 700 12px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--warn); margin-right: 2px; }
 .g-torvik small { color: var(--muted); }
@@ -1687,7 +1694,7 @@ render.keepScroll = true;
     "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement; for totals: high/low totals and total movement).",
     "Trends": "Trend factors alone, no team ratings. Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
     "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. It starts from the belief that a 3-point disagreement (4 on a total) covers 54.5% of the time, and adjusts that every day from Torvik's actual pre-game record.",
-    "Consensus": "A pick only when 2+ of Model, Trends and Torvik lean the same way at 52%+ and none leans the other way. Model + Trends doesn't vote because it overlaps the others.",
+    "Consensus": "A pick when 2+ methods lean the same way at 52%+ and none leans the other way. Each card shows how every method voted; set how much each one counts under Consensus weights below.",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
   const FACT = {
@@ -1766,9 +1773,15 @@ render.keepScroll = true;
   function manualOn() { return M.manual.mode === "manual"; }
   function manualW(type) { const k = type === "Spread" ? "spread" : "total"; return FACT[type].map(([f]) => (n(M.manual[k][f]) ?? 0) / PP); }
 
-  /** Method rows with Model + Trends, Trends and Consensus redone under manual weights. */
+  /** Method rows: Model + Trends and Trends redone under manual trend weights, then Consensus rebuilt with your voter weights. */
   function effectiveRows() {
-    if (!manualOn()) return M.rows;
+    const key = JSON.stringify([M.manual, M.cw, M.rows.length]);
+    if (M._eff && M._effKey === key) return M._eff;
+    const base = manualOn() ? manualRows() : M.rows;
+    M._eff = buildConsensus(base); M._effKey = key;
+    return M._eff;
+  }
+  function manualRows() {
     const byKey = new Map();
     for (const r of M.rows) byKey.set(`${r.id}|${r.type}|${r.method}`, r);
     const out = M.rows.filter(r => !["Model + Trends", "Trends", "Consensus"].includes(r.method));
@@ -1780,13 +1793,87 @@ render.keepScroll = true;
       const probs = {};
       if (f.gap != null && f.slope != null) probs["Model + Trends"] = sig(f.slope * f.gap + dot);
       probs["Trends"] = sig(dot);
-      const pm = byKey.get(`${f.id}|${f.type}|Model`), pt = byKey.get(`${f.id}|${f.type}|Torvik`);
-      const homeP = r => r ? ((r.side === "home" || r.side === "over") ? r.conf : 1 - r.conf) : null;
-      const c = consensus({ Model: homeP(pm), Trends: probs["Trends"], Torvik: homeP(pt) });
-      if (c != null) probs["Consensus"] = c;
       for (const [meth, p] of Object.entries(probs)) out.push(makeRow(base, f, meth, p));
     }
     return out;
+  }
+  /* ---- Consensus with your voter weights.
+     A pick needs 2+ voting methods on the same side at 52%+ and none on the other side at 52%+.
+     Its confidence is the weighted average of the agreeing methods' confidence, so a method
+     with weight 2 counts twice as much as one with weight 1. Weight 0 = doesn't vote. */
+  const VOTERS = ["Model", "Model + Trends", "Trends", "Torvik"];
+  const CW_DEFAULT = { "Model": 1, "Model + Trends": 0, "Trends": 1, "Torvik": 1 };
+  const CW_KEY = "cbb-consensus-weights";
+  M.cw = M.cw || (() => { try { return { ...CW_DEFAULT, ...JSON.parse(localStorage.getItem(CW_KEY) || "{}") }; } catch (e) { return { ...CW_DEFAULT }; } })();
+  function saveCW() { try { localStorage.setItem(CW_KEY, JSON.stringify(M.cw)); } catch (e) { /* not saved */ } }
+  const isDefaultCW = () => VOTERS.every(m => (M.cw[m] ?? 0) === CW_DEFAULT[m]);
+  const flip = r => r === "W" ? "L" : r === "L" ? "W" : r;
+  function buildConsensus(rows) {
+    const groups = new Map();
+    for (const r of rows) {
+      if (!VOTERS.includes(r.method)) continue;
+      const k = `${r.id}|${r.type}`;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    }
+    const out = rows.filter(r => r.method !== "Consensus");
+    for (const list of groups.values()) {
+      const base = list[0];
+      const votes = list.filter(r => (M.cw[r.method] ?? 0) > 0).map(r => {
+        const homeSide = r.side === "home" || r.side === "over";
+        return { m: r.method, w: M.cw[r.method], conf: r.conf, tier: r.tier, homeSide, row: r };
+      });
+      if (votes.length < 2) continue;
+      const strongHome = votes.filter(v => v.homeSide && v.conf >= AGREE), strongAway = votes.filter(v => !v.homeSide && v.conf >= AGREE);
+      let homeSide, conf, agreed = null;
+      const wavg = vs => vs.reduce((a, v) => a + v.w * v.conf, 0) / vs.reduce((a, v) => a + v.w, 0);
+      if (strongHome.length >= 2 && !strongAway.length) { homeSide = true; agreed = strongHome; conf = wavg(strongHome); }
+      else if (strongAway.length >= 2 && !strongHome.length) { homeSide = false; agreed = strongAway; conf = wavg(strongAway); }
+      else {
+        const lean = votes.reduce((a, v) => a + v.w * (v.homeSide ? v.conf : 1 - v.conf), 0) / votes.reduce((a, v) => a + v.w, 0);
+        homeSide = lean >= 0.5; conf = Math.min(LEAN - 0.001, Math.max(0.5, homeSide ? lean : 1 - lean));
+      }
+      const tier = agreed ? tierOf(conf) : "";
+      let pick, side;
+      if (base.type === "Spread") {
+        side = homeSide ? "home" : "away";
+        const tl = homeSide ? base.line : -base.line;
+        pick = `${homeSide ? base.home : base.away} ${tl === 0 ? "PK" : (tl > 0 ? "+" : "") + tl.toFixed(1)}`;
+      } else { side = homeSide ? "over" : "under"; pick = `${homeSide ? "Over" : "Under"} ${base.line.toFixed(1)}`; }
+      const graded = list.find(r => ["W", "L", "P"].includes(r.result));
+      const sameSide = graded && ((graded.side === "home" || graded.side === "over") === homeSide);
+      const result = graded ? (sameSide ? graded.result : flip(graded.result)) : (list.find(r => r.result)?.result || "Pending");
+      const units = tier && ["W", "L", "P"].includes(result) ? (result === "W" ? PAYOUT : result === "L" ? -1 : 0) : null;
+      out.push({ ...base, method: "Consensus", side, pick, conf, tier, result, units, mval: null, msrc: null,
+        tgap: base.tgap == null ? null : ((base.side === "home" || base.side === "over") === homeSide ? base.tgap : -base.tgap),
+        votes: votes.map(v => ({ m: v.m, w: v.w, conf: v.conf, tier: v.tier, agree: v.homeSide === homeSide, counted: !!agreed && agreed.includes(v) })) });
+    }
+    return out;
+  }
+  function voteChips(r) {
+    if (!r.votes) return null;
+    return h("div", { class: "votes" }, r.votes.map(v => h("span", {
+      class: "vote " + (v.counted ? "yes" : (!v.agree && v.conf >= AGREE) ? "no" : "soft"),
+      title: `${v.m}: ${pct(v.conf)} on ${v.agree ? "this side" : "the other side"}${v.w !== 1 ? ` · counts ×${v.w}` : ""}`,
+    }, h("b", { text: v.m }), ` ${v.tier || (v.conf >= AGREE ? "leans" : "toss-up")} ${pct(v.conf)}${v.agree || v.conf < 0.505 ? "" : " other side"}`, v.w !== 1 ? h("small", { text: ` ×${v.w}` }) : null)));
+  }
+  function weightsPanel() {
+    const det = h("details", { class: "fold", open: UI.cwOpen || null, ontoggle: e => { UI.cwOpen = e.target.open; } },
+      h("summary", { text: `Consensus weights · ${isDefaultCW() ? "equal" : "custom"}` }),
+      h("p", { class: "sub", text: "How much each method counts in Consensus. A pick still needs two methods on the same side at 52%+ with none against it; its confidence is the weighted average of the agreeing methods. Example: Torvik Strong at 60% with weight 2 plus Trends Lean at 55% with weight 1 gives (2 × 60 + 55) ÷ 3 = 58.3%, a Strong pick. Set a weight to 0 to leave that method out. Model + Trends is off by default because it mostly repeats Trends. Saved in this browser." }));
+    const box = h("div", { class: "kv" });
+    for (const m of VOTERS) {
+      const val = M.cw[m] ?? 0;
+      const out = h("span", { class: "num", style: "min-width:40px;display:inline-block;text-align:right", text: val ? `×${val}` : "off" });
+      box.append(h("div", null, h("span", { text: m }), h("span", { style: "display:flex;gap:10px;align-items:center" },
+        h("input", { type: "range", min: "0", max: "3", step: "0.5", value: String(val), "aria-label": `${m} weight`, style: "width:160px",
+          oninput: e => { out.textContent = +e.target.value ? `×${+e.target.value}` : "off"; },
+          onchange: e => { M.cw[m] = +e.target.value; saveCW(); render.keepScroll = true; render(); } }), out)));
+    }
+    det.append(box, h("div", { class: "controls", style: "margin-top:10px" },
+      h("button", { class: "btn btn-sm", type: "button", text: "Favor Torvik (×2)", onclick: () => { M.cw = { ...CW_DEFAULT, Torvik: 2 }; saveCW(); render.keepScroll = true; render(); } }),
+      h("button", { class: "btn btn-sm", type: "button", text: "Reset to equal", onclick: () => { M.cw = { ...CW_DEFAULT }; saveCW(); render.keepScroll = true; render(); } })));
+    return h("section", { class: "panel" }, det);
   }
   function consensus(probs) {
     const votes = Object.values(probs).filter(p => p != null).map(p => [p >= 0.5, Math.max(p, 1 - p)]);
@@ -1853,7 +1940,8 @@ render.keepScroll = true;
     const statTile = (k, v, s, cls) => h("div", { class: "tile" }, h("div", { class: "k", text: k }), h("div", { class: "v num" + (cls || ""), text: v }), h("div", { class: "s", text: s || "" }));
     const hero = h("section", { class: "panel" },
       h("h2", { text: `${date === t0 ? "Today's picks" : "Picks"} · ${dlabel(date)}` }),
-      h("p", { class: "sub", text: all ? "Every method's picks for this day. Expand the games below to compare their calls side by side." : ABOUT[UI.method] }),
+      h("p", { class: "sub", text: all ? "Every method's picks for this day. Expand the games below to compare their calls side by side." : ABOUT[UI.method] +
+        (UI.method === "Consensus" && !isDefaultCW() ? ` Using your weights: ${VOTERS.filter(m => M.cw[m]).map(m => `${m} ×${M.cw[m]}`).join(", ")}.` : "") }),
       h("div", { class: "controls" },
         h("label", null, "Method", sel), types,
         h("button", { class: "btn", type: "button", text: "‹ Prev", "aria-label": "Previous day", onclick: () => setDate(shift(date, -1)) }),
@@ -1905,6 +1993,7 @@ render.keepScroll = true;
     root.append(h("section", { class: "panel" }, fold("records", `Compare methods · ${UI.type === "Both" ? "spreads and totals" : UI.type === "Spread" ? "spreads" : "totals"}`,
       h("p", { class: "sub", text: "Only picks that cleared the bar count. Click a method to switch to it. Under ~200 picks, a record is mostly luck; compare methods over weeks, not days." }), recTable)));
 
+    root.append(weightsPanel());
     root.append(trendPanel());
     if (oldPicks) {
       const box = h("div");
@@ -2042,7 +2131,7 @@ render.keepScroll = true;
         h("div", { class: "bar" }, h("i", { style: `width:${fill}%` })), h("b", { class: "num", text: `${Math.abs(r.tgap ?? 0).toFixed(1)} pts` }))
       : h("div", { class: "meter", title: "Model chance to win the bet (the tick is break-even at −110)" },
         h("div", { class: "bar" }, h("i", { style: `width:${fill}%` }), h("b", { style: `left:${even}%` })), h("b", { class: "num", text: pct(r.conf) })),
-      detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null);
+      r.method === "Consensus" ? voteChips(r) : (detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null));
   }
   function gameCell(r) {
     const open = () => typeof goMatchup === "function" && goMatchup(r.away, r.home, r.neutral ? "neutral" : "b", r.id);
@@ -2062,7 +2151,7 @@ render.keepScroll = true;
         h("td", null, r.tier ? pill(r.tier, r.tier === "Strong" ? "good" : r.tier === "Unproven" ? "unproven" : "edge") : h("span", { class: "muted", text: "lean only" })),
         h("td", null, resPill(r.result)), h("td", { text: scoreText(r) }),
         h("td", { class: "r", text: r.units == null ? "" : sgn(r.units) }),
-        h("td", { class: "muted", style: "white-space:normal;min-width:160px", text: detail(r) }))))));
+        r.method === "Consensus" ? h("td", { style: "white-space:normal;min-width:220px" }, voteChips(r)) : h("td", { class: "muted", style: "white-space:normal;min-width:160px", text: detail(r) }))))));
   }
   function detail(r) {
     const bits = [];
