@@ -3,13 +3,13 @@
   "Consensus": {
    "Spread": {
     "games": 63,
-    "picks": 5,
-    "top_conf": 0.569
+    "picks": 25,
+    "top_conf": 0.571
    },
    "Total": {
     "games": 63,
-    "picks": 1,
-    "top_conf": 0.546
+    "picks": 0,
+    "top_conf": 0.533
    }
   },
   "Model": {
