@@ -3,13 +3,13 @@
   "Consensus": {
    "Spread": {
     "games": 63,
-    "picks": 0,
-    "top_conf": 0.545
+    "picks": 5,
+    "top_conf": 0.569
    },
    "Total": {
     "games": 63,
-    "picks": 0,
-    "top_conf": 0.523
+    "picks": 1,
+    "top_conf": 0.546
    }
   },
   "Model": {
@@ -27,32 +27,32 @@
   "Model + Trends": {
    "Spread": {
     "games": 63,
-    "picks": 25,
-    "top_conf": 0.567
+    "picks": 29,
+    "top_conf": 0.573
    },
    "Total": {
     "games": 63,
     "picks": 0,
-    "top_conf": 0.528
+    "top_conf": 0.529
    }
   },
   "Torvik": {
    "Spread": {
     "games": 63,
-    "picks": 12,
-    "top_conf": 0.532
+    "picks": 11,
+    "top_conf": 0.588
    },
    "Total": {
     "games": 63,
-    "picks": 18,
-    "top_conf": 0.515
+    "picks": 10,
+    "top_conf": 0.588
    }
   },
   "Trends": {
    "Spread": {
     "games": 63,
-    "picks": 25,
-    "top_conf": 0.567
+    "picks": 29,
+    "top_conf": 0.568
    },
    "Total": {
     "games": 63,
