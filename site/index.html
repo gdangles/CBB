@@ -363,6 +363,17 @@ details.fold[open] > summary { margin-bottom: 12px; }
 .cal-day b.cal-pend { font-size: 11px; color: var(--muted); font-weight: 500; }
 .cal-day.future { opacity: .55; }
 .cal-day.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.savebar { position: sticky; bottom: 12px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+.savebar > span { margin-right: auto; color: var(--muted); }
+.savebar.on { border-color: var(--warn); }
+.savebar.on > span { color: var(--warn); font-weight: 600; }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.dot-changed { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); margin-left: 6px; vertical-align: 2px; }
+a.pill { text-decoration: none; }
+@media (max-width: 640px) { .savebar { bottom: 72px; } }
 .tab-gear { display: inline-flex !important; align-items: center; gap: 6px; margin-left: auto; }
 .tabs { align-items: stretch; }
 @media (max-width: 900px) { .res-split { grid-template-columns: 1fr; } }
@@ -425,6 +436,7 @@ details.fold[open] > summary { margin-bottom: 12px; }
 </header>
 <nav class="tabs" id="tabs" aria-label="Views">
   <a href="#picks" data-view="picks">Picks</a>
+  <a href="#universal" data-view="universal">Universal</a>
   <a href="#results" data-view="results">Results</a>
   <a href="#games" data-view="games">Games</a>
   <a href="#model" data-view="model">Board</a>
@@ -1798,6 +1810,11 @@ render.keepScroll = true;
   function loadManual() { try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { return null; } }
   function saveManual() { try { localStorage.setItem(LS, JSON.stringify(M.manual)); } catch (e) { /* not saved */ } }
   M.manual = M.manual || loadManual() || { mode: "learned", spread: {}, total: {} };
+  /* Settings come in three flavors:
+       M.saved     what you saved; Picks and Results use it (falls back to the universal defaults)
+       M.draft     what you're editing on the Settings page; nothing else changes until you click Save
+       UNIVERSAL   the defaults (learned trend weights, equal Consensus weights); the Universal tab uses it */
+  const clone = o => JSON.parse(JSON.stringify(o));
 
   /* ---- reading methods.json */
   function rowsOf(data, name) {
@@ -1830,23 +1847,28 @@ render.keepScroll = true;
     const w = M.weights.find(r => s(r["Kind"]) === type && s(r["Factor"]) === factor);
     return w ? n(w[method]) : null;
   }
-  function manualOn() { return M.manual.mode === "manual"; }
-  function manualW(type) { const k = type === "Spread" ? "spread" : "total"; return FACT[type].map(([f]) => (n(M.manual[k][f]) ?? 0) / PP); }
+  function manualOn(st = M.saved) { return st.manual.mode === "manual"; }
+  function manualW(type, st = M.saved) { const k = type === "Spread" ? "spread" : "total"; return FACT[type].map(([f]) => (n(st.manual[k][f]) ?? 0) / PP); }
+  const settingsKey = st => JSON.stringify([st.manual.mode, st.manual.mode === "manual" ? [st.manual.spread, st.manual.total] : null, VOTERS.map(m => st.cw[m] ?? 0)]);
+  const isUniversal = st => settingsKey(st) === settingsKey(UNIVERSAL);
 
-  /** Method rows: Model + Trends and Trends redone under manual trend weights, then Consensus rebuilt with your voter weights. */
-  function effectiveRows() {
-    const key = JSON.stringify([M.manual, M.cw, M.rows.length]);
-    if (M._eff && M._effKey === key) return M._eff;
-    const base = manualOn() ? manualRows() : M.rows;
-    M._eff = buildConsensus(base); M._effKey = key;
-    return M._eff;
+  /** Method rows under a set of settings: manual trend weights (if any), then Consensus with those voter weights. Every past day is redone too. */
+  function effectiveRows(st = activeSettings()) {
+    const key = settingsKey(st) + M.rows.length;
+    M._effCache = M._effCache || new Map();
+    if (!M._effCache.has(key)) {
+      if (M._effCache.size > 6) M._effCache.clear();
+      M._effCache.set(key, buildConsensus(manualOn(st) ? manualRows(st) : M.rows, st.cw));
+    }
+    return M._effCache.get(key);
   }
-  function manualRows() {
+  function activeSettings() { return UI.universal ? UNIVERSAL : M.saved; }
+  function manualRows(st) {
     const byKey = new Map();
     for (const r of M.rows) byKey.set(`${r.id}|${r.type}|${r.method}`, r);
     const out = M.rows.filter(r => !["Model + Trends", "Trends", "Consensus"].includes(r.method));
     for (const f of M.factors) {
-      const w = manualW(f.type), fv = FACT[f.type].map(([k]) => f.f[k] ?? 0);
+      const w = manualW(f.type, st), fv = FACT[f.type].map(([k]) => f.f[k] ?? 0);
       const base = byKey.get(`${f.id}|${f.type}|Model`) || byKey.get(`${f.id}|${f.type}|Trends`);
       if (!base) continue;
       const dot = fv.reduce((a, v, i) => a + v * w[i], 0);
@@ -1864,11 +1886,19 @@ render.keepScroll = true;
   const VOTERS = ["Model", "Model + Trends", "Trends", "Torvik"];
   const CW_DEFAULT = { "Model": 1, "Model + Trends": 0, "Trends": 1, "Torvik": 1 };
   const CW_KEY = "cbb-consensus-weights";
-  M.cw = M.cw || (() => { try { return { ...CW_DEFAULT, ...JSON.parse(localStorage.getItem(CW_KEY) || "{}") }; } catch (e) { return { ...CW_DEFAULT }; } })();
-  function saveCW() { try { localStorage.setItem(CW_KEY, JSON.stringify(M.cw)); } catch (e) { /* not saved */ } }
-  const isDefaultCW = () => VOTERS.every(m => (M.cw[m] ?? 0) === CW_DEFAULT[m]);
+  const UNIVERSAL = { manual: { mode: "learned", spread: {}, total: {} }, cw: { ...CW_DEFAULT } };
+  M.saved = M.saved || {
+    manual: (() => { const m = M.manual; return m && m.mode === "manual" ? clone(m) : clone(UNIVERSAL.manual); })(),
+    cw: (() => { try { return { ...CW_DEFAULT, ...JSON.parse(localStorage.getItem(CW_KEY) || "{}") }; } catch (e) { return { ...CW_DEFAULT }; } })(),
+  };
+  M.draft = M.draft || clone(M.saved);
+  function saveSettings() {
+    M.saved = clone(M.draft);
+    try { localStorage.setItem(CW_KEY, JSON.stringify(M.saved.cw)); localStorage.setItem(LS, JSON.stringify(M.saved.manual)); } catch (e) { /* not saved */ }
+  }
+  const draftChanged = () => settingsKey(M.draft) !== settingsKey(M.saved);
   const flip = r => r === "W" ? "L" : r === "L" ? "W" : r;
-  function buildConsensus(rows) {
+  function buildConsensus(rows, cw) {
     const groups = new Map();
     for (const r of rows) {
       if (!VOTERS.includes(r.method)) continue;
@@ -1879,9 +1909,9 @@ render.keepScroll = true;
     const out = rows.filter(r => r.method !== "Consensus");
     for (const list of groups.values()) {
       const base = list[0];
-      const votes = list.filter(r => (M.cw[r.method] ?? 0) > 0).map(r => {
+      const votes = list.filter(r => (cw[r.method] ?? 0) > 0).map(r => {
         const homeSide = r.side === "home" || r.side === "over";
-        return { m: r.method, w: M.cw[r.method], conf: r.conf, tier: r.tier, homeSide, row: r };
+        return { m: r.method, w: cw[r.method], conf: r.conf, tier: r.tier, homeSide, row: r };
       });
       if (votes.length < 2) continue;
       const strongHome = votes.filter(v => v.homeSide && v.conf >= AGREE), strongAway = votes.filter(v => !v.homeSide && v.conf >= AGREE);
@@ -1916,24 +1946,6 @@ render.keepScroll = true;
       class: "vote " + (v.counted ? "yes" : (!v.agree && v.conf >= AGREE) ? "no" : "soft"),
       title: `${v.m}: ${pct(v.conf)} on ${v.agree ? "this side" : "the other side"}${v.w !== 1 ? ` · counts ×${v.w}` : ""}`,
     }, h("b", { text: v.m }), ` ${v.tier || (v.conf >= AGREE ? "leans" : "toss-up")} ${pct(v.conf)}${v.agree || v.conf < 0.505 ? "" : " other side"}`, v.w !== 1 ? h("small", { text: ` ×${v.w}` }) : null)));
-  }
-  function weightsPanel() {
-    const det = h("details", { class: "fold", open: UI.cwOpen || null, ontoggle: e => { UI.cwOpen = e.target.open; } },
-      h("summary", { text: `Consensus weights · ${isDefaultCW() ? "equal" : "custom"}` }),
-      h("p", { class: "sub", text: "How much each method counts in Consensus. A pick still needs two methods on the same side at 52%+ with none against it; its confidence is the weighted average of the agreeing methods. Example: Torvik Strong at 60% with weight 2 plus Trends Lean at 55% with weight 1 gives (2 × 60 + 55) ÷ 3 = 58.3%, a Strong pick. Set a weight to 0 to leave that method out. Model + Trends is off by default because it mostly repeats Trends. Saved in this browser." }));
-    const box = h("div", { class: "kv" });
-    for (const m of VOTERS) {
-      const val = M.cw[m] ?? 0;
-      const out = h("span", { class: "num", style: "min-width:40px;display:inline-block;text-align:right", text: val ? `×${val}` : "off" });
-      box.append(h("div", null, h("span", { text: m }), h("span", { style: "display:flex;gap:10px;align-items:center" },
-        h("input", { type: "range", min: "0", max: "3", step: "0.5", value: String(val), "aria-label": `${m} weight`, style: "width:160px",
-          oninput: e => { out.textContent = +e.target.value ? `×${+e.target.value}` : "off"; },
-          onchange: e => { M.cw[m] = +e.target.value; saveCW(); render.keepScroll = true; render(); } }), out)));
-    }
-    det.append(box, h("div", { class: "controls", style: "margin-top:10px" },
-      h("button", { class: "btn btn-sm", type: "button", text: "Favor Torvik (×2)", onclick: () => { M.cw = { ...CW_DEFAULT, Torvik: 2 }; saveCW(); render.keepScroll = true; render(); } }),
-      h("button", { class: "btn btn-sm", type: "button", text: "Reset to equal", onclick: () => { M.cw = { ...CW_DEFAULT }; saveCW(); render.keepScroll = true; render(); } })));
-    return h("section", { class: "panel" }, det);
   }
   function consensus(probs) {
     const votes = Object.values(probs).filter(p => p != null).map(p => [p >= 0.5, Math.max(p, 1 - p)]);
@@ -2020,9 +2032,13 @@ render.keepScroll = true;
 
     root.append(h("section", { class: "panel pk" },
       h("div", { class: "pk-head" },
-        h("h2", { text: date === t0 ? "Today's picks" : "Picks" }), dateNav(date), h("div", { class: "pk-type" }, typeSeg())),
+        h("h2", { text: UI.universal ? "Universal picks" : date === t0 ? "Today's picks" : "Picks" }), dateNav(date),
+        UI.universal ? h("span", { class: "pill even", title: "Learned trend weights, equal Consensus weights", text: "Default settings" })
+          : !isUniversal(M.saved) ? h("a", { class: "pill lean", href: "#settings", title: "Picks use your saved settings. The Universal tab shows the defaults.", text: "Your settings" }) : null,
+        h("div", { class: "pk-type" }, typeSeg())),
       methodChips(day),
-      h("p", { class: "pk-about", text: all ? "Every method's picks for this day." : ABOUT[UI.method] }),
+      h("p", { class: "pk-about", text: (all ? "Every method's picks for this day." : ABOUT[UI.method]) +
+        (UI.universal ? " These use the default settings, so you can compare them with your own on the Picks tab." : "") }),
       dayPicks.length ? h("div", { class: "hero-cards" }, dayPicks.map(r => heroCard(r, all)))
         : h("div", { class: "empty-note" }, date > t0 ? "No picks yet for this day. Lines usually post the morning of the game."
           : `Nothing cleared the bar${all ? "" : " for " + UI.method} on this day.`),
@@ -2047,7 +2063,11 @@ render.keepScroll = true;
   /* ================================================================ RESULTS: how each method has done */
   VIEWS.results = function (root) {
     if (!M.loaded) { root.append(h("section", { class: "panel" }, h("h2", { text: "Results" }), h("p", { class: "muted", text: "No graded picks yet." }))); return; }
+    const custom = !isUniversal(M.saved);
+    if (!custom) UI.resUniversal = false;
+    UI.universal = !!UI.resUniversal;
     const rows = effectiveRows(), date = initDate();
+    UI.universal = false;
     const ofType = rows.filter(r => UI.type === "Both" || r.type === UI.type);
     const last = (list, n) => record(list.filter(r => r.date <= date && r.date > shift(date, -n)));
     const data = ORDER.map(m => { const mm = ofType.filter(r => r.method === m); return { m, s: record(mm), w: last(mm, 7), d30: last(mm, 30) }; });
@@ -2059,7 +2079,10 @@ render.keepScroll = true;
       h("div", { class: "res-sub", text: d.s.n ? `${pct(d.s.pct)} · ${sgn(d.s.units)} units` : "no graded picks" }),
       h("div", { class: "res-sub", text: d.w.n ? `Last 7 days ${d.w.text} (${sgn(d.w.units)})` : "Last 7 days —" }))));
     root.append(h("section", { class: "panel" },
-      h("div", { class: "pk-head" }, h("h2", { text: "Results" }), h("div", { class: "pk-type" }, typeSeg())),
+      h("div", { class: "pk-head" }, h("h2", { text: "Results" }),
+        custom ? h("div", { class: "seg", role: "group", "aria-label": "Settings" }, [["Your settings", false], ["Universal", true]].map(([lab, v]) =>
+          h("button", { type: "button", "aria-pressed": String(!!UI.resUniversal === v), text: lab, onclick: () => { UI.resUniversal = v; rerender(); } }))) : null,
+        h("div", { class: "pk-type" }, typeSeg())),
       h("p", { class: "sub", text: "Season record of every method's picks, graded at the closing line. 52.4% breaks even at −110. Under ~200 picks, a record is mostly luck. Click a method for its day-by-day record." }),
       cards));
     const m = ORDER.includes(UI.method) ? UI.method : "Consensus";
@@ -2093,13 +2116,7 @@ render.keepScroll = true;
       h("p", { class: "sub", style: "margin:8px 0 0", text: "Green = won units that day, red = lost. Click a day to see its picks in the record beside it." }));
   }
 
-  /* ================================================================ SETTINGS: weights */
-  VIEWS.settings = function (root) {
-    UI.cwOpen = true; UI.trendOpen = true;
-    root.append(h("section", { class: "panel" }, h("h2", { text: "Settings" }),
-      h("p", { class: "sub", text: "How the picks are put together. Changes apply right away in this browser, records included." })));
-    root.append(weightsPanel(), trendPanel());
-  };
+
 
   /* ---- day sidebar */
   function daySidebar(rows, date, setDate) {
@@ -2271,50 +2288,103 @@ render.keepScroll = true;
         h("td", { text: scoreText(g.base) }))))));
   }
 
-  /* ---- trend weights panel */
+  /* ---- Settings page: you edit a draft; Save applies it to Picks and Results (every past day included) */
+  const redraw = () => { render.keepScroll = true; render(); };
+  function weightsPanel() {
+    const cw = M.draft.cw;
+    const box = h("div", { class: "kv" });
+    for (const m of VOTERS) {
+      const val = cw[m] ?? 0, changed = val !== (M.saved.cw[m] ?? 0);
+      const out = h("span", { class: "num", style: "min-width:40px;display:inline-block;text-align:right", text: val ? `×${val}` : "off" });
+      box.append(h("div", null, h("span", null, m, changed ? h("span", { class: "dot-changed", title: "Changed, not saved yet" }) : null,
+          val !== CW_DEFAULT[m] ? h("small", { class: "muted", text: `  universal ${CW_DEFAULT[m] ? "×" + CW_DEFAULT[m] : "off"}` }) : null),
+        h("span", { style: "display:flex;gap:10px;align-items:center" },
+          h("input", { type: "range", min: "0", max: "3", step: "0.5", value: String(val), "aria-label": `${m} weight`, style: "width:160px",
+            oninput: e => { out.textContent = +e.target.value ? `×${+e.target.value}` : "off"; },
+            onchange: e => { cw[m] = +e.target.value; redraw(); } }), out)));
+    }
+    return h("section", { class: "panel" }, h("h3", { text: "Consensus weights" }),
+      h("p", { class: "sub", text: "How much each method counts in Consensus. A pick still needs two methods on the same side at 52%+ with none against it; its confidence is the weighted average of the agreeing methods (Torvik 60% at ×2 plus Trends 55% at ×1 = 58.3%, Strong). 0 = doesn't vote." }),
+      box, h("div", { class: "controls", style: "margin-top:10px" },
+        h("button", { class: "btn btn-sm", type: "button", text: "Favor Torvik (×2)", onclick: () => { M.draft.cw = { ...CW_DEFAULT, Torvik: 2 }; redraw(); } }),
+        h("button", { class: "btn btn-sm", type: "button", text: "Universal (equal)", onclick: () => { M.draft.cw = { ...CW_DEFAULT }; redraw(); } })));
+  }
   function trendPanel() {
-    const man = M.manual;
-    const det = h("details", { class: "fold", open: UI.trendOpen || null, ontoggle: e => { UI.trendOpen = e.target.open; } },
-      h("summary", { text: `Trend weights · ${manualOn() ? "MANUAL" : "learned"}` }));
-    det.append(h("p", { class: "sub", text: "Each weight is how many percentage points of confidence a factor adds at a coin flip (+ favors that side: the underdog, the home team, the over). Learned weights re-fit every day from earlier games. Switch to Manual to set your own: the page recalculates right away (in this browser only). To make the daily update use them too, Export trend_settings.json and add it to the repo's state/ folder. The Model's own weight always stays learned." }),
-      manualOn() ? h("p", { class: "sub", style: "color:var(--bad)", text: "Heads up: manual weights are applied to past days too, using what you know now. If you tune them by looking at these records, the records will flatter your settings. Judge manual weights on games after you set them." }) : null,
+    const man = M.draft.manual, manual = man.mode === "manual";
+    const setMode = mode => {
+      if (mode === man.mode) return;
+      if (mode === "manual") { man.mode = "manual"; seedManual(man, true); }      // start from what the model has learned
+      else M.draft.manual = clone(UNIVERSAL.manual);                             // back to learned: drop your numbers
+      redraw();
+    };
+    const sec = h("section", { class: "panel" }, h("h3", { text: "Trend weights" }),
+      h("p", { class: "sub", text: "How many percentage points of confidence each trend adds at a coin flip (+ favors that side: the underdog, the home team, the over). Learned = the model re-fits these every day from earlier games (shown below). Manual = your own numbers, starting from the learned ones. Affects Trends, Model + Trends and, through them, Consensus." }),
       h("div", { class: "seg", role: "group", "aria-label": "Trend weight mode" },
-        ["learned", "manual"].map(mode => h("button", { type: "button", "aria-pressed": String(man.mode === mode), text: mode === "learned" ? "Learned" : "Manual",
-          onclick: () => { man.mode = mode; if (mode === "manual") seedManual(); saveManual(); render(); } }))));
+        ["learned", "manual"].map(mode => h("button", { type: "button", "aria-pressed": String(man.mode === mode), text: mode === "learned" ? "Learned (universal)" : "Manual", onclick: () => setMode(mode) }))),
+      manual ? h("p", { class: "sub", style: "color:var(--warn);margin-top:10px", text: "Manual weights are applied to past days too, using what you know now, so the past record will flatter settings tuned by looking at it. Judge them on games after you save." }) : null);
     for (const type of ["Spread", "Total"]) {
       const key = type === "Spread" ? "spread" : "total";
-      const tbl = h("div", { class: "kv", style: "margin-top:10px" }, h("div", null, h("b", { text: type === "Spread" ? "Spreads" : "Totals" }), h("span", { class: "muted", text: "learned (Model + Trends / Trends) → yours" })));
+      const tbl = h("div", { class: "kv", style: "margin-top:12px" }, h("div", null, h("b", { text: type === "Spread" ? "Spreads" : "Totals" }), h("span", { class: "muted", text: manual ? "learned → yours" : "learned" })));
       for (const [f, label] of FACT[type]) {
-        const lmt = learnedWeight(type, f, "Model + Trends"), ltr = learnedWeight(type, f, "Trends");
-        const val = n(man[key][f]) ?? 0;
-        const out = h("span", { class: "num", style: "min-width:52px;display:inline-block;text-align:right", text: sgn(val) + " pp" });
-        const slider = h("input", { type: "range", min: "-10", max: "10", step: "0.5", value: String(val), disabled: !manualOn() || null, "aria-label": label, style: "width:140px",
-          oninput: e => { out.textContent = sgn(+e.target.value) + " pp"; }, onchange: e => { man[key][f] = +e.target.value; saveManual(); render(); } });
-        tbl.append(h("div", null, h("span", { text: label }),
-          h("span", { style: "display:flex;gap:10px;align-items:center" }, h("span", { class: "muted num", text: `${lmt == null ? "—" : sgn(lmt)} / ${ltr == null ? "—" : sgn(ltr)}` }), slider, out)));
+        const learned = learnedWeight(type, f, "Trends") ?? 0;
+        const val = manual ? (n(man[key][f]) ?? 0) : learned;
+        const out = h("span", { class: "num", style: "min-width:58px;display:inline-block;text-align:right", text: sgn(val) + " pp" });
+        tbl.append(h("div", null, h("span", { text: label }), h("span", { style: "display:flex;gap:10px;align-items:center" },
+          manual ? h("span", { class: "muted num", text: sgn(learned) }) : null,
+          h("input", { type: "range", min: "-10", max: "10", step: "0.5", value: String(Math.round(val * 2) / 2), disabled: !manual || null, "aria-label": label, style: "width:150px",
+            oninput: e => { out.textContent = sgn(+e.target.value) + " pp"; }, onchange: e => { man[key][f] = +e.target.value; redraw(); } }), out)));
       }
-      det.append(tbl);
+      sec.append(tbl);
     }
-    det.append(h("div", { class: "controls", style: "margin-top:12px" },
-      h("button", { class: "btn", type: "button", text: "Copy learned weights into Manual", onclick: () => { seedManual(true); man.mode = "manual"; saveManual(); render(); } }),
-      h("button", { class: "btn", type: "button", text: "Export trend_settings.json", onclick: exportSettings }),
-      h("span", { class: "muted", text: M.mode === "manual" ? "Today's update used manual weights from trend_settings.json." : "Today's update used learned weights." })));
-    return h("section", { class: "panel" }, det);
+    sec.append(h("div", { class: "controls", style: "margin-top:12px" },
+      h("button", { class: "btn btn-sm", type: "button", text: "Export trend_settings.json", title: "Put this file in the repo's state/ folder to make the daily update use these weights", onclick: () => exportSettings(M.saved.manual) }),
+      h("span", { class: "muted", text: "Export saves your saved weights for the daily update (add the file to state/ in the repo)." })));
+    return sec;
   }
-  function seedManual(force) {
+  function seedManual(man, force) {
     for (const type of ["Spread", "Total"]) {
       const key = type === "Spread" ? "spread" : "total";
-      for (const [f] of FACT[type]) if (force || M.manual[key][f] == null) {
+      man[key] = man[key] || {};
+      for (const [f] of FACT[type]) if (force || man[key][f] == null) {
         const v = learnedWeight(type, f, "Trends");
-        M.manual[key][f] = v == null ? 0 : Math.round(v * 2) / 2;
+        man[key][f] = v == null ? 0 : Math.round(v * 2) / 2;
       }
     }
   }
-  function exportSettings() {
-    const blob = new Blob([JSON.stringify({ mode: M.manual.mode, spread: M.manual.spread, total: M.manual.total }, null, 2)], { type: "application/json" });
+  function exportSettings(man) {
+    const blob = new Blob([JSON.stringify({ mode: man.mode, spread: man.spread, total: man.total }, null, 2)], { type: "application/json" });
     const a = h("a", { href: URL.createObjectURL(blob), download: "trend_settings.json" });
     document.body.append(a); a.click(); a.remove();
   }
+  /** Season records under three settings, so a change can be judged before saving. */
+  function previewTable() {
+    const sets = [["Universal", UNIVERSAL], ["Saved", M.saved], ["Editing", M.draft]];
+    const types = UI.type === "Both" ? null : UI.type;
+    const recs = sets.map(([, st]) => { const rows = effectiveRows(st).filter(r => !types || r.type === types); return Object.fromEntries(ORDER.map(m => [m, record(rows.filter(r => r.method === m))])); });
+    const cell = x => x.n ? `${x.text} · ${pct(x.pct)} · ${sgn(x.units)}u` : "—";
+    return h("div", { class: "tablewrap" }, h("table", null,
+      h("thead", null, h("tr", null, h("th", { text: `Season · ${types ? types.toLowerCase() + "s" : "both"}` }), sets.map(([lab]) => h("th", { text: lab })))),
+      h("tbody", null, ["Consensus", "Model + Trends", "Trends"].map(m => h("tr", null, h("td", { text: m }),
+        recs.map((rc, i) => h("td", { class: i === 2 && draftChanged() ? "pos-t" : "", text: cell(rc[m]) })))))));
+  }
+  VIEWS.settings = function (root) {
+    const changed = draftChanged(), custom = !isUniversal(M.saved);
+    root.append(h("section", { class: "panel" },
+      h("div", { class: "pk-head" }, h("h2", { text: "Settings" }), h("div", { class: "pk-type" }, typeSeg())),
+      h("p", { class: "sub", text: "Changes here don't affect anything until you click Save. Saving redoes every past day with your settings, so Picks and Results show how they would have done. The Universal tab always shows the default settings for comparison. Saved in this browser." }),
+      previewTable()));
+    root.append(weightsPanel(), trendPanel());
+    root.append(h("div", { class: "savebar" + (changed ? " on" : "") },
+      h("span", { text: changed ? "You have unsaved changes." : custom ? "Your saved settings are in use on Picks and Results." : "Using the universal settings." }),
+      h("button", { class: "btn", type: "button", disabled: !changed || null, text: "Discard", onclick: () => { M.draft = clone(M.saved); redraw(); } }),
+      h("button", { class: "btn", type: "button", disabled: isUniversal(M.draft) || null, text: "Reset to universal", onclick: () => { M.draft = clone(UNIVERSAL); redraw(); } }),
+      h("button", { class: "btn btn-primary", type: "button", disabled: !changed || null, text: "Save", onclick: () => { saveSettings(); redraw(); } })));
+  };
+  /* ---- Universal tab: the Picks page with the default settings */
+  VIEWS.universal = function (root) {
+    UI.universal = true;
+    try { VIEWS.picks(root); } finally { UI.universal = false; }
+  };
 })();
 </script>
 </body>
