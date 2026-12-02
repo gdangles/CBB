@@ -427,12 +427,34 @@ a.pill { text-decoration: none; }
   .btn, .seg button, select, input[type="date"] { min-height: 38px; }
   .mv-side { position: static; }
 }
+/* ---- accounts */
+.acct { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; }
+.acct .who { font-weight: 600; }
+.acct button { background: transparent; color: var(--bar-ink); border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+.acct button:hover { border-color: var(--bar-ink); }
+.acct .sync { opacity: .7; font-size: 12px; }
+dialog.auth { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(380px, calc(100vw - 32px)); background: var(--panel); color: var(--ink); }
+dialog.auth::backdrop { background: rgba(10,14,22,.55); }
+.auth form { padding: 20px; display: grid; gap: 12px; }
+.auth h2 { margin: 0; font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.auth .modes { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.auth .modes button { flex: 1; border: 0; background: transparent; padding: 9px; cursor: pointer; font: 600 13px/1 inherit; color: var(--muted); }
+.auth .modes button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.auth label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.auth input { font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); }
+.auth .hint { font-size: 12px; color: var(--muted); margin: 0; }
+.auth .err { color: var(--bad); font-size: 13px; margin: 0; min-height: 1em; }
+.auth .row { display: flex; gap: 8px; justify-content: flex-end; }
+.auth .go { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root[data-theme="dark"] .auth .go { color: #0c1730; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .auth .go { color: #0c1730; } }
 </style>
 </head>
 <body>
 <header class="top">
   <h1 class="brand"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f07c22"/><path d="M2 16h28M16 2v28M6.1 6.1c5.5 5.5 5.5 14.3 0 19.8M25.9 6.1c-5.5 5.5-5.5 14.3 0 19.8" fill="none" stroke="#1b1b1b" stroke-width="1.6"/></svg></span>CBB <span>Hype</span></h1>
   <div class="fileinfo" id="fileinfo">Loading…</div>
+  <div class="acct" id="acct" hidden></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="Views">
   <a href="#picks" data-view="picks">Picks</a>
@@ -705,7 +727,7 @@ function ordinal(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n 
    around the projection (spread error SD and total error SD below). */
 const MODEL_DEFAULTS = { hca: 3.0, sd: 11, sdTotal: 15, shrink: 0 };
 S.model = (() => { try { return { ...MODEL_DEFAULTS, ...JSON.parse(localStorage.getItem("cbb-model") || "{}") }; } catch (e) { return { ...MODEL_DEFAULTS }; } })();
-function saveModel() { try { localStorage.setItem("cbb-model", JSON.stringify(S.model)); } catch (e) { /* not saved */ } }
+function saveModel() { try { localStorage.setItem("cbb-model", JSON.stringify(S.model)); } catch (e) { /* not saved */ } if (window.cbbSync) window.cbbSync(); }
 const BREAK_EVEN = 110 / 210; // win rate needed at -110
 function phi(z) {
   const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
@@ -1895,7 +1917,15 @@ render.keepScroll = true;
   function saveSettings() {
     M.saved = clone(M.draft);
     try { localStorage.setItem(CW_KEY, JSON.stringify(M.saved.cw)); localStorage.setItem(LS, JSON.stringify(M.saved.manual)); } catch (e) { /* not saved */ }
+    if (window.cbbSync) window.cbbSync();
   }
+  /* The account code calls this after it copies an account's settings into this browser. */
+  window.cbbReloadSettings = function () {
+    M.manual = loadManual() || { mode: "learned", spread: {}, total: {} };
+    let cw; try { cw = { ...CW_DEFAULT, ...JSON.parse(localStorage.getItem(CW_KEY) || "{}") }; } catch (e) { cw = { ...CW_DEFAULT }; }
+    M.saved = { manual: M.manual.mode === "manual" ? clone(M.manual) : clone(UNIVERSAL.manual), cw };
+    M.draft = clone(M.saved);
+  };
   const draftChanged = () => settingsKey(M.draft) !== settingsKey(M.saved);
   const flip = r => r === "W" ? "L" : r === "L" ? "W" : r;
   function buildConsensus(rows, cw) {
@@ -2371,7 +2401,7 @@ render.keepScroll = true;
     const changed = draftChanged(), custom = !isUniversal(M.saved);
     root.append(h("section", { class: "panel" },
       h("div", { class: "pk-head" }, h("h2", { text: "Settings" }), h("div", { class: "pk-type" }, typeSeg())),
-      h("p", { class: "sub", text: "Changes here don't affect anything until you click Save. Saving redoes every past day with your settings, so Picks and Results show how they would have done. The Universal tab always shows the default settings for comparison. Saved in this browser." }),
+      h("p", { class: "sub", text: "Changes here don't affect anything until you click Save. Saving redoes every past day with your settings, so Picks and Results show how they would have done. The Universal tab always shows the default settings for comparison. " + (window.cbbUser && window.cbbUser() ? "Saved to your account (" + window.cbbUser() + "), so they follow you to any device." : "Saved in this browser. Sign in to keep them on any device.") }),
       previewTable()));
     root.append(weightsPanel(), trendPanel());
     root.append(h("div", { class: "savebar" + (changed ? " on" : "") },
@@ -2387,5 +2417,165 @@ render.keepScroll = true;
   };
 })();
 </script>
+<script id="accounts">
+/* ---------------------------------------------------------------- accounts
+   Sign in with a username and password so your Settings follow you to any device.
+   Supabase (a free hosted login service) checks passwords and keeps one settings row
+   per account. Supabase logs people in by email, so a username is stored as
+   <username>@users.cbb-hype.com behind the scenes; that also makes usernames unique
+   (case doesn't matter: "Grant" and "grant" are the same account).
+   The URL and publishable key below are meant to be public: the database only lets
+   a signed-in person read and write their own row. Leave them blank to hide accounts. */
+const CBB_AUTH = {
+  url: "",
+  key: "",
+};
+(function () {
+  if (!CBB_AUTH.url || !CBB_AUTH.key) return;
+  const KEYS = ["cbb-model", "cbb-consensus-weights", "cbb-trend-settings"];
+  const DOMAIN = "users.cbb-hype.com";
+  const NAME_OK = /^[A-Za-z0-9_]{3,20}$/;
+  const box = document.getElementById("acct");
+  let sb = null, user = null, syncing = false, pending = false;
+
+  const nameOf = u => (u && u.user_metadata && u.user_metadata.username) || (u && u.email ? u.email.split("@")[0] : "");
+  window.cbbUser = () => user ? nameOf(user) : null;
+  const make = (tag, attrs, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v != null && v !== false) e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k != null) e.append(k);
+    return e;
+  };
+
+  /* ---- settings <-> account */
+  function snapshot() {
+    const out = {};
+    for (const k of KEYS) { try { const v = localStorage.getItem(k); if (v != null) out[k] = JSON.parse(v); } catch (e) { /* skip */ } }
+    return out;
+  }
+  function applySettings(obj) {
+    for (const k of KEYS) {
+      try { if (obj && obj[k] != null) localStorage.setItem(k, JSON.stringify(obj[k])); else localStorage.removeItem(k); } catch (e) { /* skip */ }
+    }
+    try { S.model = { ...MODEL_DEFAULTS, ...JSON.parse(localStorage.getItem("cbb-model") || "{}") }; } catch (e) { S.model = { ...MODEL_DEFAULTS }; }
+    if (window.cbbReloadSettings) window.cbbReloadSettings();
+    render.keepScroll = true; render();
+  }
+  async function pull() {
+    const { data, error } = await sb.from("user_settings").select("settings").eq("user_id", user.id).maybeSingle();
+    if (error) { console.warn("Couldn't load account settings:", error.message); return; }
+    if (data && data.settings && Object.keys(data.settings).length) applySettings(data.settings);
+    else { await push(); render.keepScroll = true; render(); }   // brand-new account: keep what this browser already had
+  }
+  async function push() {
+    if (!user) return;
+    if (syncing) { pending = true; return; }
+    syncing = true; setStatus("Saving…");
+    const { error } = await sb.from("user_settings").upsert({ user_id: user.id, settings: snapshot(), updated_at: new Date().toISOString() });
+    syncing = false;
+    setStatus(error ? "Not saved, try again" : "");
+    if (error) console.warn("Couldn't save account settings:", error.message);
+    if (pending) { pending = false; push(); }
+  }
+  window.cbbSync = () => { if (user) push(); };
+
+  /* ---- header */
+  let status = "";
+  function setStatus(t) { status = t; drawBox(); }
+  function drawBox() {
+    box.hidden = false;
+    box.replaceChildren(...[].concat(user
+      ? [make("span", null, "Signed in as ", make("span", { class: "who", text: nameOf(user) })),
+         status ? make("span", { class: "sync", text: status }) : null,
+         make("button", { type: "button", text: "Sign out", onclick: signOut })]
+      : [make("button", { type: "button", text: "Sign in", onclick: () => openDialog("in") })]).filter(Boolean));
+  }
+
+  /* ---- dialog */
+  let dlg = null;
+  function openDialog(mode) {
+    if (dlg) dlg.remove();
+    const err = make("p", { class: "err", role: "alert" });
+    const uname = make("input", { name: "username", autocomplete: "username", required: true, maxlength: 20, autocapitalize: "none", spellcheck: "false" });
+    const pw = make("input", { name: "password", type: "password", required: true, minlength: 6, autocomplete: mode === "up" ? "new-password" : "current-password" });
+    const pw2 = make("input", { name: "password2", type: "password", required: true, minlength: 6, autocomplete: "new-password" });
+    const go = make("button", { class: "btn go", type: "submit", text: mode === "up" ? "Create account" : "Sign in" });
+    const modeBtn = (m, label) => make("button", { type: "button", "aria-pressed": String(mode === m), text: label, onclick: () => openDialog(m) });
+    const form = make("form", { novalidate: true, onsubmit: async ev => {
+        ev.preventDefault(); err.textContent = "";
+        const name = uname.value.trim();
+        if (!NAME_OK.test(name)) { err.textContent = "Usernames are 3 to 20 letters, numbers or underscores."; return; }
+        if (pw.value.length < 6) { err.textContent = "Passwords need at least 6 characters."; return; }
+        if (mode === "up" && pw.value !== pw2.value) { err.textContent = "The two passwords don't match."; return; }
+        go.disabled = true; go.textContent = mode === "up" ? "Creating…" : "Signing in…";
+        const msg = mode === "up" ? await signUp(name, pw.value) : await signIn(name, pw.value);
+        go.disabled = false; go.textContent = mode === "up" ? "Create account" : "Sign in";
+        if (msg) err.textContent = msg; else dlg.close();
+      } },
+      make("h2", { text: mode === "up" ? "Create account" : "Sign in" }),
+      make("div", { class: "modes" }, modeBtn("in", "Sign in"), modeBtn("up", "Create account")),
+      make("label", null, "Username", uname),
+      make("label", null, "Password", pw),
+      mode === "up" ? make("label", null, "Confirm password", pw2) : null,
+      mode === "up" ? make("p", { class: "hint", text: "Your Settings (Consensus weights, trend weights, model inputs) save to this account. There's no email on file, so write your password down: it can't be reset from the site." }) : null,
+      err,
+      make("div", { class: "row" }, make("button", { class: "btn", type: "button", text: "Cancel", onclick: () => dlg.close() }), go));
+    dlg = make("dialog", { class: "auth", onclose: () => { dlg.remove(); dlg = null; } }, form);
+    document.body.append(dlg);
+    dlg.showModal();
+    uname.focus();
+  }
+
+  const emailOf = name => `${name.toLowerCase()}@${DOMAIN}`;
+  function friendly(error) {
+    const m = (error && error.message) || "";
+    if (/already registered|already exists/i.test(m)) return "That username is taken. Pick another one.";
+    if (/invalid login credentials/i.test(m)) return "Wrong username or password.";
+    if (/email not confirmed/i.test(m)) return "Accounts aren't switched on yet (email confirmation is still required in Supabase).";
+    if (/rate limit|too many/i.test(m)) return "Too many tries. Wait a minute and try again.";
+    if (/password/i.test(m)) return m;
+    return m || "Something went wrong. Try again.";
+  }
+  async function signUp(name, password) {
+    const { data, error } = await sb.auth.signUp({ email: emailOf(name), password, options: { data: { username: name } } });
+    if (error) return friendly(error);
+    // Supabase hides "already registered" when email confirmation is on; an empty identities list means taken.
+    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return "That username is taken. Pick another one.";
+    if (!data.session) return "Account made, but Supabase still wants email confirmation. Turn off \"Confirm email\" in Supabase.";
+    return null;
+  }
+  async function signIn(name, password) {
+    const { error } = await sb.auth.signInWithPassword({ email: emailOf(name), password });
+    return error ? friendly(error) : null;
+  }
+  async function signOut() {
+    await sb.auth.signOut();
+    applySettings({});           // the next person on this browser starts from the universal settings
+  }
+
+  /* ---- start */
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  s.onload = async () => {
+    sb = window.supabase.createClient(CBB_AUTH.url, CBB_AUTH.key, { auth: { persistSession: true, autoRefreshToken: true } });
+    const { data } = await sb.auth.getSession();
+    user = data.session ? data.session.user : null;
+    drawBox();
+    if (user) pull();
+    sb.auth.onAuthStateChange((event, session) => {
+      const was = user && user.id;
+      user = session ? session.user : null;
+      drawBox();
+      if (event === "SIGNED_IN" && user && user.id !== was) pull();
+      if (event === "SIGNED_OUT") { render.keepScroll = true; render(); }
+    });
+  };
+  s.onerror = () => console.warn("Couldn't load the sign-in library.");
+  document.head.append(s);
+})();
+</script>
+
 </body>
 </html>

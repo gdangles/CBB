@@ -85,3 +85,14 @@ or the next GitHub run will redo that day's work.
 - **Pick rules** (confidence bars, picks per day, look-ahead days) are at the top of `pipeline/picks.py`.
 - **Run time:** change the `cron` line in `.github/workflows/daily.yml`. It's in UTC, so
   `41 14 * * *` = 9:41 AM Eastern in winter.
+
+## Accounts (sign in)
+
+The site has optional username + password accounts so each person's Settings follow them to any device. Logins and settings live in a free Supabase project:
+
+1. Create a project at supabase.com.
+2. SQL Editor → paste `supabase/setup.sql` → Run.
+3. Authentication → Sign In / Providers → Email: turn **off** "Confirm email" (usernames have no real email behind them).
+4. Project Settings → API: copy the Project URL and the publishable (anon) key into `CBB_AUTH` near the bottom of `site/index.html`. Both are safe to be public; the table rules only let people read and write their own row. Never put the secret/service_role key in the site.
+
+Usernames are unique and not case-sensitive. There's no password reset by email; to reset someone, delete their user under Authentication → Users and they can sign up again.
