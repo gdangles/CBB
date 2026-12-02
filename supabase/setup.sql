@@ -13,3 +13,5 @@ drop policy if exists "change own settings" on public.user_settings;
 create policy "read own settings"   on public.user_settings for select using (auth.uid() = user_id);
 create policy "add own settings"    on public.user_settings for insert with check (auth.uid() = user_id);
 create policy "change own settings" on public.user_settings for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+-- Signed-in users can use the table (the policies above still limit them to their own row).
+grant select, insert, update on public.user_settings to authenticated;
