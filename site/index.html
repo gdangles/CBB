@@ -1884,7 +1884,7 @@ render.keepScroll = true;
      Its confidence is the weighted average of the agreeing methods' confidence, so a method
      with weight 2 counts twice as much as one with weight 1. Weight 0 = doesn't vote. */
   const VOTERS = ["Model", "Model + Trends", "Trends", "Torvik"];
-  const CW_DEFAULT = { "Model": 1, "Model + Trends": 0, "Trends": 1, "Torvik": 1 };
+  const CW_DEFAULT = { "Model": 0, "Model + Trends": 1, "Trends": 1, "Torvik": 1 };
   const CW_KEY = "cbb-consensus-weights";
   const UNIVERSAL = { manual: { mode: "learned", spread: {}, total: {} }, cw: { ...CW_DEFAULT } };
   M.saved = M.saved || {

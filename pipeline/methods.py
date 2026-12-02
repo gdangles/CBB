@@ -6,7 +6,7 @@ played before each day (no peeking).
   Model + Trends the model, nudged by learned trend factors
   Trends         the trend factors alone
   Torvik         Torvik's projected score vs the line
-  Consensus      only games where two or more of Model, Trends and Torvik agree
+  Consensus      only games where two or more of Model + Trends, Trends and Torvik agree
 
 Each method is a small logistic model re-learned every day from earlier games and pulled
 toward "no edge" (50%) until results prove otherwise.
@@ -36,7 +36,7 @@ FACTORS = {
               ("tmove", "Total moved this way (per 3 pts)")],
 }
 PP_PER_LOGIT = 25.0
-INDEPENDENT = ("Model", "Trends", "Torvik")
+INDEPENDENT = ("Model + Trends", "Trends", "Torvik")   # the universal Consensus voters
 AGREE = 0.52
 # Starting belief about Torvik (Grant's call): when Torvik disagrees with the line by this many
 # points, his side covers 54.5% of the time (the Lean bar), and more for bigger gaps. Each day
