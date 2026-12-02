@@ -1,63 +1,63 @@
 {
- "2026-12-01": {
+ "2026-12-02": {
   "Consensus": {
    "Spread": {
-    "games": 52,
-    "picks": 1,
+    "games": 63,
+    "picks": 0,
     "top_conf": 0.545
    },
    "Total": {
-    "games": 52,
+    "games": 63,
     "picks": 0,
     "top_conf": 0.523
    }
   },
   "Model": {
    "Spread": {
-    "games": 52,
+    "games": 63,
     "picks": 0,
     "top_conf": 0.502
    },
    "Total": {
-    "games": 52,
+    "games": 63,
     "picks": 0,
-    "top_conf": 0.526
+    "top_conf": 0.527
    }
   },
   "Model + Trends": {
    "Spread": {
-    "games": 52,
-    "picks": 22,
-    "top_conf": 0.571
+    "games": 63,
+    "picks": 25,
+    "top_conf": 0.567
    },
    "Total": {
-    "games": 52,
+    "games": 63,
     "picks": 0,
     "top_conf": 0.528
    }
   },
   "Torvik": {
    "Spread": {
-    "games": 52,
-    "picks": 14,
+    "games": 63,
+    "picks": 12,
     "top_conf": 0.532
    },
    "Total": {
-    "games": 52,
-    "picks": 16,
-    "top_conf": 0.517
+    "games": 63,
+    "picks": 18,
+    "top_conf": 0.515
    }
   },
   "Trends": {
    "Spread": {
-    "games": 52,
-    "picks": 22,
-    "top_conf": 0.571
+    "games": 63,
+    "picks": 25,
+    "top_conf": 0.567
    },
    "Total": {
-    "games": 52,
+    "games": 63,
     "picks": 0,
-    "top_conf": 0.52
+    "top_conf": 0.525
    }
   }
  }
