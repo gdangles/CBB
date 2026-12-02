@@ -318,6 +318,64 @@ details.fold > summary::before { content: "▸"; transition: transform .15s; }
 details.fold[open] > summary::before { transform: rotate(90deg); }
 details.fold > summary:hover { color: var(--ink); }
 details.fold[open] > summary { margin-bottom: 12px; }
+/* picks page, results, settings */
+.pk { display: grid; gap: 14px; }
+.pk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.pk-head h2 { margin: 0; font-size: 26px; }
+.pk-type { margin-left: auto; }
+.pk-date { display: flex; align-items: center; gap: 6px; }
+.btn.icon { width: 34px; height: 34px; padding: 0; font-size: 18px; line-height: 1; }
+.pk-date-label { position: relative; font: 600 15px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; min-width: 120px; text-align: center; }
+.pk-date-label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 7px 8px 7px 14px; cursor: pointer; font-weight: 600; font-size: 13.5px; }
+.chip:hover { border-color: var(--accent); }
+.chip.on { background: var(--bar); border-color: var(--bar); color: #fff; }
+.chip-n { min-width: 24px; padding: 2px 7px; border-radius: 99px; background: var(--even-bg); color: var(--ink); font-size: 12px; text-align: center; }
+.chip.on .chip-n { background: rgba(255,255,255,.2); color: #fff; }
+.pk-about { margin: -4px 0 0; color: var(--muted); font-size: 13px; max-width: 90ch; }
+.pk-stats { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.mini { display: grid; gap: 1px; padding: 8px 14px; border-radius: 8px; background: var(--stripe); min-width: 130px; }
+.mini-k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.mini b { font: 700 22px/1.1 var(--display); }
+.mini b.good { color: var(--good); } .mini b.bad { color: var(--bad); }
+.mini-s { font-size: 12px; color: var(--muted); }
+.pk-more { margin-left: auto; align-self: center; font-weight: 600; color: var(--accent); text-decoration: none; }
+.pk-more:hover { text-decoration: underline; }
+.res-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.res-card { text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--panel); cursor: pointer; display: grid; gap: 3px; box-shadow: var(--shadow); }
+.res-card:hover { border-color: var(--accent); }
+.res-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.res-name { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+.res-rec { font: 700 30px/1.1 var(--display); }
+.res-rec.good { color: var(--good); } .res-rec.bad { color: var(--bad); }
+.res-sub { font-size: 12px; color: var(--muted); }
+.res-split { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.res-split .mv-side { position: static; max-height: none; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-h { font-size: 11px; color: var(--muted); text-align: center; text-transform: uppercase; }
+.cal-day { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); min-height: 58px; padding: 5px 6px; display: grid; align-content: space-between; cursor: pointer; text-align: left; }
+.cal-day .cal-n { font-size: 11px; color: var(--muted); }
+.cal-day b { font-size: 13px; text-align: center; }
+.cal-day.good { background: var(--good-bg); border-color: transparent; } .cal-day.good b { color: var(--good); }
+.cal-day.bad { background: var(--bad-bg); border-color: transparent; } .cal-day.bad b { color: var(--bad); }
+.cal-day.even { background: var(--even-bg); }
+.cal-day b.cal-pend { font-size: 11px; color: var(--muted); font-weight: 500; }
+.cal-day.future { opacity: .55; }
+.cal-day.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tab-gear { display: inline-flex !important; align-items: center; gap: 6px; margin-left: auto; }
+.tabs { align-items: stretch; }
+@media (max-width: 900px) { .res-split { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .pk-type { margin-left: 0; }
+  .pk-head h2 { width: 100%; font-size: 22px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .chip { flex: none; }
+  .tab-gear { margin-left: 0; }
+  .gear-label { display: none; }
+  .pk-more { margin-left: 0; }
+  .cal-day { min-height: 46px; }
+}
 .votes { display: flex; flex-wrap: wrap; gap: 5px; }
 .vote { font-size: 11.5px; border-radius: 99px; padding: 2px 8px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .vote b { font-weight: 600; color: var(--ink); }
@@ -367,13 +425,15 @@ details.fold[open] > summary { margin-bottom: 12px; }
 </header>
 <nav class="tabs" id="tabs" aria-label="Views">
   <a href="#picks" data-view="picks">Picks</a>
+  <a href="#results" data-view="results">Results</a>
   <a href="#games" data-view="games">Games</a>
-  <a href="#model" data-view="model">Model board</a>
-  <a href="#team" data-view="team">Team lookup</a>
+  <a href="#model" data-view="model">Board</a>
+  <a href="#team" data-view="team">Teams</a>
   <a href="#matchup" data-view="matchup">Matchup</a>
   <a href="#rankings" data-view="rankings">Rankings</a>
   <a href="#conferences" data-view="conferences">Conferences</a>
-  <a href="#ats" data-view="ats">ATS &amp; totals</a>
+  <a href="#ats" data-view="ats">ATS</a>
+  <a href="#settings" data-view="settings" class="tab-gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.4h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="gear-label">Settings</span></a>
 </nav>
 <main id="main"></main>
 
@@ -1694,7 +1754,7 @@ render.keepScroll = true;
     "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement; for totals: high/low totals and total movement).",
     "Trends": "Trend factors alone, no team ratings. Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
     "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. It starts from the belief that a 3-point disagreement (4 on a total) covers 54.5% of the time, and adjusts that every day from Torvik's actual pre-game record.",
-    "Consensus": "A pick when 2+ methods lean the same way at 52%+ and none leans the other way. Each card shows how every method voted; set how much each one counts under Consensus weights below.",
+    "Consensus": "A pick when 2+ methods lean the same way at 52%+ and none leans the other way. Each card shows how every method voted. Set how much each one counts in Settings (gear icon, top right).",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
   const FACT = {
@@ -1911,97 +1971,134 @@ render.keepScroll = true;
   }
 
   /* ---- the view */
+  /* ---- shared controls: method chips, bet type, date */
+  function initDate() {
+    const t0 = today();
+    if (!UI.date) UI.date = M.dates.includes(t0) ? t0 : (M.dates.filter(d => d <= t0).pop() || M.dates[M.dates.length - 1]);
+    return UI.date;
+  }
+  const rerender = () => { render.keepScroll = true; render(); };
+  function typeSeg() {
+    return h("div", { class: "seg", role: "group", "aria-label": "Bet type" },
+      ["Spread", "Total", "Both"].map(t => h("button", { type: "button", "aria-pressed": String(UI.type === t), text: t === "Spread" ? "Spreads" : t === "Total" ? "Totals" : "Both", onclick: () => { UI.type = t; rerender(); } })));
+  }
+  function dateNav(date) {
+    const t0 = today(), set = d => { UI.date = d; rerender(); };
+    return h("div", { class: "pk-date" },
+      h("button", { class: "btn icon", type: "button", "aria-label": "Previous day", text: "‹", onclick: () => set(shift(date, -1)) }),
+      h("label", { class: "pk-date-label" }, h("span", { text: date === t0 ? "Today" : dlabel(date).replace(/, \d{4}$/, "") }),
+        h("input", { type: "date", value: date, "aria-label": "Pick a date", onchange: e => e.target.value && set(e.target.value) })),
+      h("button", { class: "btn icon", type: "button", "aria-label": "Next day", text: "›", onclick: () => set(shift(date, 1)) }),
+      date === t0 ? null : h("button", { class: "btn btn-sm", type: "button", text: "Back to today", onclick: () => set(t0) }));
+  }
+  const ORDER = ["Consensus", "Model + Trends", "Trends", "Torvik", "Model"];
+  function methodChips(day) {
+    const count = m => day.filter(r => r.tier && (m === "All methods" || r.method === m)).length;
+    return h("div", { class: "chips", role: "tablist", "aria-label": "Pick method" },
+      [...ORDER, "All methods"].map(m => h("button", { type: "button", role: "tab", class: "chip" + (UI.method === m ? " on" : ""), "aria-selected": String(UI.method === m),
+        onclick: () => { UI.method = m; rerender(); } }, m === "All methods" ? "All" : m, h("span", { class: "chip-n", text: count(m) }))));
+  }
+
+  /* ================================================================ PICKS: just the picks */
   const oldPicks = VIEWS.picks;
   VIEWS.picks = function (root) {
     if (!M.loaded) {
-      root.append(h("section", { class: "panel" }, h("h2", { text: "Pick methods" }),
-        h("p", { text: "No method picks yet. The methods engine starts once about 150 games have finished." })));
+      root.append(h("section", { class: "panel" }, h("h2", { text: "Picks" }),
+        h("p", { class: "muted", text: "No method picks yet. They start once about 150 games have finished." })));
       if (oldPicks) oldPicks(root);
       return;
     }
-    const rows = effectiveRows();
-    const t0 = today();
-    if (!UI.date) UI.date = M.dates.includes(t0) ? t0 : (M.dates.filter(d => d <= t0).pop() || M.dates[M.dates.length - 1]);
-    const date = UI.date, all = UI.method === "All methods";
+    const rows = effectiveRows(), t0 = today(), date = initDate(), all = UI.method === "All methods";
     const ofType = rows.filter(r => UI.type === "Both" || r.type === UI.type);
     const day = ofType.filter(r => r.date === date);
-
-    const setDate = d => { UI.date = d; render(); };
-    const sel = h("select", { "aria-label": "Pick method", onchange: e => { UI.method = e.target.value; render(); } },
-      [...METHODS, "All methods"].map(m => h("option", { value: m, text: m === "All methods" ? "All methods side by side" : m, selected: m === UI.method })));
-    const types = h("div", { class: "seg", role: "group", "aria-label": "Bet type" },
-      ["Spread", "Total", "Both"].map(t => h("button", { type: "button", "aria-pressed": String(UI.type === t), text: t === "Spread" ? "Spreads" : t === "Total" ? "Totals" : "Both", onclick: () => { UI.type = t; render(); } })));
-    /* header: title, controls, then today's picks as cards with the season in stat tiles */
     const mine = ofType.filter(r => all || r.method === UI.method);
     const dayPicks = day.filter(r => r.tier && (all || r.method === UI.method))
       .sort((a, b) => (b.tier === "Strong") - (a.tier === "Strong") || (b.conf ?? 0) - (a.conf ?? 0));
-    const season = record(mine), thru7 = record(mine.filter(r => r.date <= date && r.date > shift(date, -7))), dayR = record(mine.filter(r => r.date === date));
+    const season = record(mine), wk = record(mine.filter(r => r.date <= date && r.date > shift(date, -7))), dayR = record(mine.filter(r => r.date === date));
     const uCls = u => u > 0.05 ? " good" : u < -0.05 ? " bad" : "";
-    const statTile = (k, v, s, cls) => h("div", { class: "tile" }, h("div", { class: "k", text: k }), h("div", { class: "v num" + (cls || ""), text: v }), h("div", { class: "s", text: s || "" }));
-    const hero = h("section", { class: "panel" },
-      h("h2", { text: `${date === t0 ? "Today's picks" : "Picks"} · ${dlabel(date)}` }),
-      h("p", { class: "sub", text: all ? "Every method's picks for this day. Expand the games below to compare their calls side by side." : ABOUT[UI.method] +
-        (UI.method === "Consensus" && !isDefaultCW() ? ` Using your weights: ${VOTERS.filter(m => M.cw[m]).map(m => `${m} ×${M.cw[m]}`).join(", ")}.` : "") }),
-      h("div", { class: "controls" },
-        h("label", null, "Method", sel), types,
-        h("button", { class: "btn", type: "button", text: "‹ Prev", "aria-label": "Previous day", onclick: () => setDate(shift(date, -1)) }),
-        h("input", { type: "date", value: date, "aria-label": "Date", onchange: e => e.target.value && setDate(e.target.value) }),
-        h("button", { class: "btn", type: "button", text: "Next ›", "aria-label": "Next day", onclick: () => setDate(shift(date, 1)) }),
-        date === t0 ? null : h("button", { class: "btn", type: "button", text: "Today", onclick: () => setDate(t0) })),
+    const mini = (k, v, s, cls) => h("div", { class: "mini" }, h("span", { class: "mini-k", text: k }), h("b", { class: "num" + (cls || ""), text: v }), s ? h("span", { class: "mini-s", text: s }) : null);
+
+    root.append(h("section", { class: "panel pk" },
+      h("div", { class: "pk-head" },
+        h("h2", { text: date === t0 ? "Today's picks" : "Picks" }), dateNav(date), h("div", { class: "pk-type" }, typeSeg())),
+      methodChips(day),
+      h("p", { class: "pk-about", text: all ? "Every method's picks for this day." : ABOUT[UI.method] }),
       dayPicks.length ? h("div", { class: "hero-cards" }, dayPicks.map(r => heroCard(r, all)))
-        : h("div", { class: "empty-note" }, date > t0 ? "No picks yet for this day. Lines may not be posted until the morning of the game."
-          : `Nothing cleared the pick bar${all ? "" : " for " + UI.method} on this day. `,
-          !day.length ? (() => { const near = M.dates.filter(d => d >= t0)[0] || M.dates[M.dates.length - 1];
-            return near && near !== date ? h("button", { class: "linkish", type: "button", text: `Jump to ${dlabel(near)}`, onclick: () => setDate(near) }) : null; })() : null),
-      h("div", { class: "stat-strip" },
-        statTile("Season", season.n ? season.text : "—", all ? "all methods" : UI.method),
-        statTile("Win %", pct(season.pct), "52.4% breaks even"),
-        statTile("Units", season.n ? sgn(season.units) : "—", "1 unit per pick at −110", uCls(season.units)),
-        statTile("Last 7 days", thru7.n ? thru7.text : "—", thru7.n ? `${sgn(thru7.units)} units` : "no graded picks", uCls(thru7.units)),
-        statTile(date === t0 ? "Today" : "This day", dayR.n ? dayR.text : `${dayPicks.length} pick${dayPicks.length === 1 ? "" : "s"}`,
-          dayR.n ? `${sgn(dayR.units)} units` : dayPicks.length ? "not graded yet" : "", uCls(dayR.units))),
-      h("p", { class: "sub", style: "margin:12px 0 0", text: `Lean = ${pct(LEAN)}+ model chance, Strong = ${pct(STRONG)}+. Graded at the closing line; each day uses only games played before it.` +
-        (manualOn() ? " Model + Trends, Trends and Consensus are using YOUR manual trend weights." : "") }));
-    root.append(h("div", { class: "mv-layout" }, hero, daySidebar(rows, date, setDate)));
+        : h("div", { class: "empty-note" }, date > t0 ? "No picks yet for this day. Lines usually post the morning of the game."
+          : `Nothing cleared the bar${all ? "" : " for " + UI.method} on this day.`),
+      h("div", { class: "pk-stats" },
+        mini(date === t0 ? "Today" : "This day", dayR.n ? dayR.text : `${dayPicks.length} pick${dayPicks.length === 1 ? "" : "s"}`, dayR.n ? `${sgn(dayR.units)} u` : (dayPicks.length ? "pending" : ""), uCls(dayR.units)),
+        mini("Last 7 days", wk.n ? wk.text : "—", wk.n ? `${sgn(wk.units)} u` : "", uCls(wk.units)),
+        mini("Season", season.n ? season.text : "—", season.n ? `${pct(season.pct)} · ${sgn(season.units)} u` : "", uCls(season.units)),
+        h("a", { class: "pk-more", href: "#results", text: "Full results →" }))));
 
     /* every game this day, folded away */
-    const gamesBox = h("div");
-    if (!day.length) gamesBox.append(h("p", { class: "muted", text: "No games with lines on this day." }));
-    else if (all) gamesBox.append(compareTable(day));
+    const box = h("div");
+    if (!day.length) box.append(h("p", { class: "muted", text: "No games with lines on this day." }));
+    else if (all) box.append(compareTable(day));
     else {
-      let list = day.filter(r => r.method === UI.method);
-      if (UI.onlyPicks) list = list.filter(r => r.tier);
-      list.sort((a, b) => (b.tier ? 1 : 0) - (a.tier ? 1 : 0) || (b.conf ?? 0) - (a.conf ?? 0));
-      gamesBox.append(h("div", { class: "controls" }, h("label", null, h("input", { type: "checkbox", checked: UI.onlyPicks || null, onchange: e => { UI.onlyPicks = e.target.checked; render.keepScroll = true; render(); } }), "Picks only")));
-      gamesBox.append(list.length ? singleTable(list) : h("p", { class: "muted", text: "This method has no numbers for this day (it may need more finished games, or Torvik was unreachable)." }));
+      const list = day.filter(r => r.method === UI.method).sort((a, b) => (b.tier ? 1 : 0) - (a.tier ? 1 : 0) || (b.conf ?? 0) - (a.conf ?? 0));
+      box.append(list.length ? singleTable(list) : h("p", { class: "muted", text: "This method has no numbers for this day." }));
     }
-    const nGames = new Set(day.map(r => r.id + r.type)).size;
-    root.append(h("section", { class: "panel" }, fold("games", `Every game this day · ${nGames} line${nGames === 1 ? "" : "s"}`, gamesBox)));
+    const n = new Set(day.map(r => r.id + r.type)).size;
+    root.append(h("section", { class: "panel" }, fold("games", `Every game and lean · ${n} line${n === 1 ? "" : "s"}`, box)));
+  };
 
-    /* method comparison, folded away */
-    const recRows = METHODS.map(m => {
-      const mm = ofType.filter(r => r.method === m);
-      return { m, season: record(mm), dayR: record(mm.filter(r => r.date === date)), thru: record(mm.filter(r => r.date <= date)) };
-    });
-    const recTable = h("div", { class: "tablewrap" }, h("table", null,
-      h("thead", null, h("tr", null, ["Method", "Season", "Win %", "Units", "Through this date", "This date"].map((c, i) => h("th", { class: i && i !== 1 && i !== 4 && i !== 5 ? "r" : "", text: c })))),
-      h("tbody", null, recRows.map(r => h("tr", { class: "click", style: r.m === UI.method ? "font-weight:600" : null, onclick: () => { UI.method = r.m; render(); } },
-        h("td", { text: r.m }), h("td", { text: r.season.n ? r.season.text : "—" }), h("td", { class: "r", text: pct(r.season.pct) }),
-        h("td", { class: "r" + (r.season.units > 0.05 ? " pos-t" : r.season.units < -0.05 ? " neg-t" : ""), text: r.season.n ? sgn(r.season.units) : "—" }),
-        h("td", { text: r.thru.n ? `${r.thru.text} (${sgn(r.thru.units)})` : "—" }),
-        h("td", { text: r.dayR.n ? `${r.dayR.text} (${sgn(r.dayR.units)})` : "—" }))))));
-    root.append(h("section", { class: "panel" }, fold("records", `Compare methods · ${UI.type === "Both" ? "spreads and totals" : UI.type === "Spread" ? "spreads" : "totals"}`,
-      h("p", { class: "sub", text: "Only picks that cleared the bar count. Click a method to switch to it. Under ~200 picks, a record is mostly luck; compare methods over weeks, not days." }), recTable)));
-
-    root.append(weightsPanel());
-    root.append(trendPanel());
+  /* ================================================================ RESULTS: how each method has done */
+  VIEWS.results = function (root) {
+    if (!M.loaded) { root.append(h("section", { class: "panel" }, h("h2", { text: "Results" }), h("p", { class: "muted", text: "No graded picks yet." }))); return; }
+    const rows = effectiveRows(), date = initDate();
+    const ofType = rows.filter(r => UI.type === "Both" || r.type === UI.type);
+    const last = (list, n) => record(list.filter(r => r.date <= date && r.date > shift(date, -n)));
+    const data = ORDER.map(m => { const mm = ofType.filter(r => r.method === m); return { m, s: record(mm), w: last(mm, 7), d30: last(mm, 30) }; });
+    const best = Math.max(...data.map(d => d.s.n ? d.s.units : -1e9));
+    const cards = h("div", { class: "res-cards" }, data.map(d => h("button", {
+      type: "button", class: "res-card" + (UI.method === d.m ? " on" : ""), onclick: () => { UI.method = d.m; rerender(); } },
+      h("div", { class: "res-name" }, d.m, d.s.n && d.s.units === best && best > 0 ? h("span", { class: "pill strong", text: "Best" }) : null),
+      h("div", { class: "res-rec num" + (d.s.units > 0.05 ? " good" : d.s.units < -0.05 ? " bad" : ""), text: d.s.n ? d.s.text : "—" }),
+      h("div", { class: "res-sub", text: d.s.n ? `${pct(d.s.pct)} · ${sgn(d.s.units)} units` : "no graded picks" }),
+      h("div", { class: "res-sub", text: d.w.n ? `Last 7 days ${d.w.text} (${sgn(d.w.units)})` : "Last 7 days —" }))));
+    root.append(h("section", { class: "panel" },
+      h("div", { class: "pk-head" }, h("h2", { text: "Results" }), h("div", { class: "pk-type" }, typeSeg())),
+      h("p", { class: "sub", text: "Season record of every method's picks, graded at the closing line. 52.4% breaks even at −110. Under ~200 picks, a record is mostly luck. Click a method for its day-by-day record." }),
+      cards));
+    const m = ORDER.includes(UI.method) ? UI.method : "Consensus";
+    if (UI.method !== m) UI.method = m;
+    const setDate = d => { UI.date = d; rerender(); };
+    root.append(h("div", { class: "res-split" },
+      h("section", { class: "panel" }, h("h3", { text: `${m} · day by day` }), calendar(ofType.filter(r => r.method === m), date, setDate)),
+      daySidebar(rows, date, setDate)));
     if (oldPicks) {
       const box = h("div");
-      const det = h("details", { class: "fold", open: UI.oldOpen || null, ontoggle: e => { UI.oldOpen = e.target.open; if (UI.oldOpen && !box.childNodes.length) { const y = scrollY; oldPicks(box); scrollTo(0, y); } } },
-        h("summary", { text: "Original pick engine (its picks, track record and what it has learned)" }), box);
-      root.append(h("section", { class: "panel" }, det));
+      root.append(h("section", { class: "panel" }, h("details", { class: "fold", open: UI.oldOpen || null,
+        ontoggle: e => { UI.oldOpen = e.target.open; if (UI.oldOpen && !box.childNodes.length) { const y = scrollY; oldPicks(box); scrollTo(0, y); } } },
+        h("summary", { text: "Original pick engine" }), box)));
       if (UI.oldOpen) oldPicks(box);
     }
+  };
+  /** Last 5 weeks as a calendar: each day colored by that day's record. */
+  function calendar(list, date, setDate) {
+    const end = new Date(date + "T12:00:00Z"); end.setUTCDate(end.getUTCDate() + (6 - end.getUTCDay()));
+    const start = new Date(end); start.setUTCDate(start.getUTCDate() - 34);
+    const byDay = new Map();
+    for (const r of list) { if (!byDay.has(r.date)) byDay.set(r.date, []); byDay.get(r.date).push(r); }
+    const cells = [];
+    for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+      const key = d.toISOString().slice(0, 10), x = record(byDay.get(key) || []), pend = (byDay.get(key) || []).filter(r => r.tier && !["W", "L", "P"].includes(r.result)).length;
+      cells.push(h("button", { type: "button", class: "cal-day" + (x.n ? (x.units > 0.001 ? " good" : x.units < -0.001 ? " bad" : " even") : "") + (key === date ? " on" : "") + (key > today() ? " future" : ""),
+        title: `${dlabel(key)}: ${x.n ? `${x.text} (${sgn(x.units)} units)` : pend ? `${pend} pending` : "no picks"}`, onclick: () => setDate(key) },
+        h("span", { class: "cal-n", text: String(d.getUTCDate()) }), h("b", { class: "num" + (x.n ? "" : " cal-pend"), text: x.n ? x.text : pend ? `${pend} pending` : "" })));
+    }
+    return h("div", null, h("div", { class: "cal" }, ["S", "M", "T", "W", "T", "F", "S"].map(x => h("span", { class: "cal-h", text: x })), cells),
+      h("p", { class: "sub", style: "margin:8px 0 0", text: "Green = won units that day, red = lost. Click a day to see its picks in the record beside it." }));
+  }
+
+  /* ================================================================ SETTINGS: weights */
+  VIEWS.settings = function (root) {
+    UI.cwOpen = true; UI.trendOpen = true;
+    root.append(h("section", { class: "panel" }, h("h2", { text: "Settings" }),
+      h("p", { class: "sub", text: "How the picks are put together. Changes apply right away in this browser, records included." })));
+    root.append(weightsPanel(), trendPanel());
   };
 
   /* ---- day sidebar */
