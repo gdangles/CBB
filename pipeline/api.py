@@ -1,4 +1,7 @@
 """Small client for the CollegeBasketballData.com API."""
+import hashlib
+import json
+import os
 import time
 
 import requests
@@ -6,7 +9,18 @@ import requests
 from . import config
 
 session = requests.Session()
-CALLS = 0
+CALLS = 0          # calls actually sent to the API this run
+CACHED = 0         # answers reused from today's cache
+
+# Same-day cache: the first run of the day saves every answer here; later runs that day
+# (code changes, reruns) reuse them instead of spending API calls. The GitHub workflow keeps
+# this folder between runs. Set CBB_FRESH=1 to skip it and pull everything again.
+CACHE_DIR = config.ROOT / ".api_cache"
+
+
+def _cache_file(endpoint, params):
+    key = json.dumps([endpoint, sorted(params.items())], default=str)
+    return CACHE_DIR / config.today_et().isoformat() / (hashlib.sha1(key.encode()).hexdigest() + ".json")
 
 
 class ApiError(RuntimeError):
@@ -15,11 +29,23 @@ class ApiError(RuntimeError):
 
 def get(endpoint, **params):
     """GET an endpoint and return parsed JSON (drops None params). Retries brief outages."""
-    global CALLS
+    global CACHED
     if not config.API_KEY:
         raise ApiError("No API key. Set the CBBD_API_KEY environment variable "
                        "(in GitHub: Settings > Secrets and variables > Actions).")
     params = {k: v for k, v in params.items() if v is not None}
+    cache = _cache_file(endpoint, params)
+    if cache.exists() and os.environ.get("CBB_FRESH") != "1":
+        CACHED += 1
+        return json.loads(cache.read_text())
+    data = _fetch(endpoint, params)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(data))
+    return data
+
+
+def _fetch(endpoint, params):
+    global CALLS
     headers = {"Authorization": f"Bearer {config.API_KEY}", "Accept": "application/json"}
     for attempt in range(3):
         CALLS += 1

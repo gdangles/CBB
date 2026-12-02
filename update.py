@@ -61,7 +61,7 @@ def main(argv):
     now = config.now_et()
     meta = {
         "updated": now.isoformat(timespec="seconds"), "date": now.date().isoformat(), "season": season,
-        "rating_desc": built["rating_desc"], "api_calls": api.CALLS,
+        "rating_desc": built["rating_desc"], "api_calls": api.CALLS, "api_reused": api.CACHED,
         "torvik": bool(tr_games is not None and len(tr_games)),
     }
     sizes = {
@@ -85,7 +85,8 @@ def main(argv):
         "rosters.json": export.write("rosters.json", {"modified": roster.get("updated"), "players": roster["players"]}),
     }
     print("Wrote " + ", ".join(f"{k} ({v / 1e6:.1f} MB)" for k, v in sizes.items())
-          + f" - {api.CALLS} API calls, {time.time() - t0:.0f}s")
+          + f" - {api.CALLS} API calls" + (f" ({api.CACHED} reused from this morning)" if api.CACHED else "")
+          + f", {time.time() - t0:.0f}s")
     set_output(ran="true")
 
 
