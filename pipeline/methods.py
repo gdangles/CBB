@@ -38,10 +38,20 @@ FACTORS = {
 PP_PER_LOGIT = 25.0
 INDEPENDENT = ("Model", "Trends", "Torvik")
 AGREE = 0.52
-# Until Torvik has this many graded games with honest pre-game numbers, its learned confidence
-# means little, so it picks on the size of its disagreement with the line instead ("Unproven").
-TORVIK_PROVEN = 300
-UNPROVEN_GAP = {"spread": 3.0, "total": 4.0}
+# Starting belief about Torvik (Grant's call): when Torvik disagrees with the line by this many
+# points, his side covers 54.5% of the time (the Lean bar), and more for bigger gaps. Each day
+# the weight is re-fit from Torvik's honest pre-game record, starting from this belief, so his
+# real results move it up or down. Set TORVIK_PRIOR_GAP to None to start from "no edge" instead.
+TORVIK_PRIOR_GAP = {"spread": 3.0, "total": 4.0}
+TORVIK_PRIOR_GAMES = 300
+
+
+def torvik_prior(kind):
+    """Logistic weight on the scaled gap that puts a TORVIK_PRIOR_GAP disagreement at the Lean bar."""
+    if not TORVIK_PRIOR_GAP:
+        return 0.0
+    x = TORVIK_PRIOR_GAP[kind] / GAP_CLIP[kind]
+    return float(np.log(LEAN / (1 - LEAN)) / x)
 
 
 def sigmoid(z):
@@ -271,10 +281,11 @@ def run(teams, schedule, log, torvik_games):
             if len(tr) >= 50:
                 learned["Trends"] = fit_logistic(F_tr, y)
             okt = tr[tcol].notna().to_numpy()
-            torvik_proven = okt.sum() >= TORVIK_PROVEN
-            if okt.sum() >= 50:
-                learned["Torvik"] = fit_logistic(gap_of(tr[okt], tcol)[:, None], y[okt])
-            weights_latest[kind] = {"date": d.isoformat(), "n": len(tr), **{m: w.tolist() for m, w in learned.items()}}
+            prior_w = torvik_prior(kind)
+            learned["Torvik"] = (fit_logistic(gap_of(tr[okt], tcol)[:, None], y[okt], strength=TORVIK_PRIOR_GAMES, prior=[prior_w])
+                                 if okt.sum() else np.array([prior_w]))
+            torvik_n = int(okt.sum())
+            weights_latest[kind] = {"date": d.isoformat(), "n": len(tr), "torvik_n": torvik_n, **{m: w.tolist() for m, w in learned.items()}}
 
             manual = settings["mode"] == "manual"
             man_w = np.array([float(settings[kind].get(f, 0.0)) / PP_PER_LOGIT for f in fkeys])
@@ -297,18 +308,9 @@ def run(teams, schedule, log, torvik_games):
                 raw_t = None                       # Torvik vs the line in points (+ = likes home / over)
                 if pd.notna(r[tcol]):
                     raw_t = float(r[tcol] + r[line_col]) if kind == "spread" else float(r[tcol] - r[line_col])
-                votes = dict(probs)
-                if raw_t is not None:
-                    p_t = float(sigmoid(learned["Torvik"][0] * gt)) if "Torvik" in learned else 0.5
-                    if torvik_proven:
-                        probs["Torvik"] = votes["Torvik"] = p_t
-                    else:
-                        # pick the side Torvik likes; show the learned chance for that side
-                        likes_home = raw_t > 0 or (raw_t == 0 and p_t >= 0.5)
-                        probs["Torvik"] = max(p_t, 0.5 + 1e-6) if likes_home else min(p_t, 0.5 - 1e-6)
-                        if abs(raw_t) >= UNPROVEN_GAP[kind]:       # a big gap is a vote in Consensus
-                            votes["Torvik"] = max(AGREE, probs["Torvik"]) if likes_home else min(1 - AGREE, probs["Torvik"])
-                probs["Consensus"] = consensus(votes)
+                if gt is not None:
+                    probs["Torvik"] = float(sigmoid(learned["Torvik"][0] * gt))
+                probs["Consensus"] = consensus(probs)
 
                 fin = bool(r["final"])
                 xval = r[x_col] if fin else np.nan
@@ -333,8 +335,6 @@ def run(teams, schedule, log, torvik_games):
                         side = "over" if side_home else "under"
                         text = f"{side.title()} {r['tclose']:.1f}"
                     t = tier(conf)
-                    if meth == "Torvik" and not torvik_proven:
-                        t = "Unproven" if raw_t is not None and abs(raw_t) >= UNPROVEN_GAP[kind] else ""
                     res, u = "Pending", None
                     if fin and not pd.isna(xval):
                         s = 1 if side_home else -1

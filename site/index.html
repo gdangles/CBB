@@ -1686,8 +1686,8 @@ render.keepScroll = true;
     "Model": "Team ratings vs the line. Confidence = how often the model's past disagreements with the line actually came true.",
     "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement; for totals: high/low totals and total movement).",
     "Trends": "Trend factors alone, no team ratings. Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
-    "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. Until it has a few hundred graded games, it picks when it disagrees with the line by 3+ points on a spread (4+ on a total) and labels those Unproven.",
-    "Consensus": "A pick only when 2+ of Model, Trends and Torvik lean the same way (Model and Trends at 52%+, Torvik by its 3+ point gap while Unproven) and none leans the other way. Model + Trends doesn't vote because it overlaps the others.",
+    "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. It starts from the belief that a 3-point disagreement (4 on a total) covers 54.5% of the time, and adjusts that every day from Torvik's actual pre-game record.",
+    "Consensus": "A pick only when 2+ of Model, Trends and Torvik lean the same way at 52%+ and none leans the other way. Model + Trends doesn't vote because it overlaps the others.",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
   const FACT = {
@@ -1872,7 +1872,7 @@ render.keepScroll = true;
         statTile("Last 7 days", thru7.n ? thru7.text : "—", thru7.n ? `${sgn(thru7.units)} units` : "no graded picks", uCls(thru7.units)),
         statTile(date === t0 ? "Today" : "This day", dayR.n ? dayR.text : `${dayPicks.length} pick${dayPicks.length === 1 ? "" : "s"}`,
           dayR.n ? `${sgn(dayR.units)} units` : dayPicks.length ? "not graded yet" : "", uCls(dayR.units))),
-      h("p", { class: "sub", style: "margin:12px 0 0", text: `Lean = ${pct(LEAN)}+ model chance, Strong = ${pct(STRONG)}+, Unproven = Torvik disagrees with the line by 3+ points but has no track record yet. Graded at the closing line; each day uses only games played before it.` +
+      h("p", { class: "sub", style: "margin:12px 0 0", text: `Lean = ${pct(LEAN)}+ model chance, Strong = ${pct(STRONG)}+. Graded at the closing line; each day uses only games played before it.` +
         (manualOn() ? " Model + Trends, Trends and Consensus are using YOUR manual trend weights." : "") }));
     root.append(h("div", { class: "mv-layout" }, hero, daySidebar(rows, date, setDate)));
 
