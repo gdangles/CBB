@@ -428,6 +428,9 @@ a.pill { text-decoration: none; }
   .mv-side { position: static; }
 }
 /* ---- accounts */
+.lock-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 14px; margin: 0 0 12px; border: 1px dashed var(--line); border-radius: 8px; background: var(--accent-soft); }
+.lock-box p { margin: 0; flex: 1 1 320px; font-size: 13.5px; }
+.lock-note { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
 .acct { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; }
 .acct .who { font-weight: 600; }
 .acct button { background: transparent; color: var(--bar-ink); border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
@@ -1159,9 +1162,9 @@ function unitsChart(box, log) {
 
 /* ---- Model board */
 function modelSettings() {
-  const M = S.model;
+  const M = S.model, locked = !!(window.cbbLocked && window.cbbLocked());
   const field = (id, label, key, step, min, max, title) => el("label", { for: id, title }, label,
-    el("input", { type: "number", id, step, min, max, value: M[key], onchange: ev => { const v = parseFloat(ev.target.value); if (Number.isFinite(v)) { M[key] = Math.min(max, Math.max(min, v)); saveModel(); render(); } } }));
+    el("input", { type: "number", id, step, min, max, value: M[key], disabled: locked || null, onchange: ev => { const v = parseFloat(ev.target.value); if (Number.isFinite(v)) { M[key] = Math.min(max, Math.max(min, v)); saveModel(); render(); } } }));
   return el("details", { class: "settings", open: S.settingsOpen || null, ontoggle: ev => { S.settingsOpen = ev.target.open; } },
     el("summary", { text: "Model settings" }),
     el("div", { class: "controls" },
@@ -1169,7 +1172,8 @@ function modelSettings() {
       field("m-sd", "Spread error SD", "sd", "0.5", 6, 16, "How far real margins typically land from the projection. Bigger = less confident probabilities"),
       field("m-sdt", "Total error SD", "sdTotal", "0.5", 8, 24, "How far real totals typically land from the projection"),
       field("m-shrink", "Pull ratings to average (%)", "shrink", "5", 0, 60, "Early in the season, ratings are noisy. Pulling them toward D-I average makes projections more cautious"),
-      el("button", { class: "btn", type: "button", text: "Reset", onclick: () => { Object.assign(M, MODEL_DEFAULTS); saveModel(); render(); } })));
+      locked ? el("span", { class: "lock-note" }, "Sign in to change these. ", el("button", { class: "btn", type: "button", text: "Sign in", onclick: () => window.cbbOpenSignIn() }))
+             : el("button", { class: "btn", type: "button", text: "Reset", onclick: () => { Object.assign(M, MODEL_DEFAULTS); saveModel(); render(); } })));
 }
 function viewModel(root) {
   const date = S.date || todayET();
@@ -2388,7 +2392,7 @@ render.keepScroll = true;
   }
   /** Season records under three settings, so a change can be judged before saving. */
   function previewTable() {
-    const sets = [["Universal", UNIVERSAL], ["Saved", M.saved], ["Editing", M.draft]];
+    const sets = window.cbbLocked && window.cbbLocked() ? [["Universal", UNIVERSAL]] : [["Universal", UNIVERSAL], ["Saved", M.saved], ["Editing", M.draft]];
     const types = UI.type === "Both" ? null : UI.type;
     const recs = sets.map(([, st]) => { const rows = effectiveRows(st).filter(r => !types || r.type === types); return Object.fromEntries(ORDER.map(m => [m, record(rows.filter(r => r.method === m))])); });
     const cell = x => x.n ? `${x.text} · ${pct(x.pct)} · ${sgn(x.units)}u` : "—";
@@ -2398,6 +2402,16 @@ render.keepScroll = true;
         recs.map((rc, i) => h("td", { class: i === 2 && draftChanged() ? "pos-t" : "", text: cell(rc[m]) })))))));
   }
   VIEWS.settings = function (root) {
+    if (window.cbbLocked && window.cbbLocked()) {
+      M.draft = clone(M.saved);
+      root.append(h("section", { class: "panel" },
+        h("div", { class: "pk-head" }, h("h2", { text: "Settings" }), h("div", { class: "pk-type" }, typeSeg())),
+        h("div", { class: "lock-box" },
+          h("p", { text: "Sign in to set your own Consensus weights, trend weights and model inputs. Your settings save to your account, so they follow you to any device. Until then, everything uses the universal settings below." }),
+          h("button", { class: "btn btn-primary", type: "button", text: "Sign in or create an account", onclick: () => window.cbbOpenSignIn() })),
+        previewTable()));
+      return;
+    }
     const changed = draftChanged(), custom = !isUniversal(M.saved);
     root.append(h("section", { class: "panel" },
       h("div", { class: "pk-head" }, h("h2", { text: "Settings" }), h("div", { class: "pk-type" }, typeSeg())),
@@ -2440,6 +2454,8 @@ const CBB_AUTH = {
 
   const nameOf = u => (u && u.user_metadata && u.user_metadata.username) || (u && u.email ? u.email.split("@")[0] : "");
   window.cbbUser = () => user ? nameOf(user) : null;
+  window.cbbLocked = () => !user;                       // signed-out visitors can't change settings
+  window.cbbOpenSignIn = () => { if (sb) openDialog("in"); else alert("Sign-in is still loading. Try again in a second."); };
   const make = (tag, attrs, ...kids) => {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -2564,6 +2580,8 @@ const CBB_AUTH = {
     user = data.session ? data.session.user : null;
     drawBox();
     if (user) pull();
+    else if (KEYS.some(k => localStorage.getItem(k) != null)) applySettings({});   // signed out: universal settings only
+    else { render.keepScroll = true; render(); }
     sb.auth.onAuthStateChange((event, session) => {
       const was = user && user.id;
       user = session ? session.user : null;
