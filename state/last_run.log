@@ -1,4 +1,4 @@
-2026-12-02 12:10 ET
+2026-12-02 12:33 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
   games: 11331 team-game rows (3058 with results), lines for 1410 games
@@ -35,4 +35,4 @@ Methods engine - Wed Dec 02: 5963 games, 1706 final; 399 with logged model numbe
     Consensus       Spread    7-9    units -2.6
     Consensus       Total     6-4    units +1.5
 Rosters: 5583 players (saved 1 day(s) ago)
-Wrote core.json (2.8 MB), methods.json (2.0 MB), rosters.json (0.5 MB) - 19 API calls, 13s
+Wrote core.json (2.8 MB), methods.json (2.0 MB), rosters.json (0.5 MB) - 19 API calls, 9s
