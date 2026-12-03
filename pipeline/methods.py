@@ -28,7 +28,7 @@ MIN_TRAIN = 150
 PRIOR_GAMES = 300
 GAP_CLIP = {"spread": 12.0, "total": 15.0}
 RESULTS_LAMBDA, RESULTS_CAP = 2.0, 30.0
-METHODS = ["Model", "Model + Trends", "Trends", "Torvik", "Consensus"]
+METHODS = ["Model", "Model + Trends", "Trends", "Torvik", "Auto Model", "Consensus"]
 FACTORS = {
     "spread": [("dog_small", "Underdog of 0.5-3.5"), ("dog_mid", "Underdog of 4-9.5"), ("dog_big", "Underdog of 10+"),
                ("home", "Home team (not neutral)"), ("move", "Line moved toward this side (per 3 pts)")],
@@ -36,7 +36,7 @@ FACTORS = {
               ("tmove", "Total moved this way (per 3 pts)")],
 }
 PP_PER_LOGIT = 25.0
-INDEPENDENT = ("Model + Trends", "Trends", "Torvik")   # the universal Consensus voters
+INDEPENDENT = ("Model + Trends", "Trends", "Torvik", "Auto Model")   # the universal Consensus voters
 AGREE = 0.52
 # Starting belief about Torvik (Grant's call): when Torvik disagrees with the line by this many
 # points, his side covers 54.5% of the time (the Lean bar), and more for bigger gaps. Each day
@@ -198,7 +198,10 @@ def fit_logistic(X, y, strength=PRIOR_GAMES, prior=None):
     return w
 
 
-def tier(p):
+def tier(p, method=None):
+    if method == "Auto Model":                 # calibrated chances, so it has its own (lower) bars
+        from .automodel import LEAN as A_LEAN, STRONG as A_STRONG
+        return "Strong" if p >= A_STRONG else ("Lean" if p >= A_LEAN else "")
     return "Strong" if p >= STRONG else ("Lean" if p >= LEAN else "")
 
 
@@ -219,10 +222,19 @@ def consensus(probs):
 # ----------------------------------------------------------------------
 # Main loop
 # ----------------------------------------------------------------------
-def run(teams, schedule, log, torvik_games):
+def run(teams, schedule, log, torvik_games, boxes=None, season=None):
     today = config.today_et()
     d1 = set(teams["Team"].dropna())
     G = load_games(schedule, d1)
+    auto = {"probs": {}, "why": {}, "factors": pd.DataFrame(), "summary": {}}
+    if boxes:
+        try:
+            from . import automodel
+            auto = automodel.run(G, season, boxes)
+        except Exception as e:                  # the other methods still run if this breaks
+            import traceback
+            traceback.print_exc()
+            print(f"  Auto Model failed: {e!r}")
     logged = logged_model(G, log)
     torvik = torvik_numbers(G, torvik_games)
     settings = load_settings()
@@ -310,6 +322,9 @@ def run(teams, schedule, log, torvik_games):
                     raw_t = float(r[tcol] + r[line_col]) if kind == "spread" else float(r[tcol] - r[line_col])
                 if gt is not None:
                     probs["Torvik"] = float(sigmoid(learned["Torvik"][0] * gt))
+                ap = auto["probs"].get((str(r["id"]), kind))
+                if ap is not None:
+                    probs["Auto Model"] = ap
                 probs["Consensus"] = consensus(probs)
 
                 fin = bool(r["final"])
@@ -334,7 +349,7 @@ def run(teams, schedule, log, torvik_games):
                     else:
                         side = "over" if side_home else "under"
                         text = f"{side.title()} {r['tclose']:.1f}"
-                    t = tier(conf)
+                    t = tier(conf, meth)
                     res, u = "Pending", None
                     if fin and not pd.isna(xval):
                         s = 1 if side_home else -1
@@ -350,13 +365,15 @@ def run(teams, schedule, log, torvik_games):
                         "Model Source": r["model_src"] if meth in ("Model", "Model + Trends") else None,
                         "Home Pts": r["hp"] if fin else None, "Away Pts": r["ap"] if fin else None,
                         "Torvik Gap": None if raw_t is None else round(raw_t if side_home else -raw_t, 1),
+                        "Why": auto["why"].get((str(r["id"]), kind)) if meth == "Auto Model" else None,
                     })
 
     picks = pd.DataFrame(rows)
     factors = pd.DataFrame(factor_rows)
     weights = weight_table(weights_latest, settings)
     print_records(picks)
-    return {"method_picks": picks, "method_factors": factors, "method_weights": weights}
+    return {"method_picks": picks, "method_factors": factors, "method_weights": weights,
+            "auto_factors": auto["factors"], "auto_summary": auto["summary"]}
 
 
 def weight_table(wl, settings):

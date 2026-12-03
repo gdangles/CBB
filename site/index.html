@@ -427,6 +427,13 @@ a.pill { text-decoration: none; }
   .btn, .seg button, select, input[type="date"] { min-height: 38px; }
   .mv-side { position: static; }
 }
+/* ---- auto model */
+.auto-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.auto-bars { display: grid; gap: 6px; }
+.auto-bar { display: grid; grid-template-columns: 170px 1fr 42px; gap: 10px; align-items: center; font-size: 13px; }
+.auto-bar .bar { height: 8px; background: var(--accent-soft); border-radius: 4px; overflow: hidden; }
+.auto-bar .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.auto-bar b { text-align: right; }
 /* ---- accounts */
 .lock-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 14px; margin: 0 0 12px; border: 1px dashed var(--line); border-radius: 8px; background: var(--accent-soft); }
 .lock-box p { margin: 0; flex: 1 1 320px; font-size: 13.5px; }
@@ -1786,12 +1793,13 @@ render.keepScroll = true;
   if (window.__cbbMethodsView) return;
   window.__cbbMethodsView = true;
 
-  const METHODS = ["Model", "Model + Trends", "Trends", "Torvik", "Consensus"];
+  const METHODS = ["Model", "Model + Trends", "Trends", "Torvik", "Auto Model", "Consensus"];
   const ABOUT = {
     "Model": "Team ratings vs the line. Confidence = how often the model's past disagreements with the line actually came true.",
     "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement; for totals: high/low totals and total movement).",
     "Trends": "Trend factors alone, no team ratings. Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
     "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. It starts from the belief that a 3-point disagreement (4 on a total) covers 54.5% of the time, and adjusts that every day from Torvik's actual pre-game record.",
+    "Auto Model": "Machine learning that teaches itself from every box score (this season and last). It compares each team's offense with the other's defense across ~40 stats (shooting, rebounding, turnovers, pace, free throws and more), re-learns every morning from every finished game, and checks its own past predictions so its percentages stay honest. Each pick lists what pushed it there. Its bars: Lean 52.5%, Strong 55%.",
     "Consensus": "A pick when 2+ methods lean the same way at 52%+ and none leans the other way. Each card shows how every method voted. Set how much each one counts in Settings (gear icon, top right).",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
@@ -1854,8 +1862,10 @@ render.keepScroll = true;
       neutral: s(r["Neutral"]) === "Yes", type: s(r["Type"]), method: s(r["Method"]), pick: s(r["Pick"]), side: s(r["Side"]),
       line: n(r["Line"]), open: n(r["Open"]), conf: n(r["Confidence"]), tier: s(r["Tier"]) || "", result: s(r["Result"]),
       units: n(r["Units"]), mval: n(r["Model Value"]), msrc: s(r["Model Source"]), hp: n(r["Home Pts"]), ap: n(r["Away Pts"]),
-      tgap: n(r["Torvik Gap"]),
+      tgap: n(r["Torvik Gap"]), why: s(r["Why"]),
     })).filter(r => r.date && r.method);
+    M.auto = rowsOf(data, "Auto Model Factors").map(r => ({ type: s(r["Kind"]), factor: s(r["Factor"]), share: n(r["Share"]) }));
+    M.autoSummary = (data && data["Auto Model Summary"]) || {};
     M.factors = rowsOf(data, "Method Factors").map(r => {
       const o = { date: dkey(r["Date"]), id: s(r["GameID"]), type: s(r["Kind"]), away: s(r["Away"]), home: s(r["Home"]), line: n(r["Line"]),
         gap: n(r["Model Gap"]), slope: n(r["Model Slope"]), outcome: n(r["Outcome"]), final: r["Final"] === true, f: {} };
@@ -1909,8 +1919,8 @@ render.keepScroll = true;
      A pick needs 2+ voting methods on the same side at 52%+ and none on the other side at 52%+.
      Its confidence is the weighted average of the agreeing methods' confidence, so a method
      with weight 2 counts twice as much as one with weight 1. Weight 0 = doesn't vote. */
-  const VOTERS = ["Model", "Model + Trends", "Trends", "Torvik"];
-  const CW_DEFAULT = { "Model": 0, "Model + Trends": 1, "Trends": 1, "Torvik": 1 };
+  const VOTERS = ["Model", "Model + Trends", "Trends", "Torvik", "Auto Model"];
+  const CW_DEFAULT = { "Model": 0, "Model + Trends": 1, "Trends": 1, "Torvik": 1, "Auto Model": 1 };
   const CW_KEY = "cbb-consensus-weights";
   const UNIVERSAL = { manual: { mode: "learned", spread: {}, total: {} }, cw: { ...CW_DEFAULT } };
   M.saved = M.saved || {
@@ -2037,7 +2047,7 @@ render.keepScroll = true;
       h("button", { class: "btn icon", type: "button", "aria-label": "Next day", text: "›", onclick: () => set(shift(date, 1)) }),
       date === t0 ? null : h("button", { class: "btn btn-sm", type: "button", text: "Back to today", onclick: () => set(t0) }));
   }
-  const ORDER = ["Consensus", "Model + Trends", "Trends", "Torvik", "Model"];
+  const ORDER = ["Consensus", "Auto Model", "Model + Trends", "Trends", "Torvik", "Model"];
   function methodChips(day) {
     const count = m => day.filter(r => r.tier && (m === "All methods" || r.method === m)).length;
     return h("div", { class: "chips", role: "tablist", "aria-label": "Pick method" },
@@ -2125,6 +2135,7 @@ render.keepScroll = true;
     root.append(h("div", { class: "res-split" },
       h("section", { class: "panel" }, h("h3", { text: `${m} · day by day` }), calendar(ofType.filter(r => r.method === m), date, setDate)),
       daySidebar(rows, date, setDate)));
+    if (m === "Auto Model") root.append(autoPanel());
     if (oldPicks) {
       const box = h("div");
       root.append(h("section", { class: "panel" }, h("details", { class: "fold", open: UI.oldOpen || null,
@@ -2133,6 +2144,23 @@ render.keepScroll = true;
       if (UI.oldOpen) oldPicks(box);
     }
   };
+  /** What the Auto Model is leaning on: each stat group's share of its push over the last 30 days. */
+  function autoPanel() {
+    const types = UI.type === "Both" ? ["Spread", "Total"] : [UI.type];
+    const col = type => {
+      const list = (M.auto || []).filter(f => f.type === type).slice(0, 10), top = Math.max(1, ...list.map(f => f.share || 0));
+      const sm = (M.autoSummary || {})[type.toLowerCase()] || {};
+      return h("div", { class: "auto-col" }, h("h3", { text: `${type}s` }),
+        list.length ? h("div", { class: "auto-bars" }, list.map(f => h("div", { class: "auto-bar" },
+          h("span", { text: f.factor }), h("div", { class: "bar" }, h("i", { style: `width:${(f.share / top) * 100}%` })), h("b", { class: "num", text: `${f.share.toFixed(0)}%` }))))
+          : h("p", { class: "muted", text: "Not enough games yet." }),
+        sm.train_games ? h("p", { class: "sub", style: "margin-top:8px", text: `Learned from ${sm.train_games.toLocaleString()} games · ${sm.features} inputs · ` +
+          (sm.test_corr > 0.02 ? "finding an edge on past weeks" : "no reliable edge on past weeks yet, so it stays near 50% and rarely picks") }) : null);
+    };
+    return h("section", { class: "panel" }, h("h2", { text: "What the Auto Model is leaning on" }),
+      h("p", { class: "sub", text: "Each stat group's share of how much the Auto Model moved its predictions away from the line over the last 30 days. It re-learns these every morning; nothing here is set by hand." }),
+      h("div", { class: "auto-cols" }, types.map(col)));
+  }
   /** Last 5 weeks as a calendar: each day colored by that day's record. */
   function calendar(list, date, setDate) {
     const end = new Date(date + "T12:00:00Z"); end.setUTCDate(end.getUTCDate() + (6 - end.getUTCDay()));
@@ -2303,6 +2331,7 @@ render.keepScroll = true;
   }
   function detail(r) {
     const bits = [];
+    if (r.method === "Auto Model") return r.why ? `Why: ${r.why}` : "";
     if (r.method === "Torvik" && r.tgap != null) bits.push(`Torvik likes this side by ${Math.abs(r.tgap).toFixed(1)} more than the line`);
     else if (r.tgap != null && Math.abs(r.tgap) >= 3) bits.push(`Torvik ${r.tgap > 0 ? "agrees" : "disagrees"} by ${Math.abs(r.tgap).toFixed(1)}`);
     if (r.mval != null) bits.push(r.type === "Spread" ? `Projected home margin ${sgn(r.mval)}` : `Projected total ${r.mval.toFixed(1)}`);

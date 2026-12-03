@@ -55,7 +55,7 @@ def main(argv):
 
     engine = picks.run(teams, schedule)
     try:
-        meth = methods.run(teams, schedule, engine["log"], tr_games)
+        meth = methods.run(teams, schedule, engine["log"], tr_games, boxes=ml_box, season=season)
     except Exception as e:                      # the main picks still go out if this breaks
         print(f"Methods engine failed: {e!r}")
         meth = {}
@@ -87,6 +87,8 @@ def main(argv):
             "Method Picks": export.table(meth.get("method_picks")),
             "Method Factors": export.table(meth.get("method_factors")),
             "Method Weights": export.table(meth.get("method_weights")),
+            "Auto Model Factors": export.table(meth.get("auto_factors")),
+            "Auto Model Summary": meth.get("auto_summary") or {},
         }),
         "rosters.json": export.write("rosters.json", {"modified": roster.get("updated"), "players": roster["players"]}),
     }
@@ -120,6 +122,14 @@ def summary(meth):
     for (d, m, t), g in p.groupby(["Date", "Method", "Type"]):
         out.setdefault(d, {}).setdefault(m, {})[t] = {"games": int(len(g)), "picks": int((g["Tier"] != "").sum()),
                                                     "top_conf": round(float(g["Confidence"].max()), 3)}
+    season = {}
+    for (m, t), g in picks.groupby(["Method", "Type"]):
+        tiered = g[g["Tier"] != ""]
+        w, l = int((tiered["Result"] == "W").sum()), int((tiered["Result"] == "L").sum())
+        season.setdefault(m, {})[t] = {"record": f"{w}-{l}", "pct": round(w / (w + l), 3) if w + l else None,
+                                       "units": round(float(tiered["Units"].sum()), 1),
+                                       "picks_per_day": round(len(tiered) / max(1, g["Date"].nunique()), 1)}
+    out["season"] = season
     return out
 
 
