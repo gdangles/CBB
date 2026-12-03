@@ -13,7 +13,7 @@ import os
 import sys
 import time
 
-from pipeline import api, config, export, methods, picks, records, rosters, torvik
+from pipeline import api, config, export, methods, picks, records, rosters, torvik, ml_data
 
 
 LAST_METHODS = None
@@ -46,6 +46,12 @@ def main(argv):
 
     tr_ratings, tr_games = (torvik.run(season, teams, schedule) if "--no-torvik" not in argv
                             else (None, None))
+
+    try:
+        ml_box = ml_data.sync(season)
+    except Exception as e:                      # the Auto Model's data; never blocks the rest
+        print(f"Auto Model data failed: {e!r}")
+        ml_box = None
 
     engine = picks.run(teams, schedule)
     try:
