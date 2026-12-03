@@ -1,144 +1,144 @@
 {
- "gameId": 377909,
+ "gameId": 375438,
  "season": 2027,
  "seasonLabel": "20262027",
  "seasonType": "regular",
  "tournament": null,
- "startDate": "2026-11-01T14:30:00.000Z",
+ "startDate": "2026-11-30T00:30:00.000Z",
  "startTimeTbd": false,
- "teamId": 338,
- "team": "Villanova",
- "conference": "Big East",
+ "teamId": 196,
+ "team": "Norfolk State",
+ "conference": "MEAC",
  "teamSeed": null,
- "opponentId": 213,
- "opponent": "Notre Dame",
- "opponentConference": "ACC",
+ "opponentId": 343,
+ "opponent": "Washington",
+ "opponentConference": "Big Ten",
  "opponentSeed": null,
- "neutralSite": true,
- "isHome": true,
+ "neutralSite": false,
+ "isHome": false,
  "conferenceGame": false,
  "gameType": "STD",
- "notes": "Eternal City Tip-Off",
+ "notes": null,
  "gameMinutes": 40,
- "pace": 70,
+ "pace": 66.5,
  "teamStats": {
-  "possessions": 70,
-  "assists": 12,
-  "steals": 6,
-  "blocks": 4,
-  "trueShooting": 60.1,
-  "rating": 102.9,
-  "gameScore": 48.69999999999999,
+  "possessions": 66,
+  "assists": 14,
+  "steals": 11,
+  "blocks": 1,
+  "trueShooting": 43.9,
+  "rating": 89.4,
+  "gameScore": 40.7,
   "points": {
-   "total": 72,
+   "total": 59,
    "byPeriod": [
-    35,
-    37
+    24,
+    35
    ],
-   "largestLead": 10,
+   "largestLead": 7,
    "fastBreak": 10,
-   "inPaint": 18,
-   "offTurnovers": 10
+   "inPaint": 22,
+   "offTurnovers": 14
   },
   "twoPointFieldGoals": {
    "made": 13,
-   "attempted": 21,
-   "pct": 61.9
+   "attempted": 32,
+   "pct": 40.6
   },
   "threePointFieldGoals": {
-   "made": 11,
-   "attempted": 31,
-   "pct": 35
+   "made": 8,
+   "attempted": 29,
+   "pct": 28
   },
   "freeThrows": {
-   "made": 13,
-   "attempted": 18,
-   "pct": 72
+   "made": 9,
+   "attempted": 14,
+   "pct": 64
   },
   "fieldGoals": {
-   "made": 24,
-   "attempted": 52,
-   "pct": 46
+   "made": 21,
+   "attempted": 61,
+   "pct": 34
   },
   "turnovers": {
-   "total": 20,
+   "total": 10,
    "teamTotal": 0
   },
   "rebounds": {
-   "offensive": 10,
-   "defensive": 27,
-   "total": 37
+   "offensive": 12,
+   "defensive": 23,
+   "total": 35
   },
   "fouls": {
-   "total": 17,
+   "total": 22,
    "technical": 0,
-   "flagrant": 1
-  },
-  "fourFactors": {
-   "effectiveFieldGoalPct": 56.7,
-   "freeThrowRate": 34.6,
-   "turnoverRatio": 28.6,
-   "offensiveReboundPct": 27
-  }
- },
- "opponentStats": {
-  "possessions": 70,
-  "assists": 14,
-  "steals": 14,
-  "blocks": 2,
-  "trueShooting": 48.7,
-  "rating": 105.7,
-  "gameScore": 59.80000000000001,
-  "points": {
-   "total": 74,
-   "byPeriod": [
-    31,
-    43
-   ],
-   "largestLead": 4,
-   "fastBreak": 9,
-   "inPaint": 22,
-   "offTurnovers": 20
-  },
-  "twoPointFieldGoals": {
-   "made": 14,
-   "attempted": 41,
-   "pct": 34.1
-  },
-  "threePointFieldGoals": {
-   "made": 9,
-   "attempted": 24,
-   "pct": 38
-  },
-  "freeThrows": {
-   "made": 19,
-   "attempted": 25,
-   "pct": 76
-  },
-  "fieldGoals": {
-   "made": 23,
-   "attempted": 65,
-   "pct": 35
-  },
-  "turnovers": {
-   "total": 11,
-   "teamTotal": 1
-  },
-  "rebounds": {
-   "offensive": 17,
-   "defensive": 20,
-   "total": 37
-  },
-  "fouls": {
-   "total": 19,
-   "technical": 1,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 42.3,
-   "freeThrowRate": 38.5,
-   "turnoverRatio": 15.7,
-   "offensiveReboundPct": 45.9
+   "effectiveFieldGoalPct": 41,
+   "freeThrowRate": 23,
+   "turnoverRatio": 15.2,
+   "offensiveReboundPct": 34.3
+  }
+ },
+ "opponentStats": {
+  "possessions": 67,
+  "assists": 13,
+  "steals": 6,
+  "blocks": 5,
+  "trueShooting": 57.9,
+  "rating": 101.5,
+  "gameScore": 55.69999999999999,
+  "points": {
+   "total": 68,
+   "byPeriod": [
+    31,
+    37
+   ],
+   "largestLead": 16,
+   "fastBreak": 17,
+   "inPaint": 34,
+   "offTurnovers": 14
+  },
+  "twoPointFieldGoals": {
+   "made": 18,
+   "attempted": 28,
+   "pct": 64.3
+  },
+  "threePointFieldGoals": {
+   "made": 4,
+   "attempted": 18,
+   "pct": 22
+  },
+  "freeThrows": {
+   "made": 20,
+   "attempted": 29,
+   "pct": 69
+  },
+  "fieldGoals": {
+   "made": 22,
+   "attempted": 46,
+   "pct": 48
+  },
+  "turnovers": {
+   "total": 12,
+   "teamTotal": 1
+  },
+  "rebounds": {
+   "offensive": 7,
+   "defensive": 28,
+   "total": 35
+  },
+  "fouls": {
+   "total": 13,
+   "technical": 0,
+   "flagrant": 0
+  },
+  "fourFactors": {
+   "effectiveFieldGoalPct": 52.2,
+   "freeThrowRate": 63,
+   "turnoverRatio": 17.9,
+   "offensiveReboundPct": 20
   }
  }
 }
