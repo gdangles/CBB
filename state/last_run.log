@@ -1,16 +1,23 @@
-2026-12-03 06:33 ET
+2026-12-03 09:58 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
   games: 11333 team-game rows (3192 with results), lines for 1434 games
   365 teams across 32 conferences; best win / worst loss by SRS
-Torvik: 6073 games from barttorvik.com (downloaded Dec 03 06:33 AM); 5594 matched, 479 not on our schedule
+Torvik: direct download failed (2027_super_sked.json: download didn't return data (status 403))
+Torvik: 6073 games from the Mac uploader (downloaded Dec 03 06:33 AM); 5594 matched, 479 not on our schedule
   422 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
-Pick engine - Thu Dec 03: graded 63 newly finished games; 374 graded in total (learned share 48%)
+  Auto Model: downloading 2025-26 box scores (one time) ...
+    /games/teams 2025-11-01..2026-04-10: 11568 rows, biggest call 732
+    11568 team-games
+    5416 lines for last season
+    /games/teams 2026-11-01..2026-12-03: 2922 rows, biggest call 676
+  Auto Model data: 2922 team-games this season, 11568 last season
+Pick engine - Thu Dec 03: graded 0 newly finished games; 374 graded in total (learned share 48%)
   home court 4.76 pts, spread gap that comes true 0.17, total gap 0.19
   pick record 26-33, units -9.36 (flagged picks tracked separately)
     2026-12-03 Lean   Western Illinois +37.0       (Western Illinois @ Indiana)  55.6%  FLAGGED
     2026-12-03 Lean   Coppin State +31.5           (Coppin State @ VCU)  55.6%  FLAGGED
-    2026-12-03 Lean   Northern Arizona -2.0        (Montana @ Northern Arizona)  54.9%
+    2026-12-03 Lean   Northern Arizona -2.0        (Montana @ Northern Arizona)  55.0%
     2026-12-03 Lean   Over 140.5                   (UT Rio Grande Valley @ Nicholls)  54.9%
     2026-12-03 Lean   Under 159.5                  (Missouri State @ Arkansas State)  55.1%  FLAGGED
     2026-12-03 Lean   Cal State Fullerton -6.5     (Sacramento State @ Cal State Fullerton)  55.3%  FLAGGED
@@ -27,4 +34,4 @@ Methods engine - Thu Dec 03: 5963 games, 1777 final; 417 with logged model numbe
     Consensus       Spread  194-153  units +23.4
     Consensus       Total    26-21   units +2.6
 Rosters: 5583 players (saved 2 day(s) ago)
-Wrote core.json (2.8 MB), methods.json (2.0 MB), rosters.json (0.5 MB) - 19 API calls, 9s
+Wrote core.json (2.8 MB), methods.json (2.0 MB), rosters.json (0.5 MB) - 35 API calls (19 reused from this morning), 27s
