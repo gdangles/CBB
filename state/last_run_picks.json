@@ -3,8 +3,8 @@
   "Auto Model": {
    "Spread": {
     "games": 18,
-    "picks": 10,
-    "top_conf": 0.541
+    "picks": 9,
+    "top_conf": 0.554
    },
    "Total": {
     "games": 18,
@@ -15,7 +15,7 @@
   "Consensus": {
    "Spread": {
     "games": 18,
-    "picks": 7,
+    "picks": 8,
     "top_conf": 0.565
    },
    "Total": {
@@ -78,7 +78,7 @@
    "Spread": {
     "games": 6,
     "picks": 3,
-    "top_conf": 0.528
+    "top_conf": 0.534
    },
    "Total": {
     "games": 6,
@@ -90,7 +90,7 @@
    "Spread": {
     "games": 6,
     "picks": 2,
-    "top_conf": 0.555
+    "top_conf": 0.557
    },
    "Total": {
     "games": 6,
