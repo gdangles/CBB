@@ -2851,3 +2851,51 @@ game_id,kind,date,p,raw,why,made
 378182,total,2026-12-03,0.49525,2.09,Offensive rebounding +2.0 · 2-point shooting +1.8 · Size of the total +1.2,2026-12-03T10:10
 378183,spread,2026-12-03,0.47136,-1.676,Shooting efficiency +1.0 · Fouls +0.8 · Free throws +0.4,2026-12-03T10:10
 378183,total,2026-12-03,0.49522,1.517,Free throws +3.2 · Shooting efficiency +1.5 · Games played +0.7,2026-12-03T10:10
+373027,spread,2026-12-04,0.45887,-3.136,Shooting efficiency +3.1 · 3-point shooting +1.2 · Defensive rebounding +1.2,2026-12-04T12:11
+373027,total,2026-12-04,0.49713,1.358,Shooting efficiency +10.1 · Rebounding +1.7 · Size of the total +1.7,2026-12-04T12:11
+373028,spread,2026-12-04,0.47519,-1.15,Shooting efficiency +0.9 · Underdog size +0.8 · Paint scoring +0.4,2026-12-04T12:11
+373028,total,2026-12-04,0.49713,1.617,Shooting efficiency +2.6 · 2-point shooting +2.3 · Paint scoring +1.8,2026-12-04T12:11
+373029,spread,2026-12-04,0.46179,-2.78,Shooting efficiency +2.3 · Steals +1.6 · Offensive rebounding +0.9,2026-12-04T12:11
+373029,total,2026-12-04,0.49713,-3.915,Shooting efficiency +4.5 · Turnovers +3.0 · Steals +1.7,2026-12-04T12:11
+373030,spread,2026-12-04,0.47435,-1.253,Shooting efficiency +2.6 · Size of the spread +0.9 · Steals +0.8,2026-12-04T12:11
+373030,total,2026-12-04,0.49713,1.646,Shooting efficiency +6.8 · Rebounding +1.7 · Offensive rebounding +1.4,2026-12-04T12:11
+373031,spread,2026-12-04,0.48274,-0.233,Shooting efficiency +0.8 · Pace +0.5 · Ball movement +0.4,2026-12-04T12:11
+373031,total,2026-12-04,0.49713,0.482,Size of the spread +3.0 · 2-point shooting +1.7 · Shooting efficiency +1.7,2026-12-04T12:11
+375578,spread,2026-12-04,0.48673,0.25,Shooting efficiency +1.9 · Ball movement +0.6 · Points off turnovers +0.4,2026-12-04T12:11
+375578,total,2026-12-04,0.49713,-0.359,Shooting efficiency +5.4 · Size of the spread +2.9 · Steals +2.3,2026-12-04T12:11
+375579,spread,2026-12-04,0.47456,-1.226,Shooting efficiency +1.8 · Steals +1.1 · Team strength +0.8,2026-12-04T12:11
+375579,total,2026-12-04,0.49713,2.163,Turnovers +3.2 · 3-point shooting +2.9 · Team strength +2.3,2026-12-04T12:11
+375580,spread,2026-12-04,0.48691,0.272,Rest +0.7 · Turnovers +0.7 · Blocks +0.5,2026-12-04T12:11
+375580,total,2026-12-04,0.49713,-0.803,Offensive rebounding +2.5 · 3-point shooting +2.1 · Ball movement +1.5,2026-12-04T12:11
+375581,spread,2026-12-04,0.4743,-1.259,Underdog size +0.8 · Steals +0.4 · Offensive rebounding +0.4,2026-12-04T12:11
+375581,total,2026-12-04,0.49713,-0.9,Shooting efficiency +1.7 · Steals +1.1 · Paint scoring +1.0,2026-12-04T12:11
+375582,spread,2026-12-04,0.46689,-2.159,Ball movement +0.8 · 3-point shooting +0.6 · Turnovers +0.5,2026-12-04T12:11
+375582,total,2026-12-04,0.49713,1.866,Shooting efficiency +2.6 · Fast breaks +1.7 · 3-point shooting +1.7,2026-12-04T12:11
+375583,spread,2026-12-04,0.49378,1.104,Shooting efficiency +2.5 · Blocks +0.6 · Points off turnovers +0.5,2026-12-04T12:11
+375583,total,2026-12-04,0.49713,3.096,Size of the spread +3.2 · 3-point shooting +1.6 · Shooting efficiency +1.2,2026-12-04T12:11
+375584,spread,2026-12-04,0.473,-1.416,Underdog size +0.8 · Rest +0.7 · 3-point shooting +0.7,2026-12-04T12:11
+375584,total,2026-12-04,0.49713,1.208,Paint scoring +1.1 · Fast breaks +1.1 · Games played +0.9,2026-12-04T12:11
+375585,spread,2026-12-04,0.50024,1.887,Offensive rebounding +1.6 · Team strength +1.3 · Ball movement +0.8,2026-12-04T12:11
+375585,total,2026-12-04,0.49713,0.929,Offensive rebounding +3.0 · Turnovers +2.8 · Free throws +1.5,2026-12-04T12:11
+375586,spread,2026-12-04,0.4638,-2.536,Team strength +1.2 · Shooting efficiency +1.2 · Underdog size +0.8,2026-12-04T12:11
+375586,total,2026-12-04,0.49713,4.217,Team strength +1.9 · Paint scoring +1.5 · Shooting efficiency +1.4,2026-12-04T12:11
+375587,spread,2026-12-04,0.49522,1.279,Shooting efficiency +2.5 · Steals +2.1 · Size of the spread +0.7,2026-12-04T12:11
+375587,total,2026-12-04,0.49713,0.668,Turnovers +8.0 · Team strength +1.4 · Steals +1.4,2026-12-04T12:11
+375588,spread,2026-12-04,0.47174,-1.569,Shooting efficiency +3.0 · Underdog size +0.8 · Offensive rebounding +0.2,2026-12-04T12:11
+375588,total,2026-12-04,0.49713,1.817,Shooting efficiency +7.7 · 2-point shooting +1.2 · Pace +0.8,2026-12-04T12:11
+375589,spread,2026-12-04,0.48517,0.061,Turnovers +0.8 · Underdog size +0.8 · Line movement +0.4,2026-12-04T12:11
+375589,total,2026-12-04,0.49713,4.154,Turnovers +5.1 · Size of the spread +1.1 · Rest +0.9,2026-12-04T12:11
+375590,spread,2026-12-04,0.46399,-2.512,Fouls +1.0 · Underdog size +0.8 · Turnovers +0.5,2026-12-04T12:11
+375590,total,2026-12-04,0.49713,2.935,Free throws +3.5 · Rebounding +0.9 · 2-point shooting +0.8,2026-12-04T12:11
+373057,spread,2026-12-05,0.5011,1.991,Shooting efficiency +2.7 · Team strength +0.8 · Points off turnovers +0.4,2026-12-04T12:11
+373057,total,2026-12-05,0.49713,-0.334,Turnovers +4.5 · Free throws +3.3 · Offensive rebounding +2.1,2026-12-04T12:11
+373065,spread,2026-12-05,0.4899,0.635,Team strength +1.1 · 3-point shooting +1.0 · 2-point shooting +0.9,2026-12-04T12:11
+373065,total,2026-12-05,0.49713,2.007,Paint scoring +2.1 · Ball movement +1.9 · Team strength +1.8,2026-12-04T12:11
+373074,spread,2026-12-05,0.47433,-1.254,Steals +2.3 · Underdog size +0.4 · Free throws +0.4,2026-12-04T12:11
+373074,total,2026-12-05,0.49713,-2.414,Turnovers +6.7 · 3-point shooting +1.8 · Fast breaks +1.3,2026-12-04T12:11
+374967,spread,2026-12-05,0.47465,-1.215,Team strength +1.5 · Underdog size +0.8 · Free throws +0.8,2026-12-04T12:11
+374967,total,2026-12-05,0.49713,-0.48,Team strength +2.5 · Free throws +2.3 · Offensive rebounding +1.8,2026-12-04T12:11
+375591,spread,2026-12-05,0.48988,0.632,Shooting efficiency +1.6 · Pace +0.5 · Turnovers +0.4,2026-12-04T12:11
+375591,total,2026-12-05,0.49713,0.268,Shooting efficiency +7.7 · 2-point shooting +2.4 · Size of the spread +1.7,2026-12-04T12:11
+375629,spread,2026-12-05,0.47193,-1.546,Turnovers +1.0 · Ball movement +0.8 · Underdog size +0.8,2026-12-04T12:11
+375629,total,2026-12-05,0.49713,1.113,Size of the total +1.9 · Fast breaks +1.1 · Games played +0.8,2026-12-04T12:11
