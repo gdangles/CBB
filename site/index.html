@@ -1799,7 +1799,7 @@ render.keepScroll = true;
     "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement; for totals: high/low totals and total movement).",
     "Trends": "Trend factors alone, no team ratings. Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
     "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. It starts from the belief that a 3-point disagreement (4 on a total) covers 54.5% of the time, and adjusts that every day from Torvik's actual pre-game record.",
-    "Auto Model": "Machine learning that teaches itself from every box score (this season and last). It compares each team's offense with the other's defense across ~40 stats (shooting, rebounding, turnovers, pace, free throws and more), re-learns every morning from every finished game, and checks its own past predictions so its percentages stay honest. Each pick lists what pushed it there. Its bars: Lean 52.5%, Strong 55%.",
+    "Auto Model": "Machine learning that teaches itself from every box score (this season and last). It compares each team's offense with the other's defense across ~40 stats (shooting, rebounding, turnovers, pace, free throws and more), plus rest (days off for each team, back-to-backs, recent workload, road trips, and how each team has handled having more or less rest than its opponent) and pace matchups (who controls tempo, how each team does against fast or slow opponents). Each morning it tests these extra inputs on past weeks and only uses the ones that help. It re-learns every morning from every finished game, and checks its own past predictions so its percentages stay honest. Each pick lists what pushed it there. Its bars: Lean 52.5%, Strong 55%.",
     "Consensus": "A pick when 2+ methods lean the same way at 52%+ and none leans the other way. Each card shows how every method voted. Set how much each one counts in Settings (gear icon, top right).",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
@@ -2154,7 +2154,7 @@ render.keepScroll = true;
         list.length ? h("div", { class: "auto-bars" }, list.map(f => h("div", { class: "auto-bar" },
           h("span", { text: f.factor }), h("div", { class: "bar" }, h("i", { style: `width:${(f.share / top) * 100}%` })), h("b", { class: "num", text: `${f.share.toFixed(0)}%` }))))
           : h("p", { class: "muted", text: "Not enough games yet." }),
-        sm.train_games ? h("p", { class: "sub", style: "margin-top:8px", text: `Learned from ${sm.train_games.toLocaleString()} games · ${sm.features} inputs · ` +
+        sm.train_games ? h("p", { class: "sub", style: "margin-top:8px", text: `Learned from ${sm.train_games.toLocaleString()} games · ${sm.features} inputs` + (sm.inputs ? ` (${sm.inputs} set, chosen this morning)` : "") + " · " +
           (sm.test_corr > 0.02 ? "finding an edge on past weeks" : "no reliable edge on past weeks yet, so it stays near 50% and rarely picks") }) : null);
     };
     return h("section", { class: "panel" }, h("h2", { text: "What the Auto Model is leaning on" }),

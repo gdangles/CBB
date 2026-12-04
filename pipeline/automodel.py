@@ -10,6 +10,15 @@ Every run it:
                     from games played BEFORE it. New stats in the data are picked up on their own.
   2. MATCHUPS       For each game: one team's offense against the other's defense, stat by stat,
                     plus pace, rest, home court, underdog size and line movement.
+                    REST: days off for each team and the gap between them, back-to-backs, long
+                    layoffs, games in the last 7 and 14 days, road-trip length, and each team's
+                    own learned sensitivity to rest (how it has done with more or less rest than
+                    its opponent, shrunk toward "none" until its games back it up).
+                    PACE MATCHUP: projected tempo from which team usually controls it, each
+                    team's learned split against fast vs slow opponents, and how the main edges
+                    grow or shrink with tempo.
+                    Each morning it tries Base, Rest, and Rest + Pace inputs on past weeks and
+                    keeps the best; a bigger set must win by a margin to be used.
   3. LEARN          A ridge regression re-learns, from every finished game (last season too), how
                     far results land from the line given those matchups. It also picks its own
                     amount of caution (the ridge strength) by testing several on past weeks.
@@ -37,6 +46,20 @@ MIN_TEAM_GAMES = 2        # each team needs this many games this season before a
 ALPHAS = [0.003, 0.01, 0.03, 0.1, 0.3]   # caution levels it tries; it keeps the best on past weeks
 FIRST_TEST = "12-15"      # walk-forward testing of last season starts here (mm-dd)
 LEAN, STRONG = 0.525, 0.55
+# Team traits (pace and rest habits). Each is learned game by game from how a team did against
+# what its profiles expected, and pulled hard toward "no trait" until enough games back it up.
+TRAIT_HALF_LIFE = 30      # games; traits change slowly, so older games still count a lot
+TRAIT_CARRYOVER = 0.5     # share of last season's trait evidence carried into the new season
+PACE_SPLIT_PRIOR = 20     # games' worth of "no pace split" evidence
+REST_SPLIT_PRIOR = 30     # games' worth of "no rest sensitivity" evidence
+TEMPO_PRIOR = 10          # games' worth of "each team controls half the tempo"
+REST_CAP = 4              # rest gaps beyond this many days count as this many
+FEATURE_SETS = ("rest", "pace")   # extra feature groups features() builds by default
+# Each morning it tries these and keeps the one that did best on past weeks. A bigger set has to
+# beat the smaller one by MIN_GAIN (correlation) to be used, so noise alone can't switch one on.
+CANDIDATE_SETS = [("Base", ()), ("Rest", ("rest",)), ("Rest + Pace", ("rest", "pace"))]
+MIN_GAIN = 0.002
+MIN_SCORE = 0.02          # and it has to show a real edge at all (totals don't yet, so they stay on Base)
 PAYOUT = 100 / 110
 AUTO_LOG = ml_data.ML_DIR / "auto_log.csv"
 SKIP = ("seed", "byPeriod", "gameMinutes", "technical", "flagrant", "teamTotal")
@@ -118,11 +141,16 @@ def profiles(boxes, G):
     season_of = dict(zip(box["date"], box["season"]))
     season_of.update(dict(zip(G["date"], G["season"])))
     bteam, bopp = box["team"].to_numpy(), box["opp"].to_numpy()
+    box_home = pd.to_numeric(box["home"], errors="coerce").fillna(0).astype(int).to_numpy()
+    box_neutral = pd.to_numeric(box["neutral"], errors="coerce").fillna(0).astype(bool).to_numpy()
 
     teams = {}
     def st(name):
         if name not in teams:
-            teams[name] = {"w": 0.0, "off": np.zeros(S), "def": np.zeros(S), "n": 0, "last": None, "po": None, "pd": None}
+            teams[name] = {"w": 0.0, "off": np.zeros(S), "def": np.zeros(S), "n": 0, "last": None, "po": None, "pd": None,
+                           "dates": [], "road": 0,
+                           # running sums for the trait fits: pace split, rest split, tempo control
+                           "ps_xy": 0.0, "ps_xx": 0.0, "rs_xy": 0.0, "rs_xx": 0.0, "tc_xy": 0.0, "tc_xx": 0.0}
         return teams[name]
 
     lg_sum, lg_n = np.zeros(S), np.zeros(S)
@@ -143,6 +171,24 @@ def profiles(boxes, G):
     n = len(G)
     HO, HD, AO, AD, LG = (np.full((n, S), np.nan) for _ in range(5))
     NH, NA, RH, RA = (np.full(n, np.nan) for _ in range(4))
+    TR = {k: np.full((n, 2), np.nan) for k in ("ps", "rs", "tc", "l7", "l14", "road")}
+    ri = names.index("rating") if "rating" in names else None
+    pi = names.index("pace") if "pace" in names else None
+    tdecay = 0.5 ** (1 / TRAIT_HALF_LIFE)
+    site_sum, site_n = {1: 0.0, 0: 0.0}, {1: 0.0, 0: 0.0}       # league home/away edge in the residuals
+
+    def trait(t):
+        """A team's pace split, rest split and tempo control, as of now (shrunk)."""
+        x2p = 9.0      # typical squared opponent-pace gap; sets the prior's size in the same units
+        x2r = 3.0      # typical squared rest gap
+        x2t = 16.0     # typical squared pace gap between two teams
+        ps = t["ps_xy"] / (t["ps_xx"] + PACE_SPLIT_PRIOR * x2p)
+        rs = t["rs_xy"] / (t["rs_xx"] + REST_SPLIT_PRIOR * x2r)
+        tc = (t["tc_xy"] + TEMPO_PRIOR * x2t * 0.5) / (t["tc_xx"] + TEMPO_PRIOR * x2t)
+        return ps, rs, float(np.clip(tc, 0.1, 0.9))
+
+    def load(t, day, days):
+        return sum(1 for d in t["dates"] if 0 < (day - d).days <= days)
     season_now = None
     homes, aways = G["home"].to_numpy(), G["away"].to_numpy()
     for day in sorted(set(box_by_date) | set(g_by_date)):
@@ -153,6 +199,9 @@ def profiles(boxes, G):
                 o, d = prof(t, lg_prev)
                 t["po"], t["pd"] = lg_prev + CARRYOVER * (o - lg_prev), lg_prev + CARRYOVER * (d - lg_prev)
                 t["w"], t["off"], t["def"], t["n"] = 0.0, np.zeros(S), np.zeros(S), 0
+                for k in ("ps_xy", "ps_xx", "rs_xy", "rs_xx", "tc_xy", "tc_xx"):
+                    t[k] *= TRAIT_CARRYOVER
+                t["dates"], t["road"] = [], 0
             lg_sum[:], lg_n[:] = 0, 0
         season_now = s
         lg = league()
@@ -163,8 +212,17 @@ def profiles(boxes, G):
             LG[k], NH[k], NA[k] = lg, th["n"], ta["n"]
             RH[k] = (day - th["last"]).days if th["last"] else np.nan
             RA[k] = (day - ta["last"]).days if ta["last"] else np.nan
+            for c, tt in enumerate((th, ta)):
+                ps, rs, tc = trait(tt)
+                TR["ps"][k, c], TR["rs"][k, c], TR["tc"][k, c] = ps, rs, tc
+                TR["l7"][k, c], TR["l14"][k, c] = load(tt, day, 7), load(tt, day, 14)
+                TR["road"][k, c] = tt["road"]
         rows = box_by_date.get(day, ())
         snap = {i: (prof(st(bteam[i]), lg), prof(st(bopp[i]), lg)) for i in rows}
+        rest_now = {}
+        for i in rows:
+            lt, lo = st(bteam[i])["last"], st(bopp[i])["last"]
+            rest_now[i] = ((day - lt).days if lt else np.nan, (day - lo).days if lo else np.nan)
         for i in rows:                                           # 2) then learn from the day's games
             if not np.isfinite(OFF[i]).any():
                 continue
@@ -174,18 +232,47 @@ def profiles(boxes, G):
             t["off"] = t["off"] * decay + np.where(np.isfinite(adj_off), adj_off, o)
             t["def"] = t["def"] * decay + np.where(np.isfinite(adj_def), adj_def, d)
             t["w"] = t["w"] * decay + 1
+            # traits: how this game went against what the profiles expected
+            if ri is not None and np.isfinite(OFF[i, ri]) and np.isfinite(DEF[i, ri]):
+                exp_net = (o[ri] + od[ri] - lg[ri]) - (oo[ri] + d[ri] - lg[ri])
+                site = -1 if box_neutral[i] else int(box_home[i])
+                resid = (OFF[i, ri] - DEF[i, ri]) - exp_net
+                if site in site_sum:
+                    edge = site_sum[site] / site_n[site] if site_n[site] else 0.0
+                    site_sum[site] += resid
+                    site_n[site] += 1
+                    resid -= edge
+                for k in ("ps_xy", "ps_xx", "rs_xy", "rs_xx", "tc_xy", "tc_xx"):
+                    t[k] *= tdecay
+                if pi is not None:
+                    xp = oo[pi] - lg[pi]                                  # opponent's usual pace vs average
+                    t["ps_xy"] += xp * resid
+                    t["ps_xx"] += xp * xp
+                    if np.isfinite(OFF[i, pi]):
+                        xt = o[pi] - oo[pi]                               # pace gap between the two teams
+                        t["tc_xy"] += xt * (OFF[i, pi] - oo[pi])
+                        t["tc_xx"] += xt * xt
+                rt, ro = rest_now[i]
+                if np.isfinite(rt) and np.isfinite(ro):
+                    xr = float(np.clip(rt, 0, 10) - np.clip(ro, 0, 10))
+                    xr = float(np.clip(xr, -REST_CAP, REST_CAP))
+                    t["rs_xy"] += xr * resid
+                    t["rs_xx"] += xr * xr
+            t["road"] = 0 if (box_home[i] and not box_neutral[i]) else t["road"] + 1
+            t["dates"] = [x for x in t["dates"] if (day - x).days <= 14] + [day]
             t["n"] += 1
             t["last"] = day
             good = np.isfinite(OFF[i])
             lg_sum[good] += OFF[i][good]
             lg_n[good] += 1
-    return {"names": names, "HO": HO, "HD": HD, "AO": AO, "AD": AD, "LG": LG, "NH": NH, "NA": NA, "RH": RH, "RA": RA}
+    return {"names": names, "HO": HO, "HD": HD, "AO": AO, "AD": AD, "LG": LG, "NH": NH, "NA": NA, "RH": RH, "RA": RA, "TR": TR}
 
 
 # ----------------------------------------------------------------------
 # Matchup features
 # ----------------------------------------------------------------------
-def features(G, P):
+def features(G, P, sets=None):
+    sets = FEATURE_SETS if sets is None else sets
     names = P["names"]
     eh = P["HO"] + P["AD"] - P["LG"]          # what the home team should do in this game
     ea = P["AO"] + P["HD"] - P["LG"]          # what the away team should do
@@ -212,7 +299,56 @@ def features(G, P):
         X[nm] = np.where(L.between(lo, hi), 1.0, np.where((-L).between(lo, hi), -1.0, 0.0))
     d = pd.to_datetime(G["date"])
     X["season_day"] = (d - d.groupby(G["season"]).transform("min")).dt.days.to_numpy(float)
+    TR = P.get("TR")
+    if TR is not None and "rest" in sets:
+        X.update(rest_features(P, TR, pace, ji, eh, ea))
+    if TR is not None and "pace" in sets and "pace" in ji:
+        X.update(pace_features(P, TR, ji, eh, ea, total))
     return pd.DataFrame(X, index=G.index)
+
+
+def rest_features(P, TR, pace, ji, eh, ea):
+    """Rest: days off, the gap between the teams, recent workload, road trips, and each team's
+    own learned sensitivity to rest. Named rst_* (shown as "Rest")."""
+    rh, ra = np.clip(P["RH"], 0, 10), np.clip(P["RA"], 0, 10)
+    gap = np.clip(rh - ra, -REST_CAP, REST_CAP)
+    X = {"rst_gap": gap}
+    for nm, (lo, hi) in {"b2b": (0, 1), "short": (2, 2), "long": (5, 7), "layoff": (8, 99)}.items():
+        ih = ((rh >= lo) & (rh <= hi)).astype(float)
+        ia = ((ra >= lo) & (ra <= hi)).astype(float)
+        X[f"rst_{nm}_diff"] = np.where(np.isfinite(rh) & np.isfinite(ra), ih - ia, 0.0)
+        X[f"rst_{nm}_both"] = np.where(np.isfinite(rh) & np.isfinite(ra), ih + ia, 0.0)
+    X["rst_load7_diff"] = TR["l7"][:, 0] - TR["l7"][:, 1]
+    X["rst_load14_diff"] = TR["l14"][:, 0] - TR["l14"][:, 1]
+    X["rst_road_away"] = np.clip(TR["road"][:, 1], 0, 6)          # away team's road trip so far
+    X["rst_road_home"] = np.clip(TR["road"][:, 0], 0, 6)          # home team coming back from a trip
+    # each team's own learned rest sensitivity, applied to this game's gap, in points
+    X["rst_trait"] = (TR["rs"][:, 0] * gap + TR["rs"][:, 1] * (-gap)) * pace / 100
+    pdev = pace - P["LG"][:, ji["pace"]] if "pace" in ji else np.zeros(len(gap))
+    X["rst_gap_x_pace"] = gap * pdev                                # a rested team in a fast game
+    return X
+
+
+def pace_features(P, TR, ji, eh, ea, total):
+    """Pace matchups: projected tempo from who usually controls it, each team's learned pace split,
+    and how the main edges grow or shrink with tempo. Named pcx_* (shown as "Pace matchup")."""
+    pj = ji["pace"]
+    lgp = P["LG"][:, pj]
+    hp, ap = P["HO"][:, pj], P["AO"][:, pj]                        # each team's usual pace
+    ch, ca = TR["tc"][:, 0], TR["tc"][:, 1]
+    pace_tc = (ch * hp + ca * ap) / (ch + ca)                       # tempo, weighted by who controls it
+    X = {"pcx_pace": pace_tc, "pcx_gap": np.abs(hp - ap), "pcx_control_shift": pace_tc - (hp + ap) / 2}
+    # each team's pace split, applied to its opponent's usual pace, in points
+    X["pcx_split"] = (TR["ps"][:, 0] * (ap - lgp) - TR["ps"][:, 1] * (hp - lgp)) * pace_tc / 100
+    X["pcx_split_sum"] = (TR["ps"][:, 0] * (ap - lgp) + TR["ps"][:, 1] * (hp - lgp)) * pace_tc / 100
+    pdev = pace_tc - lgp
+    if "rating" in ji:
+        X["pcx_strength_x_pace"] = (eh[:, ji["rating"]] - ea[:, ji["rating"]]) * pdev
+        X["pcx_total_proj"] = (eh[:, ji["rating"]] + ea[:, ji["rating"]]) * pace_tc / 100 - total
+    for key in ("threePointFieldGoals_attempted", "turnovers_total", "rebounds_offensive", "fourFactors_effectiveFieldGoalPct"):
+        if key in ji:
+            X[f"pcx_{key}_x_pace"] = (eh[:, ji[key]] - ea[:, ji[key]]) * pdev
+    return X
 
 
 # ----------------------------------------------------------------------
@@ -270,6 +406,7 @@ def sigmoid(z):
 # Explanations
 # ----------------------------------------------------------------------
 GROUPS = [
+    ("rst_", "Rest"), ("pcx_", "Pace matchup"),
     ("offensiveRebound", "Offensive rebounding"), ("rebounds_offensive", "Offensive rebounding"),
     ("rebounds_defensive", "Defensive rebounding"), ("rebounds", "Rebounding"),
     ("threePoint", "3-point shooting"), ("twoPoint", "2-point shooting"), ("freeThrow", "Free throws"),
@@ -342,9 +479,10 @@ def run(G_methods, season, boxes):
     parts.append(Gc)
     G = pd.concat(parts, ignore_index=True).sort_values(["date", "game_id"]).reset_index(drop=True)
     P = profiles(boxes, G)
-    Xdf = features(G, P)
-    groups = [group_of(c) for c in Xdf.columns]
-    X = Xdf.to_numpy(float)
+    Xsets = {}
+    for name, sets in CANDIDATE_SETS:
+        Xdf = features(G, P, sets)
+        Xsets[name] = (Xdf.to_numpy(float), [group_of(c) for c in Xdf.columns])
     Y = targets(G)
     dates = G["date"].to_numpy()
     this_season = G["season"].to_numpy() == season
@@ -362,9 +500,17 @@ def run(G_methods, season, boxes):
         y = Y[kind]
         line_ok = G["home_spread" if kind == "spread" else "total"].notna().to_numpy()
         trainable = G["final"].to_numpy() & line_ok & enough & np.isfinite(y)
-        # 1) choose its own caution level by how each did on past weeks
-        tests = {a: walk_forward(X, y, trainable, dates, weekly, a) for a in ALPHAS}
-        alpha = max(ALPHAS, key=lambda a: score(tests[a], y))
+        # 1) choose its own inputs and caution level by how each did on past weeks
+        chosen, tests, alpha, best = None, None, None, None
+        for name, _ in CANDIDATE_SETS:
+            Xc = Xsets[name][0]
+            tc = {a: walk_forward(Xc, y, trainable, dates, weekly, a) for a in ALPHAS}
+            ac = max(ALPHAS, key=lambda a: score(tc[a], y))
+            sc = score(tc[ac], y)
+            print(f"    {kind} inputs {name:12} past-weeks correlation {sc:+.4f}")
+            if best is None or (sc > best + MIN_GAIN and sc >= MIN_SCORE):
+                chosen, tests, alpha, best = name, tc, ac, sc
+        X, groups = Xsets[chosen]
         oof = walk_forward(X, y, trainable, dates, blocks, alpha)
         # 2) each day of this season, from earlier games only (frozen once the day has passed)
         for d in cur_days:
@@ -401,9 +547,9 @@ def run(G_methods, season, boxes):
                 imp.append({"Kind": kind.title(), "Factor": g, "Share": round(100 * v / tot, 1)})
         prev_ev = np.isfinite(tests[alpha]) & (y != 0) & ~this_season
         hit = float(((tests[alpha][prev_ev] > 0) == (y[prev_ev] > 0)).mean()) if prev_ev.sum() else float("nan")
-        info[kind] = {"alpha": alpha, "test_corr": round(score(tests[alpha], y), 3), "features": X.shape[1],
+        info[kind] = {"inputs": chosen, "alpha": alpha, "test_corr": round(score(tests[alpha], y), 3), "features": X.shape[1],
                       "train_games": int(trainable.sum()), "last_season_side_hit": round(hit, 3)}
-        print(f"  Auto Model {kind}: {X.shape[1]} features, {int(trainable.sum())} games to learn from, "
+        print(f"  Auto Model {kind}: inputs {chosen}, {X.shape[1]} features, {int(trainable.sum())} games to learn from, "
               f"caution {alpha}, past-weeks correlation {info[kind]['test_corr']:+.3f}")
 
     if new_log:
