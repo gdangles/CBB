@@ -1,18 +1,18 @@
 {
- "gameId": 378161,
+ "gameId": 375478,
  "season": 2027,
  "seasonLabel": "20262027",
  "seasonType": "regular",
  "tournament": null,
  "startDate": "2026-12-01T00:00:00.000Z",
  "startTimeTbd": false,
- "teamId": 85,
- "team": "Florida A&M",
- "conference": "SWAC",
+ "teamId": 729,
+ "team": "Central Penn",
+ "conference": null,
  "teamSeed": null,
- "opponentId": 133,
- "opponent": "Kennesaw State",
- "opponentConference": "CUSA",
+ "opponentId": 59,
+ "opponent": "Coppin State",
+ "opponentConference": "MEAC",
  "opponentSeed": null,
  "neutralSite": false,
  "isHome": false,
@@ -20,125 +20,125 @@
  "gameType": "STD",
  "notes": null,
  "gameMinutes": 40,
- "pace": 64,
+ "pace": 63.5,
  "teamStats": {
-  "possessions": 64,
-  "assists": 10,
-  "steals": 11,
-  "blocks": 4,
-  "trueShooting": 42.2,
-  "rating": 84.4,
-  "gameScore": 33.800000000000004,
+  "possessions": 63,
+  "assists": 4,
+  "steals": 5,
+  "blocks": 1,
+  "trueShooting": 25.6,
+  "rating": 42.9,
+  "gameScore": -11.899999999999999,
   "points": {
-   "total": 54,
+   "total": 27,
    "byPeriod": [
-    23,
-    31
+    13,
+    14
    ],
-   "largestLead": 12,
-   "fastBreak": 6,
-   "inPaint": 16,
-   "offTurnovers": 8
+   "largestLead": 0,
+   "fastBreak": 2,
+   "inPaint": 12,
+   "offTurnovers": 1
   },
   "twoPointFieldGoals": {
-   "made": 10,
-   "attempted": 34,
-   "pct": 29.4
+   "made": 9,
+   "attempted": 28,
+   "pct": 32.1
   },
   "threePointFieldGoals": {
-   "made": 9,
-   "attempted": 22,
-   "pct": 41
+   "made": 1,
+   "attempted": 19,
+   "pct": 5
   },
   "freeThrows": {
-   "made": 7,
-   "attempted": 18,
-   "pct": 39
+   "made": 6,
+   "attempted": 13,
+   "pct": 46
   },
   "fieldGoals": {
-   "made": 19,
-   "attempted": 56,
-   "pct": 34
+   "made": 10,
+   "attempted": 47,
+   "pct": 21
   },
   "turnovers": {
-   "total": 8,
-   "teamTotal": 2
+   "total": 15,
+   "teamTotal": 3
   },
   "rebounds": {
-   "offensive": 7,
-   "defensive": 15,
-   "total": 22
+   "offensive": 3,
+   "defensive": 8,
+   "total": 11
   },
   "fouls": {
-   "total": 16,
+   "total": 13,
    "technical": 0,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 42,
-   "freeThrowRate": 32.1,
-   "turnoverRatio": 12.5,
-   "offensiveReboundPct": 31.8
+   "effectiveFieldGoalPct": 22.3,
+   "freeThrowRate": 27.7,
+   "turnoverRatio": 23.8,
+   "offensiveReboundPct": 27.3
   }
  },
  "opponentStats": {
   "possessions": 64,
-  "assists": 13,
-  "steals": 6,
-  "blocks": 6,
-  "trueShooting": 51.7,
-  "rating": 109.4,
-  "gameScore": 58.30000000000001,
+  "assists": 25,
+  "steals": 8,
+  "blocks": 5,
+  "trueShooting": 75.5,
+  "rating": 165.6,
+  "gameScore": 113.8,
   "points": {
-   "total": 70,
+   "total": 106,
    "byPeriod": [
-    37,
-    33
+    60,
+    46
    ],
-   "largestLead": 19,
-   "fastBreak": 19,
-   "inPaint": 30,
-   "offTurnovers": 6
+   "largestLead": 79,
+   "fastBreak": 17,
+   "inPaint": 60,
+   "offTurnovers": 25
   },
   "twoPointFieldGoals": {
-   "made": 16,
-   "attempted": 32,
-   "pct": 50
+   "made": 31,
+   "attempted": 41,
+   "pct": 75.6
   },
   "threePointFieldGoals": {
-   "made": 9,
-   "attempted": 26,
-   "pct": 35
+   "made": 11,
+   "attempted": 23,
+   "pct": 48
   },
   "freeThrows": {
    "made": 11,
-   "attempted": 22,
-   "pct": 50
+   "attempted": 14,
+   "pct": 79
   },
   "fieldGoals": {
-   "made": 25,
-   "attempted": 58,
-   "pct": 43
+   "made": 42,
+   "attempted": 64,
+   "pct": 66
   },
   "turnovers": {
-   "total": 14,
-   "teamTotal": 0
+   "total": 9,
+   "teamTotal": 1
   },
   "rebounds": {
-   "offensive": 20,
-   "defensive": 36,
-   "total": 56
+   "offensive": 15,
+   "defensive": 35,
+   "total": 50
   },
   "fouls": {
-   "total": 17,
-   "technical": 1,
+   "total": 10,
+   "technical": 0,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 50.9,
-   "freeThrowRate": 37.9,
-   "turnoverRatio": 21.9,
-   "offensiveReboundPct": 35.7
+   "effectiveFieldGoalPct": 74.2,
+   "freeThrowRate": 21.9,
+   "turnoverRatio": 14.1,
+   "offensiveReboundPct": 30
   }
  }
 }
