@@ -1,25 +1,26 @@
-2026-12-06 19:21 ET
+2026-12-07 14:00 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
-  games: 11334 team-game rows (3586 with results), lines for 1600 games
+  games: 11335 team-game rows (3594 with results), lines for 1612 games
   365 teams across 32 conferences; best win / worst loss by SRS
 Torvik: direct download failed (2027_super_sked.json: download didn't return data (status 403))
 Torvik: 6074 games from the Mac uploader (downloaded Dec 06 07:20 PM); 5596 matched, 478 not on our schedule
   526 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
-    /games/teams 2026-12-03..2026-12-06: 428 rows, biggest call 428
-  Auto Model data: 3282 team-games this season, 11568 last season
-Pick engine - Sun Dec 06: graded 9 newly finished games; 560 graded in total (learned share 58%)
-  home court 4.42 pts, spread gap that comes true 0.13, total gap 0.16
+    /games/teams 2026-12-03..2026-12-07: 544 rows, biggest call 544
+  Auto Model data: 3398 team-games this season, 11568 last season
+Pick engine - Mon Dec 07: graded 3 newly finished games; 563 graded in total (learned share 58%)
+  home court 4.35 pts, spread gap that comes true 0.13, total gap 0.15
   pick record 32-39, units -9.91 (flagged picks tracked separately)
-    spread inputs Base         past-weeks correlation +0.0509
-    spread inputs Rest         past-weeks correlation +0.0582
-    spread inputs Rest + Pace  past-weeks correlation +0.0499
-  Auto Model spread: inputs Rest, 100 features, 5760 games to learn from, caution 0.03, past-weeks correlation +0.058
-    total inputs Base         past-weeks correlation +0.0057
-    total inputs Rest         past-weeks correlation +0.0042
-    total inputs Rest + Pace  past-weeks correlation +0.0077
-  Auto Model total: inputs Base, 85 features, 5752 games to learn from, caution 0.003, past-weeks correlation +0.006
-Methods engine - Sun Dec 06: 5963 games, 1985 final; 578 with logged model numbers, 526 with Torvik numbers; trend weights: learned
+    2026-12-07 Lean   Over 140.0                   (Houston Christian @ SE Louisiana)  54.7%
+    spread inputs Base         past-weeks correlation +0.0515
+    spread inputs Rest         past-weeks correlation +0.0588
+    spread inputs Rest + Pace  past-weeks correlation +0.0505
+  Auto Model spread: inputs Rest, 100 features, 5763 games to learn from, caution 0.03, past-weeks correlation +0.059
+    total inputs Base         past-weeks correlation +0.0064
+    total inputs Rest         past-weeks correlation +0.0047
+    total inputs Rest + Pace  past-weeks correlation +0.0080
+  Auto Model total: inputs Base, 85 features, 5755 games to learn from, caution 0.003, past-weeks correlation +0.006
+Methods engine - Mon Dec 07: 5964 games, 1990 final; 621 with logged model numbers, 526 with Torvik numbers; trend weights: learned
   records (picks that cleared the bar, graded at the closing line):
     Model           Spread    0-0    units +0.0
     Model           Total     0-0    units +0.0
@@ -29,9 +30,9 @@ Methods engine - Sun Dec 06: 5963 games, 1985 final; 578 with logged model numbe
     Trends          Total    35-31   units +0.8
     Torvik          Spread   46-41   units +0.8
     Torvik          Total    35-32   units -0.2
-    Auto Model      Spread  215-167  units +28.5
+    Auto Model      Spread  216-167  units +29.4
     Auto Model      Total     0-0    units +0.0
     Consensus       Spread  196-163  units +15.2
     Consensus       Total    26-21   units +2.6
-Rosters: 5583 players (saved 5 day(s) ago)
-Wrote core.json (2.8 MB), methods.json (3.1 MB), rosters.json (0.5 MB) - 20 API calls, 26s
+Rosters: 5583 players (saved 6 day(s) ago)
+Wrote core.json (2.8 MB), methods.json (3.1 MB), rosters.json (0.5 MB) - 20 API calls, 37s

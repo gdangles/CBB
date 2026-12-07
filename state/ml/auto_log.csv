@@ -3181,7 +3181,31 @@ game_id,kind,date,p,raw,why,made
 378197,total,2026-12-06,0.49449,0.684,Shooting efficiency +5.4 · Fast breaks +1.6 · Steals +1.5,2026-12-06T19:21
 378199,spread,2026-12-06,0.46003,-2.679,Underdog size +0.8 · Shooting efficiency +0.7 · Paint scoring +0.5,2026-12-06T19:21
 378199,total,2026-12-06,0.49449,0.661,Paint scoring +3.0 · Shooting efficiency +2.1 · Steals +1.1,2026-12-06T19:21
-375691,spread,2026-12-07,0.46038,-2.587,Offensive rebounding +1.1 · Rest +0.8 · Underdog size +0.8,2026-12-06T19:21
-375691,total,2026-12-07,0.49463,-0.436,Free throws +2.4 · Fast breaks +2.2 · Turnovers +1.6,2026-12-06T19:21
-375696,spread,2026-12-07,0.46353,-2.263,Steals +2.7 · Free throws +0.8 · Offensive rebounding +0.4,2026-12-06T19:21
-375696,total,2026-12-07,0.49463,-2.652,Turnovers +7.7 · Free throws +4.3 · Steals +1.9,2026-12-06T19:21
+373081,spread,2026-12-07,0.49347,0.806,Rest +0.7 · Steals +0.5 · 3-point shooting +0.4,2026-12-07T14:00
+373081,total,2026-12-07,0.49464,1.34,Turnovers +3.4 · Offensive rebounding +1.7 · Fast breaks +1.3,2026-12-07T14:00
+373082,spread,2026-12-07,0.48385,-0.167,Shooting efficiency +2.2 · Rest +0.6 · Size of the spread +0.4,2026-12-07T14:00
+373082,total,2026-12-07,0.49464,0.098,Shooting efficiency +6.3 · Turnovers +1.2 · Fast breaks +1.2,2026-12-07T14:00
+373083,spread,2026-12-07,0.49562,1.023,Size of the spread +0.5 · Team strength +0.4 · Defensive rebounding +0.3,2026-12-07T14:00
+373083,total,2026-12-07,0.49464,-1.754,Free throws +4.0 · Turnovers +2.3 · Offensive rebounding +1.5,2026-12-07T14:00
+375689,spread,2026-12-07,0.48685,0.136,Team strength +1.2 · Ball movement +0.8 · Points off turnovers +0.6,2026-12-07T14:00
+375689,total,2026-12-07,0.49464,-0.513,2-point shooting +2.8 · Team strength +2.3 · Size of the spread +2.2,2026-12-07T14:00
+375690,spread,2026-12-07,0.48064,-0.493,Steals +1.3 · 3-point shooting +0.7 · Shooting efficiency +0.6,2026-12-07T14:00
+375690,total,2026-12-07,0.49464,2.114,Turnovers +6.6 · Free throws +3.4 · Shooting efficiency +3.1,2026-12-07T14:00
+375691,spread,2026-12-07,0.46275,-2.308,Offensive rebounding +1.1 · Rest +0.8 · Underdog size +0.8,2026-12-07T14:00
+375691,total,2026-12-07,0.49464,-0.638,Free throws +2.4 · Fast breaks +2.2 · Turnovers +1.6,2026-12-07T14:00
+375692,spread,2026-12-07,0.48655,0.106,Free throws +0.9 · Pace +0.7 · Turnovers +0.5,2026-12-07T14:00
+375692,total,2026-12-07,0.49464,1.716,Size of the spread +2.2 · Ball movement +1.3 · Games played +0.8,2026-12-07T14:00
+375693,spread,2026-12-07,0.5397,5.49,Turnovers +2.1 · Team strength +2.0 · Rest +1.3,2026-12-07T14:00
+375693,total,2026-12-07,0.49464,-1.266,Turnovers +9.2 · Steals +2.2 · Offensive rebounding +1.5,2026-12-07T14:00
+375694,spread,2026-12-07,0.46657,-1.92,Shooting efficiency +5.6 · Defensive rebounding +1.1 · Steals +1.0,2026-12-07T14:00
+375694,total,2026-12-07,0.49464,-1.003,Shooting efficiency +8.5 · Rebounding +1.5 · Steals +1.3,2026-12-07T14:00
+375695,spread,2026-12-07,0.50033,1.5,Turnovers +1.2 · Underdog size +1.0 · 3-point shooting +0.8,2026-12-07T14:00
+375695,total,2026-12-07,0.49464,-2.314,Size of the spread +1.9 · Shooting efficiency +1.0 · 3-point shooting +0.9,2026-12-07T14:00
+375696,spread,2026-12-07,0.46023,-2.565,Steals +2.7 · Free throws +0.8 · Offensive rebounding +0.4,2026-12-07T14:00
+375696,total,2026-12-07,0.49464,-2.766,Turnovers +7.7 · Free throws +4.4 · Steals +1.9,2026-12-07T14:00
+375699,spread,2026-12-07,0.50522,1.994,Shooting efficiency +2.7 · Turnovers +1.1 · Underdog size +1.0,2026-12-07T14:00
+375699,total,2026-12-07,0.49464,-1.655,Team strength +1.9 · Size of the spread +1.7 · Steals +1.6,2026-12-07T14:00
+375700,spread,2026-12-07,0.49019,0.474,Shooting efficiency +1.1 · Team strength +1.0 · Steals +0.6,2026-12-07T14:00
+375700,total,2026-12-07,0.49464,1.741,Turnovers +3.3 · Team strength +1.9 · 2-point shooting +1.6,2026-12-07T14:00
+375702,spread,2026-12-07,0.50025,1.492,Rest +1.5 · Steals +1.2 · Shooting efficiency +0.7,2026-12-07T14:00
+375702,total,2026-12-07,0.49464,2.764,Offensive rebounding +1.4 · Games played +0.5 · Fouls +0.5,2026-12-07T14:00

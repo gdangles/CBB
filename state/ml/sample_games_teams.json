@@ -1,144 +1,144 @@
 {
- "gameId": 375538,
+ "gameId": 373009,
  "season": 2027,
  "seasonLabel": "20262027",
  "seasonType": "regular",
  "tournament": null,
  "startDate": "2026-12-03T00:00:00.000Z",
  "startTimeTbd": false,
- "teamId": 316,
- "team": "UL Monroe",
- "conference": "Sun Belt",
+ "teamId": 167,
+ "team": "Miami (OH)",
+ "conference": "MAC",
  "teamSeed": null,
- "opponentId": 139,
- "opponent": "Lamar",
- "opponentConference": "Southland",
+ "opponentId": 45,
+ "opponent": "Central Michigan",
+ "opponentConference": "MAC",
  "opponentSeed": null,
  "neutralSite": false,
- "isHome": false,
- "conferenceGame": false,
+ "isHome": true,
+ "conferenceGame": true,
  "gameType": "STD",
  "notes": null,
  "gameMinutes": 40,
- "pace": 76.5,
+ "pace": 73.5,
  "teamStats": {
-  "possessions": 76,
-  "assists": 19,
-  "steals": 9,
-  "blocks": 2,
-  "trueShooting": 58.9,
-  "rating": 102.6,
-  "gameScore": 55.099999999999994,
+  "possessions": 74,
+  "assists": 17,
+  "steals": 5,
+  "blocks": 3,
+  "trueShooting": 65.1,
+  "rating": 125.7,
+  "gameScore": 79.9,
   "points": {
-   "total": 78,
+   "total": 93,
    "byPeriod": [
-    25,
-    53
+    42,
+    51
    ],
-   "largestLead": 1,
-   "fastBreak": 22,
-   "inPaint": 30,
-   "offTurnovers": 8
+   "largestLead": 21,
+   "fastBreak": 19,
+   "inPaint": 46,
+   "offTurnovers": 11
   },
   "twoPointFieldGoals": {
-   "made": 15,
-   "attempted": 29,
-   "pct": 51.7
+   "made": 25,
+   "attempted": 36,
+   "pct": 69.4
   },
   "threePointFieldGoals": {
-   "made": 11,
-   "attempted": 28,
-   "pct": 39
+   "made": 8,
+   "attempted": 24,
+   "pct": 33
   },
   "freeThrows": {
-   "made": 15,
-   "attempted": 21,
-   "pct": 71
+   "made": 19,
+   "attempted": 26,
+   "pct": 73
   },
   "fieldGoals": {
-   "made": 26,
-   "attempted": 57,
-   "pct": 46
+   "made": 33,
+   "attempted": 60,
+   "pct": 55
   },
   "turnovers": {
-   "total": 21,
-   "teamTotal": 1
+   "total": 8,
+   "teamTotal": 0
   },
   "rebounds": {
-   "offensive": 12,
-   "defensive": 25,
+   "offensive": 7,
+   "defensive": 30,
    "total": 37
   },
   "fouls": {
-   "total": 24,
+   "total": 16,
    "technical": 0,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 55.3,
-   "freeThrowRate": 36.8,
-   "turnoverRatio": 27.6,
-   "offensiveReboundPct": 32.4
+   "effectiveFieldGoalPct": 61.7,
+   "freeThrowRate": 43.3,
+   "turnoverRatio": 10.8,
+   "offensiveReboundPct": 18.9
   }
  },
  "opponentStats": {
-  "possessions": 77,
-  "assists": 20,
-  "steals": 15,
-  "blocks": 3,
-  "trueShooting": 63.2,
-  "rating": 123.4,
-  "gameScore": 87.1,
+  "possessions": 73,
+  "assists": 10,
+  "steals": 5,
+  "blocks": 1,
+  "trueShooting": 50.5,
+  "rating": 113.7,
+  "gameScore": 57.99999999999999,
   "points": {
-   "total": 95,
+   "total": 83,
    "byPeriod": [
-    39,
-    56
+    34,
+    49
    ],
-   "largestLead": 22,
-   "fastBreak": 22,
-   "inPaint": 34,
-   "offTurnovers": 26
+   "largestLead": 1,
+   "fastBreak": 7,
+   "inPaint": 52,
+   "offTurnovers": 11
   },
   "twoPointFieldGoals": {
-   "made": 20,
-   "attempted": 29,
-   "pct": 69
+   "made": 28,
+   "attempted": 48,
+   "pct": 58.3
   },
   "threePointFieldGoals": {
-   "made": 11,
-   "attempted": 33,
-   "pct": 33
+   "made": 6,
+   "attempted": 28,
+   "pct": 21
   },
   "freeThrows": {
-   "made": 22,
-   "attempted": 30,
-   "pct": 73
+   "made": 9,
+   "attempted": 14,
+   "pct": 64
   },
   "fieldGoals": {
-   "made": 31,
-   "attempted": 62,
-   "pct": 50
+   "made": 34,
+   "attempted": 76,
+   "pct": 45
   },
   "turnovers": {
-   "total": 11,
+   "total": 6,
    "teamTotal": 0
   },
   "rebounds": {
-   "offensive": 11,
-   "defensive": 23,
-   "total": 34
+   "offensive": 15,
+   "defensive": 26,
+   "total": 41
   },
   "fouls": {
    "total": 21,
-   "technical": 1,
+   "technical": 0,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 58.9,
-   "freeThrowRate": 48.4,
-   "turnoverRatio": 14.3,
-   "offensiveReboundPct": 32.4
+   "effectiveFieldGoalPct": 48.7,
+   "freeThrowRate": 18.4,
+   "turnoverRatio": 8.2,
+   "offensiveReboundPct": 36.6
   }
  }
 }
