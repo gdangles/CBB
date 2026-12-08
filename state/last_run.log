@@ -1,38 +1,39 @@
-2026-12-07 14:00 ET
+2026-12-08 11:19 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
-  games: 11335 team-game rows (3594 with results), lines for 1612 games
+  games: 11335 team-game rows (3627 with results), lines for 1655 games
   365 teams across 32 conferences; best win / worst loss by SRS
 Torvik: direct download failed (2027_super_sked.json: download didn't return data (status 403))
-Torvik: 6074 games from the Mac uploader (downloaded Dec 06 07:20 PM); 5596 matched, 478 not on our schedule
-  526 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
-    /games/teams 2026-12-03..2026-12-07: 544 rows, biggest call 544
-  Auto Model data: 3398 team-games this season, 11568 last season
-Pick engine - Mon Dec 07: graded 3 newly finished games; 563 graded in total (learned share 58%)
-  home court 4.35 pts, spread gap that comes true 0.13, total gap 0.15
-  pick record 32-39, units -9.91 (flagged picks tracked separately)
-    2026-12-07 Lean   Over 140.0                   (Houston Christian @ SE Louisiana)  54.7%
-    spread inputs Base         past-weeks correlation +0.0515
-    spread inputs Rest         past-weeks correlation +0.0588
-    spread inputs Rest + Pace  past-weeks correlation +0.0505
-  Auto Model spread: inputs Rest, 100 features, 5763 games to learn from, caution 0.03, past-weeks correlation +0.059
-    total inputs Base         past-weeks correlation +0.0064
-    total inputs Rest         past-weeks correlation +0.0047
-    total inputs Rest + Pace  past-weeks correlation +0.0080
-  Auto Model total: inputs Base, 85 features, 5755 games to learn from, caution 0.003, past-weeks correlation +0.006
-Methods engine - Mon Dec 07: 5964 games, 1990 final; 621 with logged model numbers, 526 with Torvik numbers; trend weights: learned
+Torvik: 6074 games from the Mac uploader (downloaded Dec 08 11:18 AM); 5598 matched, 476 not on our schedule
+  587 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
+    /games/teams 2026-12-05..2026-12-08: 382 rows, biggest call 382
+  Auto Model data: 3426 team-games this season, 11568 last season
+Pick engine - Tue Dec 08: graded 0 newly finished games; 577 graded in total (learned share 59%)
+  home court 4.32 pts, spread gap that comes true 0.12, total gap 0.16
+  pick record 33-39, units -9.00 (flagged picks tracked separately)
+    2026-12-08 Lean   Over 135.0                   (Presbyterian @ East Tennessee State)  56.1%
+    2026-12-08 Lean   Over 138.0                   (UT Rio Grande Valley @ Texas State)  55.9%
+    spread inputs Base         past-weeks correlation +0.0517
+    spread inputs Rest         past-weeks correlation +0.0589
+    spread inputs Rest + Pace  past-weeks correlation +0.0504
+  Auto Model spread: inputs Rest, 100 features, 5777 games to learn from, caution 0.03, past-weeks correlation +0.059
+    total inputs Base         past-weeks correlation +0.0054
+    total inputs Rest         past-weeks correlation +0.0033
+    total inputs Rest + Pace  past-weeks correlation +0.0068
+  Auto Model total: inputs Base, 85 features, 5769 games to learn from, caution 0.003, past-weeks correlation +0.005
+Methods engine - Tue Dec 08: 5964 games, 2009 final; 659 with logged model numbers, 587 with Torvik numbers; trend weights: learned
   records (picks that cleared the bar, graded at the closing line):
     Model           Spread    0-0    units +0.0
     Model           Total     0-0    units +0.0
-    Model + Trends  Spread  227-188  units +18.4
+    Model + Trends  Spread  229-189  units +19.2
     Model + Trends  Total    21-25   units -5.9
-    Trends          Spread  257-216  units +17.6
+    Trends          Spread  259-217  units +18.5
     Trends          Total    35-31   units +0.8
-    Torvik          Spread   46-41   units +0.8
-    Torvik          Total    35-32   units -0.2
-    Auto Model      Spread  216-167  units +29.4
+    Torvik          Spread   46-43   units -1.2
+    Torvik          Total    35-33   units -1.2
+    Auto Model      Spread  219-168  units +31.1
     Auto Model      Total     0-0    units +0.0
-    Consensus       Spread  196-163  units +15.2
+    Consensus       Spread  198-164  units +16.0
     Consensus       Total    26-21   units +2.6
-Rosters: 5583 players (saved 6 day(s) ago)
-Wrote core.json (2.8 MB), methods.json (3.1 MB), rosters.json (0.5 MB) - 20 API calls, 37s
+Rosters: 5583 players (saved 0 day(s) ago)
+Wrote core.json (2.8 MB), methods.json (3.2 MB), rosters.json (0.5 MB) - 20 API calls, 34s
