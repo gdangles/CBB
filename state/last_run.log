@@ -1,17 +1,17 @@
-2026-12-10 12:00 ET
+2026-12-10 12:05 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
   games: 11335 team-game rows (3817 with results), lines for 1708 games
   365 teams across 32 conferences; best win / worst loss by SRS
 Torvik: direct download failed (2027_super_sked.json: download didn't return data (status 403))
-Torvik: 6074 games from the Mac uploader (downloaded Dec 09 12:06 PM); 5598 matched, 476 not on our schedule
-  603 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
+Torvik: 6074 games from the Mac uploader (downloaded Dec 10 12:04 PM); 5599 matched, 475 not on our schedule
+  699 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
     /games/teams 2026-12-07..2026-12-10: 218 rows, biggest call 218
   Auto Model data: 3612 team-games this season, 11568 last season
 Pick engine - Thu Dec 10: graded 0 newly finished games; 658 graded in total (learned share 62%)
   home court 4.23 pts, spread gap that comes true 0.10, total gap 0.15
   pick record 34-40, units -9.09 (flagged picks tracked separately)
-    2026-12-10 Lean   Under 168.0                  (Air Force @ Austin Peay)  55.0%  FLAGGED
+    2026-12-10 Lean   Under 168.5                  (Air Force @ Austin Peay)  55.0%  FLAGGED
     spread inputs Base         past-weeks correlation +0.0501
     spread inputs Rest         past-weeks correlation +0.0570
     spread inputs Rest + Pace  past-weeks correlation +0.0485
@@ -20,7 +20,7 @@ Pick engine - Thu Dec 10: graded 0 newly finished games; 658 graded in total (le
     total inputs Rest         past-weeks correlation +0.0051
     total inputs Rest + Pace  past-weeks correlation +0.0081
   Auto Model total: inputs Base, 85 features, 5850 games to learn from, caution 0.003, past-weeks correlation +0.008
-Methods engine - Thu Dec 10: 5964 games, 2118 final; 688 with logged model numbers, 603 with Torvik numbers; trend weights: learned
+Methods engine - Thu Dec 10: 5964 games, 2118 final; 688 with logged model numbers, 699 with Torvik numbers; trend weights: learned
   records (picks that cleared the bar, graded at the closing line):
     Model           Spread    0-0    units +0.0
     Model           Total     0-0    units +0.0
@@ -35,4 +35,4 @@ Methods engine - Thu Dec 10: 5964 games, 2118 final; 688 with logged model numbe
     Consensus       Spread  206-172  units +15.3
     Consensus       Total    26-21   units +2.6
 Rosters: 5583 players (saved 2 day(s) ago)
-Wrote core.json (2.8 MB), methods.json (3.3 MB), rosters.json (0.5 MB) - 20 API calls, 50s
+Wrote core.json (2.8 MB), methods.json (3.3 MB), rosters.json (0.5 MB) - 20 API calls, 39s
