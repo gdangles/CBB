@@ -1,144 +1,144 @@
 {
- "gameId": 375693,
+ "gameId": 375692,
  "season": 2027,
  "seasonLabel": "20262027",
  "seasonType": "regular",
  "tournament": null,
  "startDate": "2026-12-08T00:00:00.000Z",
  "startTimeTbd": false,
- "teamId": 76,
- "team": "East Texas A&M",
- "conference": "Southland",
+ "teamId": 227,
+ "team": "Pennsylvania",
+ "conference": "Ivy",
  "teamSeed": null,
- "opponentId": 139,
- "opponent": "Lamar",
- "opponentConference": "Southland",
+ "opponentId": 138,
+ "opponent": "Lafayette",
+ "opponentConference": "Patriot",
  "opponentSeed": null,
  "neutralSite": false,
  "isHome": false,
- "conferenceGame": true,
+ "conferenceGame": false,
  "gameType": "STD",
  "notes": null,
  "gameMinutes": 40,
- "pace": 72.5,
+ "pace": 72,
  "teamStats": {
   "possessions": 72,
-  "assists": 18,
-  "steals": 6,
-  "blocks": 5,
-  "trueShooting": 50.5,
-  "rating": 102.8,
-  "gameScore": 56.3,
+  "assists": 21,
+  "steals": 4,
+  "blocks": 6,
+  "trueShooting": 57.5,
+  "rating": 113.9,
+  "gameScore": 68.20000000000002,
   "points": {
-   "total": 74,
+   "total": 82,
    "byPeriod": [
-    32,
-    42
+    43,
+    39
    ],
-   "largestLead": 1,
-   "fastBreak": 10,
-   "inPaint": 42,
-   "offTurnovers": 8
+   "largestLead": 13,
+   "fastBreak": 7,
+   "inPaint": 28,
+   "offTurnovers": 10
   },
   "twoPointFieldGoals": {
-   "made": 24,
-   "attempted": 42,
-   "pct": 57.1
+   "made": 20,
+   "attempted": 39,
+   "pct": 51.3
   },
   "threePointFieldGoals": {
-   "made": 6,
-   "attempted": 26,
-   "pct": 23
+   "made": 11,
+   "attempted": 24,
+   "pct": 46
   },
   "freeThrows": {
-   "made": 8,
-   "attempted": 12,
-   "pct": 67
+   "made": 9,
+   "attempted": 19,
+   "pct": 47
   },
   "fieldGoals": {
-   "made": 30,
-   "attempted": 68,
-   "pct": 44
+   "made": 31,
+   "attempted": 63,
+   "pct": 49
   },
   "turnovers": {
-   "total": 20,
-   "teamTotal": 2
+   "total": 9,
+   "teamTotal": 0
   },
   "rebounds": {
-   "offensive": 21,
-   "defensive": 25,
-   "total": 46
+   "offensive": 10,
+   "defensive": 30,
+   "total": 40
   },
   "fouls": {
-   "total": 12,
+   "total": 20,
    "technical": 0,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 48.5,
-   "freeThrowRate": 17.6,
-   "turnoverRatio": 27.8,
-   "offensiveReboundPct": 45.7
+   "effectiveFieldGoalPct": 57.9,
+   "freeThrowRate": 30.2,
+   "turnoverRatio": 12.5,
+   "offensiveReboundPct": 25
   }
  },
  "opponentStats": {
-  "possessions": 73,
-  "assists": 20,
-  "steals": 13,
-  "blocks": 6,
-  "trueShooting": 60.2,
-  "rating": 123.3,
-  "gameScore": 82.6,
+  "possessions": 72,
+  "assists": 14,
+  "steals": 6,
+  "blocks": 4,
+  "trueShooting": 49.4,
+  "rating": 104.2,
+  "gameScore": 56.39999999999999,
   "points": {
-   "total": 90,
+   "total": 75,
    "byPeriod": [
-    43,
-    47
+    41,
+    34
    ],
-   "largestLead": 20,
-   "fastBreak": 22,
-   "inPaint": 32,
-   "offTurnovers": 35
+   "largestLead": 1,
+   "fastBreak": 18,
+   "inPaint": 44,
+   "offTurnovers": 4
   },
   "twoPointFieldGoals": {
-   "made": 20,
-   "attempted": 41,
-   "pct": 48.8
+   "made": 23,
+   "attempted": 39,
+   "pct": 59
   },
   "threePointFieldGoals": {
-   "made": 14,
-   "attempted": 28,
-   "pct": 50
+   "made": 6,
+   "attempted": 29,
+   "pct": 21
   },
   "freeThrows": {
-   "made": 8,
-   "attempted": 13,
-   "pct": 62
+   "made": 11,
+   "attempted": 18,
+   "pct": 61
   },
   "fieldGoals": {
-   "made": 34,
-   "attempted": 69,
-   "pct": 49
+   "made": 29,
+   "attempted": 68,
+   "pct": 43
   },
   "turnovers": {
-   "total": 10,
+   "total": 8,
    "teamTotal": 0
   },
   "rebounds": {
    "offensive": 12,
-   "defensive": 19,
-   "total": 31
+   "defensive": 28,
+   "total": 40
   },
   "fouls": {
-   "total": 15,
+   "total": 18,
    "technical": 0,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 59.4,
-   "freeThrowRate": 18.8,
-   "turnoverRatio": 13.7,
-   "offensiveReboundPct": 38.7
+   "effectiveFieldGoalPct": 47.1,
+   "freeThrowRate": 26.5,
+   "turnoverRatio": 11.1,
+   "offensiveReboundPct": 30
   }
  }
 }
