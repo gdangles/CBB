@@ -401,6 +401,15 @@ a.pill { text-decoration: none; }
 .hcard.unproven { border-top-color: var(--warn); }
 .hcard.unproven .meter .bar i { background: var(--warn); }
 .tv-strong { font-weight: 700; color: var(--warn); }
+.pk-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--stripe); }
+.pk-tools label { display: grid; gap: 3px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.pk-tools select { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink); max-width: 230px; }
+.pk-tools select.set { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.pk-tools .dir { height: 32px; padding: 0 10px; }
+.pk-tools .pk-count { margin-left: auto; align-self: center; font-size: 12.5px; color: var(--muted); }
+.pk-tools .linkish { color: var(--accent); font-size: 12.5px; align-self: center; }
+.hcard .h-sort { font-size: 12px; font-weight: 600; color: var(--accent); }
+@media (max-width: 640px) { .pk-tools label { flex: 1 1 140px; } .pk-tools select { max-width: none; width: 100%; } .pk-tools .pk-count { margin-left: 0; width: 100%; } }
 .empty-note { color: var(--muted); padding: 14px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
 
 /* loading skeleton */
@@ -1850,6 +1859,15 @@ render.keepScroll = true;
        UNIVERSAL   the defaults (learned trend weights, equal Consensus weights); the Universal tab uses it */
   const clone = o => JSON.parse(JSON.stringify(o));
 
+  /** The Auto Model's push from each stat group toward its pick, in points: {"Rest": 1.1, "Turnovers": -0.3}.
+      Older days only saved the top three reasons ("Rest +1.1 · Turnovers +0.8"), so those are read instead. */
+  function parseWhy(all, top) {
+    const o = {};
+    if (all) for (const part of all.split(";")) { const i = part.lastIndexOf(":"); if (i > 0) { const v = Number(part.slice(i + 1)); if (Number.isFinite(v)) o[part.slice(0, i)] = v; } }
+    else if (top) for (const part of top.split(" · ")) { const m = part.match(/^(.*) ([+−-]\d+(?:\.\d+)?)$/); if (m) o[m[1]] = Number(m[2].replace("−", "-")); }
+    return Object.keys(o).length ? o : null;
+  }
+
   /* ---- reading methods.json */
   function rowsOf(data, name) {
     const t = data && data[name];
@@ -1862,7 +1880,7 @@ render.keepScroll = true;
       neutral: s(r["Neutral"]) === "Yes", type: s(r["Type"]), method: s(r["Method"]), pick: s(r["Pick"]), side: s(r["Side"]),
       line: n(r["Line"]), open: n(r["Open"]), conf: n(r["Confidence"]), tier: s(r["Tier"]) || "", result: s(r["Result"]),
       units: n(r["Units"]), mval: n(r["Model Value"]), msrc: s(r["Model Source"]), hp: n(r["Home Pts"]), ap: n(r["Away Pts"]),
-      tgap: n(r["Torvik Gap"]), why: s(r["Why"]),
+      tgap: n(r["Torvik Gap"]), why: s(r["Why"]), whyAll: parseWhy(s(r["Why All"]), s(r["Why"])),
     })).filter(r => r.date && r.method);
     M.auto = rowsOf(data, "Auto Model Factors").map(r => ({ type: s(r["Kind"]), factor: s(r["Factor"]), share: n(r["Share"]) }));
     M.autoSummary = (data && data["Auto Model Summary"]) || {};
@@ -2026,6 +2044,110 @@ render.keepScroll = true;
     return { n: g.length, w, l, p, text: `${w}-${l}${p ? "-" + p : ""}`, pct: w + l ? w / (w + l) : null, units: u };
   }
 
+  /* ================================================================ sort & filter the day's picks
+     Each method gets the sorts and filters that fit what it knows. Everything is worked out
+     here in the browser from data the site already has, so it costs no API calls. */
+  const isHomeSide = r => r.side === "home" || r.side === "over";
+  /** Facts about a pick, all from the picked side's point of view. */
+  function facts(r) {
+    if (r._facts) return r._facts;
+    const sp = r.type === "Spread", toward = isHomeSide(r) ? 1 : -1, f = {};
+    if (sp && r.line != null) f.pickLine = isHomeSide(r) ? r.line : -r.line;          // + = getting points
+    if (r.open != null && r.line != null) f.move = sp ? (r.open - r.line) * toward : (r.line - r.open) * toward;  // + = moved toward the pick
+    if (r.mval != null && r.line != null) f.modelEdge = (sp ? r.mval + r.line : r.mval - r.line) * toward;
+    if (r.tgap != null) f.torvik = r.tgap;
+    if (r.votes) { f.agree = r.votes.filter(v => v.counted).length; f.voters = r.votes.length; }
+    if (sp && typeof restDays === "function") {
+      const team = isHomeSide(r) ? r.home : r.away, opp = isHomeSide(r) ? r.away : r.home;
+      const a = restDays(team, r.date), b = restDays(opp, r.date);
+      if (a != null) f.restPick = a;
+      if (b != null) f.restOpp = b;
+      if (a != null && b != null) f.rest = Math.min(a, 10) - Math.min(b, 10);
+    }
+    f.why = r.whyAll || {};
+    return (r._facts = f);
+  }
+  const fmtPts = v => v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
+  const days = v => `${v} day${v === 1 ? "" : "s"}`;
+  /** Sort options. get() returns a number (bigger = first when sorting high to low); note() says what it is on a card. */
+  function sortOptions(method, type, list) {
+    const o = [
+      { key: "conf", label: "Confidence", dir: -1, get: r => r.conf },
+      { key: "time", label: "Tip time", dir: 1, get: r => r.min ?? 9999, note: r => tfmt(r.min) },
+      { key: "move", label: "Line movement toward the pick", dir: -1, get: r => facts(r).move, note: r => facts(r).move == null ? null : `Line moved ${fmtPts(facts(r).move)} toward this pick` },
+    ];
+    if (type !== "Total") {
+      o.push({ key: "pickLine", label: "Points getting (spreads)", dir: -1, get: r => facts(r).pickLine, note: r => facts(r).pickLine == null ? null : facts(r).pickLine > 0 ? `Getting ${facts(r).pickLine.toFixed(1)}` : facts(r).pickLine < 0 ? `Giving ${Math.abs(facts(r).pickLine).toFixed(1)}` : "Pick'em" });
+      o.push({ key: "rest", label: "Rest edge (spreads)", dir: -1, get: r => facts(r).rest, note: r => facts(r).rest == null ? null : `Rest: ${days(facts(r).restPick)} vs ${days(facts(r).restOpp)}` });
+    }
+    if (method === "Model" || method === "Model + Trends") o.push({ key: "modelEdge", label: "Model vs line", dir: -1, get: r => facts(r).modelEdge, note: r => facts(r).modelEdge == null ? null : `Model ${fmtPts(facts(r).modelEdge)} pts vs the line` });
+    if (method === "Torvik") o.push({ key: "torvik", label: "Torvik vs line", dir: -1, get: r => facts(r).torvik, note: r => facts(r).torvik == null ? null : `Torvik ${fmtPts(facts(r).torvik)} pts vs the line` });
+    if (method === "Consensus") o.push({ key: "agree", label: "Methods agreeing", dir: -1, get: r => facts(r).agree, note: r => facts(r).agree == null ? null : `${facts(r).agree} of ${facts(r).voters} methods agree` });
+    if (method === "Auto Model") for (const g of whyGroups(list)) o.push({ key: "why:" + g, label: `Reason: ${g}`, dir: -1, get: r => facts(r).why[g] ?? 0,
+      note: r => { const v = facts(r).why[g]; return v == null ? `${g}: no push` : `${g} ${fmtPts(v)} pts ${v >= 0 ? "toward" : "against"} this pick`; } });
+    return o;
+  }
+  /** Stat groups in the day's Auto Model reasons, most common first. */
+  function whyGroups(list) {
+    const c = new Map();
+    for (const r of list) for (const [g, v] of Object.entries(r.whyAll || {})) if (v > 0) c.set(g, (c.get(g) || 0) + 1);
+    return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(e => e[0]);
+  }
+  /** Filters: each is a dropdown of choices; "" = any. */
+  function filterOptions(method, type, list) {
+    const o = [];
+    if (type === "Spread") {
+      o.push({ key: "role", label: "Side", choices: [["dog", "Underdogs", r => facts(r).pickLine > 0], ["fav", "Favorites", r => facts(r).pickLine < 0],
+        ["home", "Home team", r => r.side === "home" && !r.neutral], ["road", "Road team", r => r.side === "away" && !r.neutral]] });
+      o.push({ key: "rest", label: "Rest", choices: [["more", "More rest than opponent", r => facts(r).rest > 0], ["same", "Same rest", r => facts(r).rest === 0],
+        ["less", "Less rest than opponent", r => facts(r).rest < 0], ["oppb2b", "Opponent played yesterday", r => facts(r).restOpp != null && facts(r).restOpp <= 1]] });
+    } else if (type === "Total") {
+      o.push({ key: "role", label: "Side", choices: [["over", "Overs", r => r.side === "over"], ["under", "Unders", r => r.side === "under"]] });
+    }
+    o.push({ key: "move", label: "Line movement", choices: [["with", "Moved toward the pick", r => facts(r).move > 0], ["against", "Moved against the pick", r => facts(r).move < 0], ["none", "Hasn't moved", r => facts(r).move === 0]] });
+    if (method === "Model" || method === "Model + Trends") o.push({ key: "edge", label: "Model vs line", choices: [2, 4, 6].map(k => [String(k), `${k}+ points`, r => facts(r).modelEdge >= k]) });
+    if (method === "Torvik") o.push({ key: "edge", label: "Torvik vs line", choices: [2, 4, 6].map(k => [String(k), `${k}+ points`, r => facts(r).torvik >= k]) });
+    if (method === "Consensus") o.push({ key: "agree", label: "Agreement", choices: [["3", "3+ methods agree", r => facts(r).agree >= 3], ["all", "No method disagrees", r => r.votes && r.votes.every(v => v.agree || v.conf < AGREE)]] });
+    if (method === "Auto Model") {
+      const groups = whyGroups(list);
+      if (groups.length) o.push({ key: "why", label: "Reason", choices: groups.map(g => [g, `${g} pushed it`, r => (facts(r).why[g] ?? 0) >= 0.1]) });
+    }
+    return o;
+  }
+  /** Applies the chosen sort and filters to a list of rows. Returns {list, tools}. */
+  function sortFilter(rowsForOptions) {
+    const method = UI.method === "All methods" ? null : UI.method, type = UI.type;
+    const sorts = sortOptions(method, type, rowsForOptions), filters = filterOptions(method, type, rowsForOptions);
+    UI.pkSort = UI.pkSort || { key: "conf", dir: -1 };
+    UI.pkFilter = UI.pkFilter || {};
+    const sort = sorts.find(o => o.key === UI.pkSort.key) || sorts[0];
+    const dir = sort.key === UI.pkSort.key ? UI.pkSort.dir : sort.dir;
+    const active = filters.map(f => [f, f.choices.find(c => c[0] === UI.pkFilter[f.key])]).filter(([, c]) => c);
+    const apply = list => {
+      const kept = list.filter(r => active.every(([, c]) => c[2](r)));
+      if (sort.key === "conf") return kept.sort((a, b) => ((b.tier === "Strong") - (a.tier === "Strong") || (b.conf ?? 0) - (a.conf ?? 0)) * -dir);
+      return kept.sort((a, b) => {
+        const x = sort.get(a), y = sort.get(b);
+        if (x == null && y == null) return (b.conf ?? 0) - (a.conf ?? 0);
+        if (x == null) return 1; if (y == null) return -1;
+        return (x - y) * dir || (b.conf ?? 0) - (a.conf ?? 0);
+      });
+    };
+    const note = sort.note && !["conf", "time"].includes(sort.key) ? sort.note : null;
+    const extraNotes = active.filter(([f]) => f.key === "rest").length && sort.key !== "rest" ? sorts.find(o => o.key === "rest")?.note : null;
+    const tools = shown => h("div", { class: "pk-tools", role: "group", "aria-label": "Sort and filter picks" },
+      h("label", null, "Sort by", h("select", { class: sort.key !== "conf" ? "set" : null, onchange: e => { const o = sorts.find(x => x.key === e.target.value); UI.pkSort = { key: o.key, dir: o.dir }; rerender(); } },
+        sorts.map(o => h("option", { value: o.key, text: o.label, selected: o.key === sort.key })))),
+      h("button", { class: "btn dir", type: "button", title: "Flip the order", "aria-label": dir < 0 ? "Highest first, click to flip" : "Lowest first, click to flip",
+        text: sort.key === "time" ? (dir > 0 ? "Earliest first" : "Latest first") : (dir < 0 ? "High → low" : "Low → high"), onclick: () => { UI.pkSort = { key: sort.key, dir: -dir }; rerender(); } }),
+      filters.map(f => h("label", null, f.label, h("select", { class: UI.pkFilter[f.key] && f.choices.some(c => c[0] === UI.pkFilter[f.key]) ? "set" : null,
+        onchange: e => { UI.pkFilter[f.key] = e.target.value; rerender(); } },
+        h("option", { value: "", text: "Any" }), f.choices.map(c => h("option", { value: c[0], text: c[1], selected: c[0] === UI.pkFilter[f.key] }))))),
+      active.length ? h("button", { class: "linkish", type: "button", text: "Clear filters", onclick: () => { UI.pkFilter = {}; rerender(); } }) : null,
+      shown ? h("span", { class: "pk-count", text: shown }) : null);
+    return { apply, tools, note: r => [note && note(r), extraNotes && extraNotes(r)].filter(Boolean).join(" · ") || null, filtering: active.length > 0 };
+  }
+
   /* ---- the view */
   /* ---- shared controls: method chips, bet type, date */
   function initDate() {
@@ -2068,8 +2190,9 @@ render.keepScroll = true;
     const ofType = rows.filter(r => UI.type === "Both" || r.type === UI.type);
     const day = ofType.filter(r => r.date === date);
     const mine = ofType.filter(r => all || r.method === UI.method);
-    const dayPicks = day.filter(r => r.tier && (all || r.method === UI.method))
-      .sort((a, b) => (b.tier === "Strong") - (a.tier === "Strong") || (b.conf ?? 0) - (a.conf ?? 0));
+    const sf = sortFilter(day.filter(r => all || r.method === UI.method));
+    const tierPicks = day.filter(r => r.tier && (all || r.method === UI.method));
+    const dayPicks = sf.apply(tierPicks);
     const season = record(mine), wk = record(mine.filter(r => r.date <= date && r.date > shift(date, -7))), dayR = record(mine.filter(r => r.date === date));
     const uCls = u => u > 0.05 ? " good" : u < -0.05 ? " bad" : "";
     const mini = (k, v, s, cls) => h("div", { class: "mini" }, h("span", { class: "mini-k", text: k }), h("b", { class: "num" + (cls || ""), text: v }), s ? h("span", { class: "mini-s", text: s }) : null);
@@ -2083,8 +2206,11 @@ render.keepScroll = true;
       methodChips(day),
       h("p", { class: "pk-about", text: (all ? "Every method's picks for this day." : ABOUT[UI.method]) +
         (UI.universal ? " These use the default settings, so you can compare them with your own on the Picks tab." : "") }),
-      dayPicks.length ? h("div", { class: "hero-cards" }, dayPicks.map(r => heroCard(r, all)))
-        : h("div", { class: "empty-note" }, date > t0 ? "No picks yet for this day. Lines usually post the morning of the game."
+      day.some(r => all || r.method === UI.method) ? sf.tools(sf.filtering && tierPicks.length ? `Showing ${dayPicks.length} of ${tierPicks.length} pick${tierPicks.length === 1 ? "" : "s"}` : "") : null,
+      dayPicks.length ? h("div", { class: "hero-cards" }, dayPicks.map(r => heroCard(r, all, sf.note(r))))
+        : h("div", { class: "empty-note" }, tierPicks.length ? h("span", null, "No picks match these filters. ",
+            h("button", { class: "linkish", type: "button", text: "Clear filters", onclick: () => { UI.pkFilter = {}; rerender(); } }))
+          : date > t0 ? "No picks yet for this day. Lines usually post the morning of the game."
           : `Nothing cleared the bar${all ? "" : " for " + UI.method} on this day.`),
       h("div", { class: "pk-stats" },
         mini(date === t0 ? "Today" : "This day", dayR.n ? dayR.text : `${dayPicks.length} pick${dayPicks.length === 1 ? "" : "s"}`, dayR.n ? `${sgn(dayR.units)} u` : (dayPicks.length ? "pending" : ""), uCls(dayR.units)),
@@ -2095,10 +2221,11 @@ render.keepScroll = true;
     /* every game this day, folded away */
     const box = h("div");
     if (!day.length) box.append(h("p", { class: "muted", text: "No games with lines on this day." }));
-    else if (all) box.append(compareTable(day));
+    else if (all) box.append(compareTable(day, sf));
     else {
-      const list = day.filter(r => r.method === UI.method).sort((a, b) => (b.tier ? 1 : 0) - (a.tier ? 1 : 0) || (b.conf ?? 0) - (a.conf ?? 0));
-      box.append(list.length ? singleTable(list) : h("p", { class: "muted", text: "This method has no numbers for this day." }));
+      const every = day.filter(r => r.method === UI.method), list = sf.apply(every);
+      if (sf.filtering) box.append(h("p", { class: "sub", text: `Your filters apply here too: ${list.length} of ${every.length} lines shown.` }));
+      box.append(list.length ? singleTable(list, sf.note) : h("p", { class: "muted", text: every.length ? "No lines match these filters." : "This method has no numbers for this day." }));
     }
     const n = new Set(day.map(r => r.id + r.type)).size;
     root.append(h("section", { class: "panel" }, fold("games", `Every game and lean · ${n} line${n === 1 ? "" : "s"}`, box)));
@@ -2294,7 +2421,7 @@ render.keepScroll = true;
     return h("details", { class: "fold", open: UI.folds[key] || null, ontoggle: e => { UI.folds[key] = e.target.open; if (e.target.open) e.target.querySelectorAll(".tablewrap").forEach(w => w.scrollLeft = 0); } },
       h("summary", { text: title }), ...kids);
   }
-  function heroCard(r, showMethod) {
+  function heroCard(r, showMethod, sortNote) {
     const strong = r.tier === "Strong", unproven = r.tier === "Unproven", graded = ["W", "L", "P"].includes(r.result);
     const open = () => typeof goMatchup === "function" && goMatchup(r.away, r.home, r.neutral ? "neutral" : "b", r.id);
     const fill = unproven ? Math.min(100, Math.abs(r.tgap ?? 0) / 8 * 100) : Math.max(0, Math.min(100, (r.conf - 0.5) / 0.15 * 100)), even = (110 / 210 - 0.5) / 0.15 * 100;
@@ -2307,6 +2434,7 @@ render.keepScroll = true;
         h("div", { class: "bar" }, h("i", { style: `width:${fill}%` })), h("b", { class: "num", text: `${Math.abs(r.tgap ?? 0).toFixed(1)} pts` }))
       : h("div", { class: "meter", title: "Model chance to win the bet (the tick is break-even at −110)" },
         h("div", { class: "bar" }, h("i", { style: `width:${fill}%` }), h("b", { style: `left:${even}%` })), h("b", { class: "num", text: pct(r.conf) })),
+      sortNote ? h("div", { class: "h-sort", text: sortNote }) : null,
       r.method === "Consensus" ? voteChips(r) : (detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null));
   }
   function gameCell(r) {
@@ -2317,9 +2445,11 @@ render.keepScroll = true;
     return h("span", null, pct(c), h("span", { class: "ebar", "aria-hidden": "true" }, h("i", { style: `width:${Math.min(100, Math.max(0, (c - 0.5) / 0.1 * 100))}%` })));
   }
   function scoreText(r) { return r.hp == null ? "" : `${r.ap}-${r.hp}`; }
-  function singleTable(list) {
+  function singleTable(list, noteOf) {
+    const withNote = noteOf && list.some(r => noteOf(r));
     return h("div", { class: "tablewrap", style: "max-height:70vh" }, h("table", null,
-      h("thead", null, h("tr", null, ["Time", "Game", "Type", "Call", "Confidence", "Tier", "Result", "Score", "Units", "Detail"].map((c, i) => h("th", { class: [4, 8].includes(i) ? "r" : "", text: c })))),
+      h("thead", null, h("tr", null, ["Time", "Game", "Type", "Call", "Confidence", "Tier", "Result", "Score", "Units", "Detail"].map((c, i) => h("th", { class: [4, 8].includes(i) ? "r" : "", text: c })),
+        withNote ? h("th", { text: "Sorted / filtered by" }) : null)),
       h("tbody", null, list.map(r => h("tr", null,
         h("td", { text: tfmt(r.min) }), h("td", null, gameCell(r)), h("td", { text: r.type }),
         h("td", { style: r.tier ? "font-weight:700" : "color:var(--muted)", text: r.pick }),
@@ -2327,7 +2457,8 @@ render.keepScroll = true;
         h("td", null, r.tier ? pill(r.tier, r.tier === "Strong" ? "good" : r.tier === "Unproven" ? "unproven" : "edge") : h("span", { class: "muted", text: "lean only" })),
         h("td", null, resPill(r.result)), h("td", { text: scoreText(r) }),
         h("td", { class: "r", text: r.units == null ? "" : sgn(r.units) }),
-        r.method === "Consensus" ? h("td", { style: "white-space:normal;min-width:220px" }, voteChips(r)) : h("td", { class: "muted", style: "white-space:normal;min-width:160px", text: detail(r) }))))));
+        r.method === "Consensus" ? h("td", { style: "white-space:normal;min-width:220px" }, voteChips(r)) : h("td", { class: "muted", style: "white-space:normal;min-width:160px", text: detail(r) }),
+        withNote ? h("td", { style: "white-space:normal;min-width:160px;color:var(--accent)", text: noteOf(r) || "" }) : null)))));
   }
   function detail(r) {
     const bits = [];
@@ -2339,10 +2470,16 @@ render.keepScroll = true;
     if (r.open != null && r.line != null && r.open !== r.line) bits.push(`opened ${r.type === "Spread" ? sgn(r.open) : r.open.toFixed(1)}`);
     return bits.join(" · ");
   }
-  function compareTable(day) {
+  function compareTable(day, sf) {
     const games = new Map();
     for (const r of day) { const k = r.id + "|" + r.type; if (!games.has(k)) games.set(k, { base: r, by: {} }); games.get(k).by[r.method] = r; }
-    const list = [...games.values()].sort((a, b) => (a.base.min ?? 9999) - (b.base.min ?? 9999));
+    let list = [...games.values()].sort((a, b) => (a.base.min ?? 9999) - (b.base.min ?? 9999));
+    if (sf) {   // a game stays if any method's call on it passes the filters; games follow the sort of their best-placed call
+      const order = new Map();
+      sf.apply([...day]).forEach((r, i) => { const k = r.id + "|" + r.type; if (!order.has(k)) order.set(k, i); });
+      list = list.filter(g => order.has(g.base.id + "|" + g.base.type)).sort((a, b) => order.get(a.base.id + "|" + a.base.type) - order.get(b.base.id + "|" + b.base.type));
+      if (!list.length) return h("p", { class: "muted", text: "No lines match these filters." });
+    }
     return h("div", { class: "tablewrap", style: "max-height:70vh" }, h("table", null,
       h("thead", null, h("tr", null, h("th", { text: "Game" }), h("th", { text: "Type" }), METHODS.map(m => h("th", { text: m })), h("th", { text: "Score" }))),
       h("tbody", null, list.map(g => h("tr", null, h("td", null, gameCell(g.base)), h("td", { text: g.base.type }),

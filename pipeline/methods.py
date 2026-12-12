@@ -226,7 +226,7 @@ def run(teams, schedule, log, torvik_games, boxes=None, season=None):
     today = config.today_et()
     d1 = set(teams["Team"].dropna())
     G = load_games(schedule, d1)
-    auto = {"probs": {}, "why": {}, "factors": pd.DataFrame(), "summary": {}}
+    auto = {"probs": {}, "why": {}, "why_all": {}, "factors": pd.DataFrame(), "summary": {}}
     if boxes:
         try:
             from . import automodel
@@ -366,6 +366,7 @@ def run(teams, schedule, log, torvik_games, boxes=None, season=None):
                         "Home Pts": r["hp"] if fin else None, "Away Pts": r["ap"] if fin else None,
                         "Torvik Gap": None if raw_t is None else round(raw_t if side_home else -raw_t, 1),
                         "Why": auto["why"].get((str(r["id"]), kind)) if meth == "Auto Model" else None,
+                        "Why All": auto.get("why_all", {}).get((str(r["id"]), kind)) if meth == "Auto Model" else None,
                     })
 
     picks = pd.DataFrame(rows)

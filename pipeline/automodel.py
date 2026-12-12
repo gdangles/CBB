@@ -438,6 +438,15 @@ def explain(contribs, groups, sign, k=3):
     return " · ".join(f"{g} +{v:.1f}" for v, g in top)
 
 
+def breakdown(contribs, groups, sign):
+    """Every stat group's push toward the picked side, in points (+ = toward the pick, − = against it).
+    Saved as "Rest:1.0;Turnovers:-0.3" so the site can sort and filter picks by any reason."""
+    by = {}
+    for c, g in zip(contribs * sign, groups):
+        by[g] = by.get(g, 0.0) + c
+    return ";".join(f"{g}:{v:.2f}" for g, v in sorted(by.items(), key=lambda t: -abs(t[1])) if abs(v) >= 0.05)
+
+
 # ----------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------
@@ -469,7 +478,7 @@ def load_log():
 
 
 def run(G_methods, season, boxes):
-    """Returns {"probs": {(game_id, kind): chance home covers / over hits}, "why", "factors", "summary"}."""
+    """Returns {"probs": {(game_id, kind): chance home covers / over hits}, "why", "why_all", "factors", "summary"}."""
     today = config.today_et()
     prev = season - 1
     parts = []
@@ -493,7 +502,7 @@ def run(G_methods, season, boxes):
     weekly = [d.date() for d in pd.date_range(first, today, freq="7D")]
     blocks = sorted(set(d for d in weekly if not cur_days or d < cur_days[0]) | set(cur_days))
 
-    probs, why, info, imp = {}, {}, {}, []
+    probs, why, why_all, info, imp = {}, {}, {}, {}, []
     log = load_log()
     new_log = dict(log)
     for kind in ("spread", "total"):
@@ -528,12 +537,15 @@ def run(G_methods, season, boxes):
                 if d < today and key in log:
                     probs[key] = float(log[key]["p"])
                     why[key] = log[key].get("why") if isinstance(log[key].get("why"), str) else ""
+                    why_all[key] = log[key].get("why_all") if isinstance(log[key].get("why_all"), str) else ""
                     continue
                 p = float(sigmoid(cal[0] + cal[1] * raw[j]))
-                text = explain(con[j], groups, 1 if p >= 0.5 else -1)
-                probs[key], why[key] = p, text
+                sign = 1 if p >= 0.5 else -1
+                text, full = explain(con[j], groups, sign), breakdown(con[j], groups, sign)
+                probs[key], why[key], why_all[key] = p, text, full
                 new_log[key] = {"game_id": gid, "kind": kind, "date": d.isoformat(), "p": round(p, 5),
-                                "raw": round(float(raw[j]), 3), "why": text, "made": config.now_et().strftime("%Y-%m-%dT%H:%M")}
+                                "raw": round(float(raw[j]), 3), "why": text, "why_all": full,
+                                "made": config.now_et().strftime("%Y-%m-%dT%H:%M")}
         # 3) what it's leaning on lately: share of the total push, by stat group
         recent = trainable & (dates >= today - timedelta(days=30))
         if recent.sum() >= 50 and trainable.sum() >= 500:
@@ -554,4 +566,4 @@ def run(G_methods, season, boxes):
 
     if new_log:
         pd.DataFrame(sorted(new_log.values(), key=lambda r: (r["date"], str(r["game_id"]), r["kind"]))).to_csv(AUTO_LOG, index=False)
-    return {"probs": probs, "why": why, "factors": pd.DataFrame(imp), "summary": info}
+    return {"probs": probs, "why": why, "why_all": why_all, "factors": pd.DataFrame(imp), "summary": info}
