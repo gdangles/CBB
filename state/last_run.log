@@ -1,26 +1,26 @@
-2026-12-14 07:08 ET
+2026-12-14 18:41 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
-  games: 11335 team-game rows (4139 with results), lines for 1852 games
+  games: 11335 team-game rows (4143 with results), lines for 1887 games
   365 teams across 32 conferences; best win / worst loss by SRS
 Torvik: direct download failed (2027_super_sked.json: download didn't return data (status 403))
 Torvik: 6075 games from the Mac uploader (downloaded Dec 14 07:07 AM); 5600 matched, 475 not on our schedule
   830 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
     /games/teams 2026-12-11..2026-12-14: 342 rows, biggest call 342
   Auto Model data: 4004 team-games this season, 11568 last season
-Pick engine - Mon Dec 14: graded 0 newly finished games; 806 graded in total (learned share 67%)
+Pick engine - Mon Dec 14: graded 1 newly finished games; 807 graded in total (learned share 67%)
   home court 4.54 pts, spread gap that comes true 0.06, total gap 0.13
   pick record 34-43, units -12.09 (flagged picks tracked separately)
-    2026-12-14 Lean   Over 130.5                   (Northwestern State @ UT Martin)  55.0%
-    spread inputs Base         past-weeks correlation +0.0528
-    spread inputs Rest         past-weeks correlation +0.0588
+    2026-12-14 Lean   Over 132.0                   (Northwestern State @ UT Martin)  54.5%
+    spread inputs Base         past-weeks correlation +0.0529
+    spread inputs Rest         past-weeks correlation +0.0589
     spread inputs Rest + Pace  past-weeks correlation +0.0506
-  Auto Model spread: inputs Rest, 100 features, 6006 games to learn from, caution 0.03, past-weeks correlation +0.059
-    total inputs Base         past-weeks correlation +0.0079
-    total inputs Rest         past-weeks correlation +0.0066
+  Auto Model spread: inputs Rest, 100 features, 6007 games to learn from, caution 0.03, past-weeks correlation +0.059
+    total inputs Base         past-weeks correlation +0.0078
+    total inputs Rest         past-weeks correlation +0.0065
     total inputs Rest + Pace  past-weeks correlation +0.0096
-  Auto Model total: inputs Base, 85 features, 5998 games to learn from, caution 0.003, past-weeks correlation +0.008
-Methods engine - Mon Dec 14: 5964 games, 2292 final; 853 with logged model numbers, 830 with Torvik numbers; trend weights: learned
+  Auto Model total: inputs Base, 85 features, 5999 games to learn from, caution 0.003, past-weeks correlation +0.008
+Methods engine - Mon Dec 14: 5964 games, 2295 final; 853 with logged model numbers, 830 with Torvik numbers; trend weights: learned
   records (picks that cleared the bar, graded at the closing line):
     Model           Spread    0-0    units +0.0
     Model           Total     0-0    units +0.0
@@ -35,4 +35,4 @@ Methods engine - Mon Dec 14: 5964 games, 2292 final; 853 with logged model numbe
     Consensus       Spread  220-190  units +10.0
     Consensus       Total    26-21   units +2.6
 Rosters: 5583 players (saved 6 day(s) ago)
-Wrote core.json (2.8 MB), methods.json (3.9 MB), rosters.json (0.5 MB) - 20 API calls, 37s
+Wrote core.json (2.8 MB), methods.json (4.0 MB), rosters.json (0.5 MB) - 20 API calls, 36s
