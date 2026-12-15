@@ -89,9 +89,18 @@ def lines_file(season):
     return ML_DIR / f"lines_{season}.csv.gz"
 
 
+def eastern_dates(box):
+    """Date each game by its Eastern tip-off, like the schedule does. The API's times are UTC, so a
+    7 PM ET (or later) game would otherwise be filed under the next day and throw off days of rest."""
+    if not len(box):
+        return box
+    et = pd.to_datetime(box["start"], utc=True, errors="coerce").dt.tz_convert("America/New_York")
+    return box.assign(date=et.dt.strftime("%Y-%m-%d").fillna(box["date"]))
+
+
 def load_box(season):
     f = box_file(season)
-    return pd.read_csv(f, low_memory=False) if f.exists() else pd.DataFrame()
+    return eastern_dates(pd.read_csv(f, low_memory=False)) if f.exists() else pd.DataFrame()
 
 
 def load_lines(season):
@@ -122,7 +131,7 @@ def sync(season):
     if len(cur):
         last = pd.to_datetime(cur["date"]).max().date()
         start = max(start, last - timedelta(days=REFRESH_DAYS))
-    new = fetch_box(season, start, today)
+    new = eastern_dates(fetch_box(season, start, today))
     if len(new):
         cur = pd.concat([cur, new], ignore_index=True) if len(cur) else new
         cur = cur.drop_duplicates(["game_id", "team_id"], keep="last")

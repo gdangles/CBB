@@ -10,8 +10,7 @@ Every run it:
                     from games played BEFORE it. New stats in the data are picked up on their own.
   2. MATCHUPS       For each game: one team's offense against the other's defense, stat by stat,
                     plus pace, rest, home court, underdog size and line movement.
-                    REST: days off for each team and the gap between them, back-to-backs, long
-                    layoffs, games in the last 7 and 14 days, road-trip length, and each team's
+                    REST: the gap in days off between the teams, back-to-backs, and each team's
                     own learned sensitivity to rest (how it has done with more or less rest than
                     its opponent, shrunk toward "none" until its games back it up).
                     PACE MATCHUP: projected tempo from which team usually controls it, each
@@ -148,7 +147,6 @@ def profiles(boxes, G):
     def st(name):
         if name not in teams:
             teams[name] = {"w": 0.0, "off": np.zeros(S), "def": np.zeros(S), "n": 0, "last": None, "po": None, "pd": None,
-                           "dates": [], "road": 0,
                            # running sums for the trait fits: pace split, rest split, tempo control
                            "ps_xy": 0.0, "ps_xx": 0.0, "rs_xy": 0.0, "rs_xx": 0.0, "tc_xy": 0.0, "tc_xx": 0.0}
         return teams[name]
@@ -171,7 +169,7 @@ def profiles(boxes, G):
     n = len(G)
     HO, HD, AO, AD, LG = (np.full((n, S), np.nan) for _ in range(5))
     NH, NA, RH, RA = (np.full(n, np.nan) for _ in range(4))
-    TR = {k: np.full((n, 2), np.nan) for k in ("ps", "rs", "tc", "l7", "l14", "road")}
+    TR = {k: np.full((n, 2), np.nan) for k in ("ps", "rs", "tc")}
     ri = names.index("rating") if "rating" in names else None
     pi = names.index("pace") if "pace" in names else None
     tdecay = 0.5 ** (1 / TRAIT_HALF_LIFE)
@@ -186,9 +184,6 @@ def profiles(boxes, G):
         rs = t["rs_xy"] / (t["rs_xx"] + REST_SPLIT_PRIOR * x2r)
         tc = (t["tc_xy"] + TEMPO_PRIOR * x2t * 0.5) / (t["tc_xx"] + TEMPO_PRIOR * x2t)
         return ps, rs, float(np.clip(tc, 0.1, 0.9))
-
-    def load(t, day, days):
-        return sum(1 for d in t["dates"] if 0 < (day - d).days <= days)
     season_now = None
     homes, aways = G["home"].to_numpy(), G["away"].to_numpy()
     for day in sorted(set(box_by_date) | set(g_by_date)):
@@ -201,7 +196,6 @@ def profiles(boxes, G):
                 t["w"], t["off"], t["def"], t["n"] = 0.0, np.zeros(S), np.zeros(S), 0
                 for k in ("ps_xy", "ps_xx", "rs_xy", "rs_xx", "tc_xy", "tc_xx"):
                     t[k] *= TRAIT_CARRYOVER
-                t["dates"], t["road"] = [], 0
             lg_sum[:], lg_n[:] = 0, 0
         season_now = s
         lg = league()
@@ -215,8 +209,6 @@ def profiles(boxes, G):
             for c, tt in enumerate((th, ta)):
                 ps, rs, tc = trait(tt)
                 TR["ps"][k, c], TR["rs"][k, c], TR["tc"][k, c] = ps, rs, tc
-                TR["l7"][k, c], TR["l14"][k, c] = load(tt, day, 7), load(tt, day, 14)
-                TR["road"][k, c] = tt["road"]
         rows = box_by_date.get(day, ())
         snap = {i: (prof(st(bteam[i]), lg), prof(st(bopp[i]), lg)) for i in rows}
         rest_now = {}
@@ -258,8 +250,6 @@ def profiles(boxes, G):
                     xr = float(np.clip(xr, -REST_CAP, REST_CAP))
                     t["rs_xy"] += xr * resid
                     t["rs_xx"] += xr * xr
-            t["road"] = 0 if (box_home[i] and not box_neutral[i]) else t["road"] + 1
-            t["dates"] = [x for x in t["dates"] if (day - x).days <= 14] + [day]
             t["n"] += 1
             t["last"] = day
             good = np.isfinite(OFF[i])
@@ -290,7 +280,6 @@ def features(G, P, sets=None):
         X["proj_vs_total"] = X["proj_total"] - total
     X["neutral"] = G["neutral"].astype(float).to_numpy()
     X["games_home"], X["games_away"] = P["NH"], P["NA"]
-    X["rest_home"], X["rest_away"] = np.clip(P["RH"], 0, 10), np.clip(P["RA"], 0, 10)
     X["line"], X["total_line"] = line, total
     X["line_move"] = np.nan_to_num(line - G["home_spread_open"].to_numpy(float))
     X["total_move"] = np.nan_to_num(total - G["total_open"].to_numpy(float))
@@ -301,32 +290,25 @@ def features(G, P, sets=None):
     X["season_day"] = (d - d.groupby(G["season"]).transform("min")).dt.days.to_numpy(float)
     TR = P.get("TR")
     if TR is not None and "rest" in sets:
-        X.update(rest_features(P, TR, pace, ji, eh, ea))
+        X.update(rest_features(P, TR, pace))
     if TR is not None and "pace" in sets and "pace" in ji:
         X.update(pace_features(P, TR, ji, eh, ea, total))
     return pd.DataFrame(X, index=G.index)
 
 
-def rest_features(P, TR, pace, ji, eh, ea):
-    """Rest: days off, the gap between the teams, recent workload, road trips, and each team's
-    own learned sensitivity to rest. Named rst_* (shown as "Rest")."""
+def rest_features(P, TR, pace):
+    """Rest: the gap in days off, back-to-backs, and each team's own learned sensitivity to rest.
+    Named rst_* (shown as "Rest"). Kept to three inputs on purpose: with 17 overlapping ones the
+    model talked itself into favoring the less-rested team, which results don't back up."""
     rh, ra = np.clip(P["RH"], 0, 10), np.clip(P["RA"], 0, 10)
     gap = np.clip(rh - ra, -REST_CAP, REST_CAP)
-    X = {"rst_gap": gap}
-    for nm, (lo, hi) in {"b2b": (0, 1), "short": (2, 2), "long": (5, 7), "layoff": (8, 99)}.items():
-        ih = ((rh >= lo) & (rh <= hi)).astype(float)
-        ia = ((ra >= lo) & (ra <= hi)).astype(float)
-        X[f"rst_{nm}_diff"] = np.where(np.isfinite(rh) & np.isfinite(ra), ih - ia, 0.0)
-        X[f"rst_{nm}_both"] = np.where(np.isfinite(rh) & np.isfinite(ra), ih + ia, 0.0)
-    X["rst_load7_diff"] = TR["l7"][:, 0] - TR["l7"][:, 1]
-    X["rst_load14_diff"] = TR["l14"][:, 0] - TR["l14"][:, 1]
-    X["rst_road_away"] = np.clip(TR["road"][:, 1], 0, 6)          # away team's road trip so far
-    X["rst_road_home"] = np.clip(TR["road"][:, 0], 0, 6)          # home team coming back from a trip
-    # each team's own learned rest sensitivity, applied to this game's gap, in points
-    X["rst_trait"] = (TR["rs"][:, 0] * gap + TR["rs"][:, 1] * (-gap)) * pace / 100
-    pdev = pace - P["LG"][:, ji["pace"]] if "pace" in ji else np.zeros(len(gap))
-    X["rst_gap_x_pace"] = gap * pdev                                # a rested team in a fast game
-    return X
+    b2b = (rh <= 1).astype(float) - (ra <= 1).astype(float)
+    return {
+        "rst_gap": gap,
+        "rst_b2b_diff": np.where(np.isfinite(rh) & np.isfinite(ra), b2b, 0.0),
+        # each team's own learned rest sensitivity, applied to this game's gap, in points
+        "rst_trait": (TR["rs"][:, 0] * gap - TR["rs"][:, 1] * gap) * pace / 100,
+    }
 
 
 def pace_features(P, TR, ji, eh, ea, total):
