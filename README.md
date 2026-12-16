@@ -21,6 +21,8 @@ pipeline/
   records.py           API pull: teams, records, splits, schedule, lines
   picks.py             the pick engine (grades, learns, logs, picks)
   methods.py           the five pick methods (Model, Model + Trends, Trends, Torvik, Consensus)
+  situations.py        what each team does in certain spots (as an underdog, after a loss, ...), learned team by team
+  travel.py            road-trip miles, from team_locations.csv (add a row there for a new D-I school)
   torvik.py            Torvik ratings + game projections (NAME_FIX maps Torvik names to ours)
   rosters.py           rosters, refreshed weekly
   config.py            settings (season, sportsbook order, ...)

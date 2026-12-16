@@ -16,7 +16,10 @@ Every run it:
                     PACE MATCHUP: projected tempo from which team usually controls it, each
                     team's learned split against fast vs slow opponents, and how the main edges
                     grow or shrink with tempo.
-                    Each morning it tries Base, Rest, and Rest + Pace inputs on past weeks and
+                    TEAMS: how each team has done in the spot it's in today (as an underdog, on
+                    the road, after a loss, against fast teams, ...), learned team by team. See
+                    situations.py.
+                    Each morning it tries Base and each of these added on, on past weeks, and
                     keeps the best; a bigger set must win by a margin to be used.
   3. LEARN          A ridge regression re-learns, from every finished game (last season too), how
                     far results land from the line given those matchups. It also picks its own
@@ -36,7 +39,7 @@ from datetime import timedelta
 import numpy as np
 import pandas as pd
 
-from . import config, ml_data
+from . import config, ml_data, situations
 
 HALF_LIFE_GAMES = 8       # a game this many games back counts half as much as the latest one
 PRIOR_GAMES = 3           # last season's profile counts like this many games at the start of a season
@@ -56,7 +59,8 @@ REST_CAP = 4              # rest gaps beyond this many days count as this many
 FEATURE_SETS = ("rest", "pace")   # extra feature groups features() builds by default
 # Each morning it tries these and keeps the one that did best on past weeks. A bigger set has to
 # beat the smaller one by MIN_GAIN (correlation) to be used, so noise alone can't switch one on.
-CANDIDATE_SETS = [("Base", ()), ("Rest", ("rest",)), ("Rest + Pace", ("rest", "pace"))]
+CANDIDATE_SETS = [("Base", ()), ("Rest", ("rest",)), ("Rest + Pace", ("rest", "pace")),
+                  ("Rest + Teams", ("rest", "teams"))]
 MIN_GAIN = 0.002
 MIN_SCORE = 0.02          # and it has to show a real edge at all (totals don't yet, so they stay on Base)
 PAYOUT = 100 / 110
@@ -388,7 +392,7 @@ def sigmoid(z):
 # Explanations
 # ----------------------------------------------------------------------
 GROUPS = [
-    ("rst_", "Rest"), ("pcx_", "Pace matchup"),
+    ("rst_", "Rest"), ("pcx_", "Pace matchup"), ("tms_", "Team situations"),
     ("offensiveRebound", "Offensive rebounding"), ("rebounds_offensive", "Offensive rebounding"),
     ("rebounds_defensive", "Defensive rebounding"), ("rebounds", "Rebounding"),
     ("threePoint", "3-point shooting"), ("twoPoint", "2-point shooting"), ("freeThrow", "Free throws"),
@@ -470,10 +474,22 @@ def run(G_methods, season, boxes):
     parts.append(Gc)
     G = pd.concat(parts, ignore_index=True).sort_values(["date", "game_id"]).reset_index(drop=True)
     P = profiles(boxes, G)
+    base = features(G, P, ())
+    spots = None
+    try:
+        spots = situations.build(G, P, base["proj_margin"].to_numpy(float), base["proj_total"].to_numpy(float))
+    except Exception as e:                      # the other input sets still run if this breaks
+        print(f"  Team situations failed: {e!r}")
     Xsets = {}
-    for name, sets in CANDIDATE_SETS:
-        Xdf = features(G, P, sets)
-        Xsets[name] = (Xdf.to_numpy(float), [group_of(c) for c in Xdf.columns])
+    for kind in ("spread", "total"):
+        for name, sets in CANDIDATE_SETS:
+            if "teams" in sets and spots is None:
+                continue
+            Xdf = features(G, P, sets)
+            if "teams" in sets:
+                use = ("tms_plays", "tms_covers") if kind == "spread" else ("tms_scoring",)
+                Xdf = Xdf.assign(**{c: spots["features"][c] for c in use})
+            Xsets[kind, name] = (Xdf.to_numpy(float), [group_of(c) for c in Xdf.columns])
     Y = targets(G)
     dates = G["date"].to_numpy()
     this_season = G["season"].to_numpy() == season
@@ -494,14 +510,16 @@ def run(G_methods, season, boxes):
         # 1) choose its own inputs and caution level by how each did on past weeks
         chosen, tests, alpha, best = None, None, None, None
         for name, _ in CANDIDATE_SETS:
-            Xc = Xsets[name][0]
+            if (kind, name) not in Xsets:
+                continue
+            Xc = Xsets[kind, name][0]
             tc = {a: walk_forward(Xc, y, trainable, dates, weekly, a) for a in ALPHAS}
             ac = max(ALPHAS, key=lambda a: score(tc[a], y))
             sc = score(tc[ac], y)
             print(f"    {kind} inputs {name:12} past-weeks correlation {sc:+.4f}")
             if best is None or (sc > best + MIN_GAIN and sc >= MIN_SCORE):
                 chosen, tests, alpha, best = name, tc, ac, sc
-        X, groups = Xsets[chosen]
+        X, groups = Xsets[kind, chosen]
         oof = walk_forward(X, y, trainable, dates, blocks, alpha)
         # 2) each day of this season, from earlier games only (frozen once the day has passed)
         for d in cur_days:
@@ -548,4 +566,14 @@ def run(G_methods, season, boxes):
 
     if new_log:
         pd.DataFrame(sorted(new_log.values(), key=lambda r: (r["date"], str(r["game_id"]), r["kind"]))).to_csv(AUTO_LOG, index=False)
-    return {"probs": probs, "why": why, "why_all": why_all, "factors": pd.DataFrame(imp), "summary": info}
+    team_spots = {}
+    if spots is not None:                        # for Trends, and for the site's notes
+        home, away = G["home"].to_numpy(), G["away"].to_numpy()
+        for k in np.flatnonzero(this_season & (dates <= today + timedelta(days=1))):
+            recent = dates[k] >= today - timedelta(days=14)
+            team_spots[G.at[k, "game_id"]] = {
+                "covers": float(spots["features"]["tms_covers"][k]),
+                "note_plays": situations.notes(spots, k, home[k], away[k], "plays") if recent else "",
+                "note_covers": situations.notes(spots, k, home[k], away[k], "covers") if recent else ""}
+    return {"probs": probs, "why": why, "why_all": why_all, "factors": pd.DataFrame(imp), "summary": info,
+            "team_spots": team_spots}

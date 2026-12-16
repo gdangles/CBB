@@ -31,7 +31,8 @@ RESULTS_LAMBDA, RESULTS_CAP = 2.0, 30.0
 METHODS = ["Model", "Model + Trends", "Trends", "Torvik", "Auto Model", "Consensus"]
 FACTORS = {
     "spread": [("dog_small", "Underdog of 0.5-3.5"), ("dog_mid", "Underdog of 4-9.5"), ("dog_big", "Underdog of 10+"),
-               ("home", "Home team (not neutral)"), ("move", "Line moved toward this side (per 3 pts)")],
+               ("home", "Home team (not neutral)"), ("move", "Line moved toward this side (per 3 pts)"),
+               ("team", "Team's own record vs the line in this spot (per 3 pts)")],
     "total": [("lean", "Every game (overall over/under lean)"), ("high", "Total of 150+"), ("low", "Total under 135"),
               ("tmove", "Total moved this way (per 3 pts)")],
 }
@@ -169,12 +170,15 @@ def wf_projection(fit, d1, home, away, neutral):
 # ----------------------------------------------------------------------
 # Features + fitting
 # ----------------------------------------------------------------------
-def add_factor_columns(G):
+def add_factor_columns(G, team_spots=None):
     L, T = G["close"], G["tclose"]
     for f, (lo, hi) in {"dog_small": (0.5, 3.5), "dog_mid": (4.0, 9.5), "dog_big": (10.0, 99.0)}.items():
         G[f"fs_{f}"] = np.where(L.between(lo, hi), 1.0, np.where((-L).between(lo, hi), -1.0, 0.0))
     G["fs_home"] = np.where(G["neutral"], 0.0, 1.0)
     G["fs_move"] = np.clip(G["open"] - G["close"], -3, 3).fillna(0) / 3
+    # each team's own history vs the line in the spots it's in today (situations.py), home side minus away
+    covers = G["id"].astype(str).map(lambda i: (team_spots or {}).get(i, {}).get("covers", 0.0)) if len(G) else 0.0
+    G["fs_team"] = np.clip(covers, -6, 6) / 3
     G["ft_lean"] = 1.0
     G["ft_high"] = (T >= 150).astype(float)
     G["ft_low"] = (T < 135).astype(float)
@@ -226,7 +230,7 @@ def run(teams, schedule, log, torvik_games, boxes=None, season=None):
     today = config.today_et()
     d1 = set(teams["Team"].dropna())
     G = load_games(schedule, d1)
-    auto = {"probs": {}, "why": {}, "why_all": {}, "factors": pd.DataFrame(), "summary": {}}
+    auto = {"probs": {}, "why": {}, "why_all": {}, "factors": pd.DataFrame(), "summary": {}, "team_spots": {}}
     if boxes:
         try:
             from . import automodel
@@ -241,7 +245,7 @@ def run(teams, schedule, log, torvik_games, boxes=None, season=None):
     print(f"Methods engine - {today:%a %b %d}: {len(G)} games, {int(G['final'].sum())} final; "
           f"{len(logged)} with logged model numbers, {len(torvik)} with Torvik numbers; trend weights: {settings['mode']}")
 
-    add_factor_columns(G)
+    add_factor_columns(G, auto.get("team_spots"))
     G["x_spread"] = G["hp"] - G["ap"] + G["close"]
     G["x_total"] = G["hp"] + G["ap"] - G["tclose"]
     for c in ["model_m", "model_t", "torvik_m", "torvik_t"]:
@@ -374,7 +378,14 @@ def run(teams, schedule, log, torvik_games, boxes=None, season=None):
     weights = weight_table(weights_latest, settings)
     print_records(picks)
     return {"method_picks": picks, "method_factors": factors, "method_weights": weights,
+            "team_spots": spot_table(auto.get("team_spots")),
             "auto_factors": auto["factors"], "auto_summary": auto["summary"]}
+
+
+def spot_table(spots):
+    """What each team tends to do in the spot it's in, for recent and upcoming games (notes on the site)."""
+    return pd.DataFrame([{"GameID": i, "Plays": v["note_plays"], "Covers": v["note_covers"]} for i, v in (spots or {}).items()
+                         if v["note_plays"] or v["note_covers"]], columns=["GameID", "Plays", "Covers"])
 
 
 def weight_table(wl, settings):

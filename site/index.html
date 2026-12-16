@@ -1120,7 +1120,7 @@ function viewPicks(root) {
   }
 
   /* model status */
-  const rows = ["Home court (pts)", "Rating weight", "Results rating weight", "Schedule gap weight", "Spread scale vs market", "Total adjustment (pts)", "Spread: share of gap that comes true", "Total: share of gap that comes true",
+  const rows = ["Home court (pts)", "Travel (pts per 1,000 miles)", "Rating weight", "Results rating weight", "Schedule gap weight", "Spread scale vs market", "Total adjustment (pts)", "Spread: share of gap that comes true", "Total: share of gap that comes true",
     "Error vs spread SD", "Model avg miss (margin)", "Line avg miss (margin)", "Model avg miss (total)", "Line avg miss (total)"];
   const status = el("section", { class: "panel" }, el("h3", { text: "What the model has learned" }),
     el("p", { class: "sub", text: `${plural(graded, "graded game")} so far. Learned from results: ${fpct0(share)}; the rest is still its cautious starting beliefs.` }),
@@ -1804,17 +1804,18 @@ render.keepScroll = true;
 
   const METHODS = ["Model", "Model + Trends", "Trends", "Torvik", "Auto Model", "Consensus"];
   const ABOUT = {
-    "Model": "Team ratings vs the line. Confidence = how often the model's past disagreements with the line actually came true.",
-    "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement; for totals: high/low totals and total movement).",
-    "Trends": "Trend factors alone, no team ratings. Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
+    "Model": "Team ratings vs the line, with a learned adjustment for how far the road team travels. Confidence = how often the model's past disagreements with the line actually came true.",
+    "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement, each team's own record in the spot it's in; for totals: high/low totals and total movement).",
+    "Trends": "Trend factors alone, no team ratings: underdog size, home court, line movement, and how each team has done against the line in the spot it's in (as an underdog, on the road, after a loss, against fast teams and so on). Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
     "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. It starts from the belief that a 3-point disagreement (4 on a total) covers 54.5% of the time, and adjusts that every day from Torvik's actual pre-game record.",
-    "Auto Model": "Machine learning that teaches itself from every box score (this season and last). It compares each team's offense with the other's defense across ~40 stats (shooting, rebounding, turnovers, pace, free throws and more), plus rest (the gap in days off, back-to-backs, and how each team has handled having more or less rest than its opponent) and pace matchups (who controls tempo, how each team does against fast or slow opponents). Each morning it tests these extra inputs on past weeks and only uses the ones that help. It re-learns every morning from every finished game, and checks its own past predictions so its percentages stay honest. Each pick lists what pushed it there. Its bars: Lean 52.5%, Strong 55%.",
+    "Auto Model": "Machine learning that teaches itself from every box score (this season and last). It compares each team's offense with the other's defense across ~40 stats (shooting, rebounding, turnovers, pace, free throws and more), plus rest (the gap in days off, back-to-backs, and how each team has handled having more or less rest than its opponent) and pace matchups (who controls tempo, how each team does against fast or slow opponents) and team situations (how each team has played in the spot it's in: as an underdog, on the road, after a loss, against good defenses and so on). Lines can over-correct for a team's past covers, so it sometimes goes against a team that has been covering in a spot. Each morning it tests these extra inputs on past weeks and only uses the ones that help. It re-learns every morning from every finished game, and checks its own past predictions so its percentages stay honest. Each pick lists what pushed it there. Its bars: Lean 52.5%, Strong 55%.",
     "Consensus": "A pick when 2+ methods lean the same way at 52%+ and none leans the other way. Each card shows how every method voted. Set how much each one counts in Settings (gear icon, top right).",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
   const FACT = {
     Spread: [["dog_small", "Underdog of 0.5–3.5"], ["dog_mid", "Underdog of 4–9.5"], ["dog_big", "Underdog of 10+"],
-             ["home", "Home team (not neutral)"], ["move", "Line moved toward this side (per 3 pts)"]],
+             ["home", "Home team (not neutral)"], ["move", "Line moved toward this side (per 3 pts)"],
+             ["team", "Team's own record vs the line in this spot (per 3 pts)"]],
     Total: [["lean", "Every game (overall lean; + = overs)"], ["high", "Total of 150+ (+ = overs)"], ["low", "Total under 135 (+ = overs)"],
             ["tmove", "Total moved this way (per 3 pts)"]],
   };
@@ -1891,6 +1892,7 @@ render.keepScroll = true;
       return o;
     });
     M.weights = rowsOf(data, "Method Weights");
+    M.spots = new Map(rowsOf(data, "Team Spots").map(r => [s(r["GameID"]), { plays: s(r["Plays"]), covers: s(r["Covers"]) }]));
     M.mode = s(M.weights[0]?.["Mode"]) || "learned";
     M.loaded = M.rows.length > 0;
     M.dates = [...new Set(M.rows.map(r => r.date))].sort();
@@ -2435,7 +2437,7 @@ render.keepScroll = true;
       : h("div", { class: "meter", title: "Model chance to win the bet (the tick is break-even at −110)" },
         h("div", { class: "bar" }, h("i", { style: `width:${fill}%` }), h("b", { style: `left:${even}%` })), h("b", { class: "num", text: pct(r.conf) })),
       sortNote ? h("div", { class: "h-sort", text: sortNote }) : null,
-      r.method === "Consensus" ? voteChips(r) : (detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null));
+      r.method === "Consensus" ? voteChips(r) : [detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null, teamNote(r) ? h("div", { class: "h-why", text: teamNote(r) }) : null]);
   }
   function gameCell(r) {
     const open = () => typeof goMatchup === "function" && goMatchup(r.away, r.home, r.neutral ? "neutral" : "b", r.id);
@@ -2457,8 +2459,14 @@ render.keepScroll = true;
         h("td", null, r.tier ? pill(r.tier, r.tier === "Strong" ? "good" : r.tier === "Unproven" ? "unproven" : "edge") : h("span", { class: "muted", text: "lean only" })),
         h("td", null, resPill(r.result)), h("td", { text: scoreText(r) }),
         h("td", { class: "r", text: r.units == null ? "" : sgn(r.units) }),
-        r.method === "Consensus" ? h("td", { style: "white-space:normal;min-width:220px" }, voteChips(r)) : h("td", { class: "muted", style: "white-space:normal;min-width:160px", text: detail(r) }),
+        r.method === "Consensus" ? h("td", { style: "white-space:normal;min-width:220px" }, voteChips(r)) : h("td", { class: "muted", style: "white-space:normal;min-width:160px", text: detail(r) }, teamNote(r) ? h("div", { style: "margin-top:4px", text: teamNote(r) }) : null),
         withNote ? h("td", { style: "white-space:normal;min-width:160px;color:var(--accent)", text: noteOf(r) || "" }) : null)))));
+  }
+  /** What each team has tended to do in the spot it's in today: vs its usual play (Auto Model), vs the line (Trends). */
+  function teamNote(r) {
+    const t = r.type === "Spread" && M.spots ? M.spots.get(r.id) : null;
+    const txt = !t ? null : r.method === "Auto Model" ? t.plays : ["Trends", "Model + Trends"].includes(r.method) ? t.covers : null;
+    return txt ? `Teams in this spot: ${txt}` : "";
   }
   function detail(r) {
     const bits = [];

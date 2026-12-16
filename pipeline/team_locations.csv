@@ -1,0 +1,367 @@
+team,city,lat,lon
+Abilene Christian,"Abilene,TX",32.449,-99.733
+Air Force,"Colorado Springs,CO",38.834,-104.821
+Akron,"Akron,OH",41.081,-81.519
+Alabama,"Tuscaloosa,AL",33.21,-87.569
+Alabama A&M,"Huntsville,AL",34.73,-86.586
+Alabama State,"Montgomery,AL",32.367,-86.3
+Alcorn State,"Natchez,MS",31.56,-91.403
+American University,"Washington,DC",38.895,-77.036
+App State,"Boone,NC",36.217,-81.675
+Arizona,"Tucson,AZ",32.222,-110.926
+Arizona State,"Tempe,AZ",33.415,-111.909
+Arkansas,"Fayetteville,AR",36.063,-94.157
+Arkansas State,"Jonesboro,AR",35.842,-90.704
+Arkansas-Pine Bluff,"Pine Bluff,AR",34.228,-92.003
+Army,"West Point,NY",41.39,-73.96
+Auburn,"Auburn,AL",32.61,-85.481
+Austin Peay,"Clarksville,TN",36.53,-87.359
+BYU,"Provo,UT",40.234,-111.659
+Ball State,"Muncie,IN",40.193,-85.386
+Baylor,"Waco,TX",31.549,-97.147
+Bellarmine,"Louisville,KY",38.254,-85.759
+Belmont,"Nashville,TN",36.166,-86.784
+Bethune-Cookman,"Daytona Beach,FL",29.211,-81.023
+Binghamton,"Binghamton,NY",42.099,-75.918
+Boise State,"Boise,ID",43.614,-116.203
+Boston College,"Boston,MA",42.358,-71.06
+Boston University,"Boston,MA",42.358,-71.06
+Bowling Green,"Bowling Green,OH",41.375,-83.651
+Bradley,"Peoria,IL",40.694,-89.589
+Brown,"Providence,RI",41.824,-71.413
+Bryant,"Smithfield,RI",41.922,-71.55
+Bucknell,"Lewisburg,PA",40.965,-76.884
+Buffalo,"Buffalo,NY",42.886,-78.878
+Butler,"Indianapolis,IN",39.768,-86.158
+Cal Poly,"San Luis Obispo,CA",35.283,-120.66
+Cal State Bakersfield,"Bakersfield,CA",35.373,-119.019
+Cal State Fullerton,"Fullerton,CA",33.87,-117.925
+Cal State Northridge,"Northridge,CA",34.228,-118.537
+California,"Berkeley,CA",37.872,-122.273
+California Baptist,"Riverside,CA",33.953,-117.396
+Campbell,"Buies Creek,NC",35.413,-78.736
+Canisius,"Buffalo,NY",42.886,-78.878
+Central Arkansas,"Conway,AR",35.089,-92.442
+Central Connecticut,"New Britain,CT",41.661,-72.78
+Central Michigan,"Mount Pleasant,MI",43.598,-84.768
+Charleston,"Charleston,SC",32.776,-79.933
+Charleston Southern,"North Charleston,SC",32.855,-79.975
+Charlotte,"Charlotte,NC",35.227,-80.843
+Chattanooga,"Chattanooga,TN",35.046,-85.31
+Chicago State,"Chicago,IL",41.85,-87.65
+Cincinnati,"Cincinnati,OH",39.127,-84.514
+Clemson,"Clemson,SC",34.683,-82.837
+Cleveland State,"Cleveland,OH",41.499,-81.695
+Coastal Carolina,"Conway,SC",33.836,-79.048
+Colgate,"Hamilton,NY",42.827,-75.545
+Colorado,"Boulder,CO",40.015,-105.271
+Colorado State,"Fort Collins,CO",40.585,-105.084
+Columbia,"New York City,NY",40.714,-74.006
+Coppin State,"Baltimore,MD",39.29,-76.612
+Cornell,"Ithaca,NY",42.441,-76.497
+Creighton,"Omaha,NE",41.256,-95.94
+Dartmouth,"Hanover,NH",43.702,-72.29
+Davidson,"Davidson,NC",35.502,-80.839
+Dayton,"Dayton,OH",39.759,-84.192
+DePaul,"Chicago,IL",41.85,-87.65
+Delaware,"Newark,DE",39.684,-75.75
+Delaware State,"Dover,DE",39.158,-75.524
+Denver,"Denver,CO",39.739,-104.985
+Detroit Mercy,"Detroit,MI",42.331,-83.046
+Drake,"Des Moines,IA",41.601,-93.609
+Drexel,"Philadelphia,PA",39.952,-75.164
+Duke,"Durham,NC",35.994,-78.899
+Duquesne,"Pittsburgh,PA",40.441,-79.996
+East Carolina,"Greenville,NC",35.613,-77.366
+East Tennessee State,"Johnson City,TN",36.313,-82.353
+East Texas A&M,"Commerce,TX",33.247,-95.9
+Eastern Illinois,"Charleston,IL",39.496,-88.176
+Eastern Kentucky,"Richmond,KY",37.748,-84.295
+Eastern Michigan,"Ypsilanti,MI",42.241,-83.613
+Eastern Washington,"Cheney,WA",47.487,-117.576
+Elon,"Elon,NC",36.103,-79.507
+Evansville,"Evansville,IN",37.975,-87.556
+Fairfield,"Fairfield,CT",41.141,-73.264
+Fairleigh Dickinson,"Hackensack,NJ",40.886,-74.043
+Florida,"Gainesville,FL",29.652,-82.325
+Florida A&M,"Tallahassee,FL",30.438,-84.281
+Florida Atlantic,"Boca Raton,FL",26.359,-80.083
+Florida Gulf Coast,"Fort Myers,FL",26.622,-81.841
+Florida International,"Miami,FL",25.774,-80.194
+Florida State,"Tallahassee,FL",30.438,-84.281
+Fordham,"The Bronx,NY",40.85,-73.866
+Fresno State,"Fresno,CA",36.748,-119.772
+Furman,"Greenville,SC",34.853,-82.394
+Gardner-Webb,"Boiling Springs,NC",35.254,-81.667
+George Mason,"Fairfax,VA",38.846,-77.306
+George Washington,"Washington,DC",38.895,-77.036
+Georgetown,"Washington,DC",38.895,-77.036
+Georgia,"Athens,GA",33.961,-83.378
+Georgia Southern,"Statesboro,GA",32.449,-81.783
+Georgia State,"Atlanta,GA",33.749,-84.388
+Georgia Tech,"Atlanta,GA",33.749,-84.388
+Gonzaga,"Spokane,WA",47.66,-117.429
+Grambling,"Grambling,LA",32.528,-92.714
+Grand Canyon,"Phoenix,AZ",33.448,-112.074
+Green Bay,"Green Bay,WI",44.519,-88.02
+Hampton,"Hampton,VA",37.03,-76.345
+Harvard,"Cambridge,MA",42.375,-71.106
+Hawai'i,"Honolulu,HI",21.307,-157.858
+High Point,"High Point,NC",35.956,-80.005
+Hofstra,"Hempstead,NY",40.706,-73.619
+Holy Cross,"Worcester,MA",42.263,-71.802
+Houston,"Houston,TX",29.763,-95.363
+Houston Christian,"Houston,TX",29.763,-95.363
+Howard,"Washington,DC",38.895,-77.036
+IU Indianapolis,"Indianapolis,IN",39.768,-86.158
+Idaho,"Moscow,ID",46.732,-117.0
+Idaho State,"Pocatello,ID",42.871,-112.446
+Illinois,"Champaign,IL",40.116,-88.243
+Illinois State,"Normal,IL",40.514,-88.991
+Incarnate Word,"San Antonio,TX",29.424,-98.494
+Indiana,"Bloomington,IN",39.165,-86.526
+Indiana State,"Terre Haute,IN",39.467,-87.414
+Iona,"New Rochelle,NY",40.911,-73.782
+Iowa,"Iowa City,IA",41.661,-91.53
+Iowa State,"Ames,IA",42.035,-93.62
+Jackson State,"Jackson,MS",32.299,-90.185
+Jacksonville,"Jacksonville,FL",30.332,-81.656
+Jacksonville State,"Jacksonville,AL",33.814,-85.761
+James Madison,"Harrisonburg,VA",38.45,-78.869
+Kansas,"Lawrence,KS",38.972,-95.235
+Kansas City,"Kansas City,MO",39.1,-94.579
+Kansas State,"Manhattan,KS",39.184,-96.572
+Kennesaw State,"Kennesaw,GA",34.023,-84.615
+Kent State,"Kent,OH",41.154,-81.358
+Kentucky,"Lexington,KY",37.989,-84.478
+LSU,"Baton Rouge,LA",30.443,-91.187
+La Salle,"Philadelphia,PA",39.952,-75.164
+Lafayette,"Easton,PA",40.688,-75.221
+Lamar,"Beaumont,TX",30.086,-94.102
+Le Moyne,"Syracuse,NY",43.048,-76.147
+Lehigh,"Bethlehem,PA",40.626,-75.37
+Liberty,"Lynchburg,VA",37.414,-79.142
+Lindenwood,"Saint Charles,MO",38.784,-90.481
+Lipscomb,"Nashville,TN",36.166,-86.784
+Little Rock,"Little Rock,AR",34.746,-92.29
+Long Beach State,"Long Beach,CA",33.767,-118.189
+Long Island University,"Brooklyn,NY",40.65,-73.95
+Longwood,"Farmville,VA",37.302,-78.392
+Louisiana,"Lafayette,LA",30.224,-92.02
+Louisiana Tech,"Ruston,LA",32.523,-92.638
+Louisville,"Louisville,KY",38.254,-85.759
+Loyola Chicago,"Chicago,IL",41.85,-87.65
+Loyola Maryland,"Baltimore,MD",39.29,-76.612
+Loyola Marymount,"Los Angeles,CA",34.052,-118.244
+Maine,"Orono,ME",44.883,-68.672
+Manhattan,"The Bronx,NY",40.85,-73.866
+Marist,"Poughkeepsie,NY",41.7,-73.921
+Marquette,"Milwaukee,WI",43.039,-87.906
+Marshall,"Huntington,WV",38.419,-82.445
+Maryland,"College Park,MD",38.981,-76.937
+Maryland Eastern Shore,"Princess Anne,MD",38.203,-75.692
+Massachusetts,"Amherst,MA",42.367,-72.519
+McNeese,"Lake Charles,LA",30.213,-93.204
+Memphis,"Memphis,TN",35.15,-90.049
+Mercer,"Macon,GA",32.841,-83.632
+Mercyhurst,"Erie,PA",42.129,-80.085
+Merrimack,"North Andover,MA",42.699,-71.135
+Miami,"Coral Gables,FL",25.721,-80.268
+Miami (OH),"Oxford,OH",39.507,-84.745
+Michigan,"Ann Arbor,MI",42.278,-83.741
+Michigan State,"East Lansing,MI",42.737,-84.484
+Middle Tennessee,"Murfreesboro,TN",35.846,-86.39
+Milwaukee,"Milwaukee,WI",43.039,-87.906
+Minnesota,"Minneapolis,MN",44.98,-93.264
+Mississippi State,"Starkville,MS",33.45,-88.82
+Mississippi Valley State,"Greenwood,MS",33.516,-90.18
+Missouri,"Columbia,MO",38.952,-92.334
+Missouri State,"Springfield,MO",37.215,-93.298
+Monmouth,"Long Branch,NJ",40.304,-73.992
+Montana,"Missoula,MT",46.872,-113.994
+Montana State,"Bozeman,MT",45.68,-111.039
+Morehead State,"Morehead,KY",37.271,-87.176
+Morgan State,"Baltimore,MD",39.29,-76.612
+Mount St. Mary's,"Emmitsburg,MD",39.705,-77.327
+Murray State,"Murray,KY",36.61,-88.315
+NC State,"Raleigh,NC",35.772,-78.639
+NJIT,"Newark,NJ",40.736,-74.172
+Navy,"Annapolis,MD",38.979,-76.492
+Nebraska,"Lincoln,NE",40.8,-96.667
+Nevada,"Reno,NV",39.53,-119.814
+New Hampshire,"Durham,NH",43.134,-70.926
+New Haven,"New Haven,CT",41.308,-72.928
+New Mexico,"Albuquerque,NM",35.084,-106.651
+New Mexico State,"Las Cruces,NM",32.312,-106.778
+New Orleans,"New Orleans,LA",29.955,-90.075
+Niagara,"Lewiston,NY",43.173,-79.036
+Nicholls,"Thibodaux,LA",29.796,-90.823
+Norfolk State,"Norfolk,VA",36.847,-76.285
+North Alabama,"Florence,AL",34.8,-87.677
+North Carolina,"Chapel Hill,NC",35.913,-79.056
+North Carolina A&T,"Greensboro,NC",36.073,-79.792
+North Carolina Central,"Durham,NC",35.994,-78.899
+North Dakota,"Grand Forks,ND",47.925,-97.033
+North Dakota State,"Fargo,ND",46.877,-96.79
+North Florida,"Jacksonville,FL",30.332,-81.656
+North Texas,"Denton,TX",33.215,-97.133
+Northeastern,"Boston,MA",42.358,-71.06
+Northern Arizona,"Flagstaff,AZ",35.198,-111.651
+Northern Colorado,"Greeley,CO",40.423,-104.709
+Northern Illinois,"DeKalb,IL",41.929,-88.75
+Northern Iowa,"Cedar Falls,IA",42.528,-92.445
+Northern Kentucky,"Cincinnati,OH",39.127,-84.514
+Northwestern,"Evanston,IL",42.041,-87.69
+Northwestern State,"Natchitoches,LA",31.761,-93.086
+Notre Dame,"South Bend,IN",41.683,-86.25
+Oakland,"Rochester Hills,MI",42.658,-83.15
+Ohio,"Athens,OH",39.329,-82.101
+Ohio State,"Columbus,OH",39.961,-82.999
+Oklahoma,"Norman,OK",35.223,-97.439
+Oklahoma State,"Stillwater,OK",36.116,-97.058
+Old Dominion,"Norfolk,VA",36.847,-76.285
+Ole Miss,"Oxford,MS",34.367,-89.519
+Omaha,"Omaha,NE",41.256,-95.94
+Oral Roberts,"Tulsa,OK",36.154,-95.993
+Oregon,"Eugene,OR",44.052,-123.087
+Oregon State,"Corvallis,OR",44.565,-123.262
+Pacific,"Stockton,CA",37.958,-121.291
+Penn State,"State College,PA",40.793,-77.86
+Pennsylvania,"Philadelphia,PA",39.952,-75.164
+Pepperdine,"Malibu,CA",34.026,-118.78
+Pittsburgh,"Pittsburgh,PA",40.441,-79.996
+Portland,"Portland,OR",45.523,-122.676
+Portland State,"Portland,OR",45.523,-122.676
+Prairie View A&M,"Prairie View,TX",30.093,-95.988
+Presbyterian,"Clinton,SC",34.473,-81.881
+Princeton,"Princeton,NJ",40.349,-74.659
+Providence,"Providence,RI",41.824,-71.413
+Purdue,"West Lafayette,IN",40.426,-86.908
+Purdue Fort Wayne,"Fort Wayne,IN",41.131,-85.129
+Queens University,"Charlotte,NC",35.227,-80.843
+Quinnipiac,"Hamden,CT",41.396,-72.897
+Radford,"Radford,VA",37.132,-80.576
+Rhode Island,"Kingston,RI",41.48,-71.523
+Rice,"Houston,TX",29.763,-95.363
+Richmond,"Richmond,VA",37.554,-77.46
+Rider,"Trenton,NJ",40.217,-74.743
+Robert Morris,"Coraopolis,PA",40.518,-80.167
+Rutgers,"New Brunswick,NJ",40.486,-74.452
+SE Louisiana,"Hammond,LA",30.505,-90.463
+SIU Edwardsville,"Edwardsville,IL",38.811,-89.953
+SMU,"Dallas,TX",32.783,-96.807
+Sacramento State,"Sacramento,CA",38.582,-121.494
+Sacred Heart,"Fairfield,CT",41.141,-73.264
+Saint Joseph's,"Philadelphia,PA",39.952,-75.164
+Saint Louis,"St. Louis,MO",38.627,-90.198
+Saint Mary's,"Moraga,CA",37.835,-122.13
+Saint Peter's,"Jersey City,NJ",40.728,-74.078
+Sam Houston,"Huntsville,TX",30.724,-95.551
+Samford,"Homewood,AL",33.472,-86.801
+San Diego,"San Diego,CA",32.716,-117.165
+San Diego State,"San Diego,CA",32.716,-117.165
+San Francisco,"San Francisco,CA",37.775,-122.419
+San José State,"San Jose,CA",37.339,-121.895
+Santa Clara,"Santa Clara,CA",37.354,-121.955
+Seattle U,"Seattle,WA",47.606,-122.332
+Seton Hall,"Newark,NJ",40.736,-74.172
+Siena,"Albany,NY",42.653,-73.756
+South Alabama,"Mobile,AL",30.694,-88.043
+South Carolina,"Columbia,SC",34.001,-81.035
+South Carolina State,"Orangeburg,SC",33.492,-80.856
+South Carolina Upstate,"Spartanburg,SC",34.95,-81.932
+South Dakota,"Vermillion,SD",42.779,-96.929
+South Dakota State,"Brookings,SD",44.311,-96.798
+South Florida,"Tampa,FL",27.948,-82.458
+Southeast Missouri State,"Cape Girardeau,MO",37.306,-89.518
+Southern,"Baton Rouge,LA",30.443,-91.187
+Southern Illinois,"Carbondale,IL",37.727,-89.217
+Southern Indiana,"Evansville,IN",37.975,-87.556
+Southern Miss,"Hattiesburg,MS",31.327,-89.29
+Southern Utah,"Cedar City,UT",37.677,-113.062
+St. Bonaventure,"Olean,NY",42.078,-78.43
+St. Francis (PA),"Loretto,PA",40.503,-78.63
+St. John's,"Queens,NY",40.681,-73.837
+St. Thomas-Minnesota,"Saint Paul,MN",44.944,-93.093
+Stanford,"Stanford,CA",37.424,-122.166
+Stephen F. Austin,"Nacogdoches,TX",31.604,-94.655
+Stetson,"DeLand,FL",29.028,-81.303
+Stonehill,"Easton,MA",42.025,-71.129
+Stony Brook,"Stony Brook,NY",40.926,-73.141
+Syracuse,"Syracuse,NY",43.048,-76.147
+TCU,"Fort Worth,TX",32.725,-97.321
+Tarleton State,"Stephenville,TX",32.221,-98.202
+Temple,"Philadelphia,PA",39.952,-75.164
+Tennessee,"Knoxville,TN",35.961,-83.921
+Tennessee State,"Nashville,TN",36.166,-86.784
+Tennessee Tech,"Cookeville,TN",36.163,-85.502
+Texas,"Austin,TX",30.267,-97.743
+Texas A&M,"College Station,TX",30.628,-96.334
+Texas A&M-Corpus Christi,"Corpus Christi,TX",27.801,-97.396
+Texas Southern,"Houston,TX",29.763,-95.363
+Texas State,"San Marcos,TX",29.883,-97.941
+Texas Tech,"Lubbock,TX",33.578,-101.855
+The Citadel,"Charleston,SC",32.776,-79.933
+Toledo,"Toledo,OH",41.664,-83.555
+Towson,"Towson,MD",39.401,-76.602
+Troy,"Troy,AL",31.809,-85.97
+Tulane,"New Orleans,LA",29.955,-90.075
+Tulsa,"Tulsa,OK",36.154,-95.993
+UAB,"Birmingham,AL",33.521,-86.802
+UAlbany,"Albany,NY",42.653,-73.756
+UC Davis,"Davis,CA",38.545,-121.741
+UC Irvine,"Irvine,CA",33.669,-117.823
+UC Riverside,"Riverside,CA",33.953,-117.396
+UC San Diego,"San Diego,CA",32.716,-117.165
+UC Santa Barbara,"Santa Barbara,CA",34.421,-119.698
+UCF,"Orlando,FL",28.538,-81.379
+UCLA,"Los Angeles,CA",34.052,-118.244
+UConn,"Storrs,CT",41.808,-72.25
+UIC,"Chicago,IL",41.85,-87.65
+UL Monroe,"Monroe,LA",32.509,-92.119
+UMBC,"Baltimore,MD",39.29,-76.612
+UMass Lowell,"Lowell,MA",42.633,-71.316
+UNC Asheville,"Asheville,NC",35.601,-82.554
+UNC Greensboro,"Greensboro,NC",36.073,-79.792
+UNC Wilmington,"Wilmington,NC",34.236,-77.946
+UNLV,"Las Vegas,NV",36.175,-115.137
+USC,"Los Angeles,CA",34.052,-118.244
+UT Arlington,"Arlington,TX",32.736,-97.108
+UT Martin,"Martin,TN",36.343,-88.85
+UT Rio Grande Valley,"Edinburg,TX",26.302,-98.163
+UTEP,"El Paso,TX",31.759,-106.487
+UTSA,"San Antonio,TX",29.424,-98.494
+Utah,"Salt Lake City,UT",40.761,-111.891
+Utah State,"Logan,UT",41.735,-111.834
+Utah Tech,"St. George,UT",37.104,-113.584
+Utah Valley,"Orem,UT",40.297,-111.695
+VCU,"Richmond,VA",37.554,-77.46
+VMI,"Lexington,VA",37.784,-79.443
+Valparaiso,"Valparaiso,IN",41.473,-87.061
+Vanderbilt,"Nashville,TN",36.166,-86.784
+Vermont,"Burlington,VT",44.476,-73.212
+Villanova,"Philadelphia,PA",39.952,-75.164
+Virginia,"Charlottesville,VA",38.029,-78.477
+Virginia Tech,"Blacksburg,VA",37.23,-80.414
+Wagner,"Staten Island,NY",40.562,-74.14
+Wake Forest,"Winston-Salem,NC",36.1,-80.244
+Washington,"Seattle,WA",47.606,-122.332
+Washington State,"Pullman,WA",46.731,-117.18
+Weber State,"Ogden,UT",41.223,-111.974
+West Florida,"Pensacola,FL",30.421,-87.217
+West Georgia,"Carrollton,GA",33.58,-85.077
+West Virginia,"Morgantown,WV",39.63,-79.956
+Western Carolina,"Cullowhee,NC",35.314,-83.177
+Western Illinois,"Macomb,IL",40.459,-90.672
+Western Kentucky,"Bowling Green,KY",36.99,-86.444
+Western Michigan,"Kalamazoo,MI",42.292,-85.587
+Wichita State,"Wichita,KS",37.692,-97.338
+William & Mary,"Williamsburg,VA",37.271,-76.707
+Winthrop,"Rock Hill,SC",34.925,-81.025
+Wisconsin,"Madison,WI",43.073,-89.401
+Wofford,"Spartanburg,SC",34.95,-81.932
+Wright State,"Dayton,OH",39.759,-84.192
+Wyoming,"Laramie,WY",41.311,-105.591
+Xavier,"Cincinnati,OH",39.127,-84.514
+Yale,"New Haven,CT",41.308,-72.928
+Youngstown State,"Youngstown,OH",41.1,-80.65

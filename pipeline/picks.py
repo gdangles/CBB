@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, time as dtime
 import numpy as np
 import pandas as pd
 
-from . import config
+from . import config, travel
 
 # ----------------------------------------------------------------------
 # Pick rules (edit to taste)
@@ -36,7 +36,7 @@ PAYOUT = 100 / 110      # units won per unit risked at -110
 LOOKAHEAD_DAYS = 1      # also pick games this many days ahead
 
 PRIORS = {
-    "rating_weight": 0.90, "results_weight": 0.10, "sos_weight": 0.0, "hca": 3.0, "total_bias": 0.0,
+    "rating_weight": 0.90, "results_weight": 0.10, "sos_weight": 0.0, "hca": 3.0, "travel": 0.0, "total_bias": 0.0,
     "market_a": 0.0, "market_b": 0.25, "total_a": 0.0, "total_c": 0.15,
     "spread_xbar": 0.0, "total_xbar": 0.0,
     "spread_alpha": 0.0, "spread_beta": 1.0, "total_alpha": 0.0, "total_beta": 1.0,
@@ -167,10 +167,16 @@ def raw_projection(h, a, lg):
     return hp - ap, hp + ap, poss
 
 
-def model_numbers(raw_margin, raw_total, neutral, p, results_margin=None, sos_diff=None):
+def trip(miles):
+    """The road team's trip in thousands of miles (capped at 2)."""
+    return min((num(miles) or 0.0) / 1000.0, 2.0)
+
+
+def model_numbers(raw_margin, raw_total, neutral, p, results_margin=None, sos_diff=None, miles=None):
     rm = raw_margin if results_margin is None else results_margin
     margin = (p["rating_weight"] * raw_margin + p["results_weight"] * rm
-              + p["sos_weight"] * (sos_diff or 0.0) + (0 if neutral else p["hca"]))
+              + p["sos_weight"] * (sos_diff or 0.0) + (0 if neutral else p["hca"])
+              + p["travel"] * trip(miles))
     return margin, raw_total + p["total_bias"]
 
 
@@ -184,7 +190,7 @@ def row_inputs(r):
 LOG_COLS = [
     "game_id", "date", "minutes", "away", "home", "neutral", "conf_game", "logged_at",
     "home_adj_o", "home_adj_d", "home_pace", "away_adj_o", "away_adj_d", "away_pace",
-    "raw_margin", "raw_total", "poss", "results_margin", "sos_diff", "model_margin", "model_total",
+    "raw_margin", "raw_total", "poss", "results_margin", "sos_diff", "miles", "model_margin", "model_total",
     "line_spread", "open_spread", "line_total", "open_total", "home_ml", "away_ml",
     "spread_pick", "spread_edge", "spread_prob", "spread_tier", "spread_flag", "spread_note",
     "total_pick", "total_edge", "total_prob", "total_tier", "total_flag", "total_note",
@@ -200,6 +206,10 @@ def load_log(path=None):
         for c in LOG_COLS:
             if c not in df.columns:
                 df[c] = None
+        todo = df["miles"].isna()                # games logged before travel was added
+        df["miles"] = df["miles"].astype(object)
+        for i in df.index[todo]:
+            df.at[i, "miles"] = travel.miles(df.at[i, "away"], df.at[i, "home"], is_true(df.at[i, "neutral"]))
         return df[LOG_COLS].astype(object)
     return pd.DataFrame(columns=LOG_COLS).astype(object)
 
@@ -300,7 +310,7 @@ def _model_margins(df, p):
     res = np.where(np.isnan(res), raw, res)
     sos = pd.to_numeric(df["sos_diff"], errors="coerce").fillna(0).to_numpy(float)
     home = (~df["neutral"].map(is_true).astype(bool)).astype(float).to_numpy()
-    mm = p["rating_weight"] * raw + p["results_weight"] * res + p["sos_weight"] * sos + p["hca"] * home
+    mm = p["rating_weight"] * raw + p["results_weight"] * res + p["sos_weight"] * sos + p["hca"] * home + p["travel"] * df["miles"].map(trip).to_numpy(float)
     mt = pd.to_numeric(df["raw_total"], errors="coerce").to_numpy(float) + p["total_bias"]
     return mm, mt
 
@@ -320,14 +330,16 @@ def learn(log):
         res = pd.to_numeric(g["results_margin"], errors="coerce").to_numpy(float)
         res = np.where(np.isnan(res), raw, res)
         sos = pd.to_numeric(g["sos_diff"], errors="coerce").fillna(0).to_numpy(float)
-        coef = ridge_n(np.c_[raw, res, sos, home], actual_m,
-                       [PRIORS["rating_weight"], PRIORS["results_weight"], PRIORS["sos_weight"], PRIORS["hca"]],
+        far = g["miles"].map(trip).to_numpy(float)
+        coef = ridge_n(np.c_[raw, res, sos, home, far], actual_m,
+                       [PRIORS["rating_weight"], PRIORS["results_weight"], PRIORS["sos_weight"], PRIORS["hca"], PRIORS["travel"]],
                        PRIOR_GAMES["margin"])
         p["rating_weight"] = float(np.clip(coef[0], 0.0, 1.3))
         p["results_weight"] = float(np.clip(coef[1], 0.0, 1.0))
         p["sos_weight"] = float(np.clip(coef[2], -1.0, 1.0))
         p["hca"] = float(np.clip(coef[3], 0.0, 6.0))
-        model_m = p["rating_weight"] * raw + p["results_weight"] * res + p["sos_weight"] * sos + p["hca"] * home
+        p["travel"] = float(np.clip(coef[4], 0.0, 4.0))
+        model_m = p["rating_weight"] * raw + p["results_weight"] * res + p["sos_weight"] * sos + p["hca"] * home + p["travel"] * far
         p["sd_margin"] = shrunk_sd(actual_m - model_m, PRIORS["sd_margin"], 50)
         diff = actual_t - g["raw_total"].to_numpy()
         p["total_bias"] = float(np.clip(np.sum(diff) / (len(diff) + PRIOR_GAMES["total"]), -12, 12))
@@ -390,13 +402,14 @@ def log_slate(log, games, by_team, lg, p, days, results=None, sos=None):
         rm, rt, poss = proj
         res_m = (results.get(g["home"], 0.0) - results.get(g["away"], 0.0)) if results else None
         sd = float(sos[g["home"]] - sos[g["away"]]) if sos and g["home"] in sos and g["away"] in sos else None
-        mm, mt = model_numbers(rm, rt, g["neutral"], p, res_m, sd)
+        mi = travel.miles(g["away"], g["home"], g["neutral"])
+        mm, mt = model_numbers(rm, rt, g["neutral"], p, res_m, sd, mi)
         row = {
             "game_id": g["game_id"], "date": g["date"], "minutes": g["minutes"], "away": g["away"], "home": g["home"],
             "neutral": g["neutral"], "conf_game": g["conf_game"], "logged_at": now,
             "home_adj_o": h["Adj O"], "home_adj_d": h["Adj D"], "home_pace": h.get("Pace"),
             "away_adj_o": a["Adj O"], "away_adj_d": a["Adj D"], "away_pace": a.get("Pace"),
-            "raw_margin": rm, "raw_total": rt, "poss": poss, "results_margin": res_m, "sos_diff": sd,
+            "raw_margin": rm, "raw_total": rt, "poss": poss, "results_margin": res_m, "sos_diff": sd, "miles": mi,
             "model_margin": mm, "model_total": mt,
             "line_spread": g["spread"] if g["spread"] is not None else g["open_spread"],
             "open_spread": g["open_spread"],
@@ -422,7 +435,7 @@ def slate_offsets(log, mask, p, stats):
         rm, rt, res_m, sd = row_inputs(r)
         if rm is None:
             continue
-        mm, mt = model_numbers(rm, rt, is_true(r["neutral"]), p, res_m, sd)
+        mm, mt = model_numbers(rm, rt, is_true(r["neutral"]), p, res_m, sd, r["miles"])
         if num(r["line_spread"]) is not None:
             gs.append(aligned_gap(mm, -num(r["line_spread"]), p["spread_alpha"], p["spread_beta"]))
         if num(r["line_total"]) is not None:
@@ -453,7 +466,7 @@ def pick(log, p, day, stats):
         rm, rt, res_m, sd = row_inputs(r)
         if rm is None:
             continue
-        mm, mt = model_numbers(rm, rt, is_true(r["neutral"]), p, res_m, sd)
+        mm, mt = model_numbers(rm, rt, is_true(r["neutral"]), p, res_m, sd, r["miles"])
         log.at[i, "model_margin"], log.at[i, "model_total"] = mm, mt
         for c in ["spread_pick", "spread_edge", "spread_prob", "spread_tier", "spread_flag", "spread_note",
                   "total_pick", "total_edge", "total_prob", "total_tier", "total_flag", "total_note"]:
@@ -553,6 +566,7 @@ def model_table(p, stats, today, graded_clean):
         ("Games with a spread", stats.get("games_with_spread", 0), ""),
         ("Learned share", round(stats.get("learned_share", 0), 3), "0 = all starting beliefs, 1 = all learned from results"),
         ("Home court (pts)", round(p["hca"], 2), "Learned from margins"),
+        ("Travel (pts per 1,000 miles)", round(p["travel"], 2), "Added for the home team; learned from results"),
         ("Rating weight", round(p["rating_weight"], 3), "Weight on the adjusted ratings"),
         ("Results rating weight", round(p["results_weight"], 3), "Weight on the engine's own schedule-adjusted ratings"),
         ("Schedule gap weight", round(p["sos_weight"], 3), "Points per point of schedule-strength gap"),

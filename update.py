@@ -87,6 +87,7 @@ def main(argv):
             "Method Picks": export.table(meth.get("method_picks")),
             "Method Factors": export.table(meth.get("method_factors")),
             "Method Weights": export.table(meth.get("method_weights")),
+            "Team Spots": export.table(meth.get("team_spots")),
             "Auto Model Factors": export.table(meth.get("auto_factors")),
             "Auto Model Summary": meth.get("auto_summary") or {},
         }),
