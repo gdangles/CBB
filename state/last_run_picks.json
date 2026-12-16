@@ -3,8 +3,8 @@
   "Auto Model": {
    "Spread": {
     "games": 44,
-    "picks": 11,
-    "top_conf": 0.543
+    "picks": 8,
+    "top_conf": 0.539
    },
    "Total": {
     "games": 44,
@@ -15,7 +15,7 @@
   "Consensus": {
    "Spread": {
     "games": 44,
-    "picks": 4,
+    "picks": 5,
     "top_conf": 0.561
    },
    "Total": {
@@ -79,7 +79,7 @@
     "record": "261-208",
     "pct": 0.557,
     "units": 29.3,
-    "picks_per_day": 11.0
+    "picks_per_day": 10.9
    },
    "Total": {
     "record": "0-0",
