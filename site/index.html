@@ -294,7 +294,7 @@ tbody tr:hover td.stick { background: var(--accent-soft); }
 
 /* picks: today's cards */
 .hero-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
-.hcard { border: 1px solid var(--line); border-top: 4px solid var(--lean); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; background: var(--panel); box-shadow: var(--shadow); }
+.hcard { border: 1px solid var(--line); border-top: 4px solid var(--lean); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; background: var(--panel); box-shadow: var(--shadow); }
 .hcard.strong { border-top-color: var(--strong); }
 .hcard .h-top { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
 .hcard .h-top .pill { margin-right: auto; }
@@ -1808,7 +1808,7 @@ render.keepScroll = true;
     "Model + Trends": "The model, nudged up or down by trend factors (underdog size, home court, line movement, each team's own record in the spot it's in; for totals: high/low totals and total movement).",
     "Trends": "Trend factors alone, no team ratings: underdog size, home court, line movement, and how each team has done against the line in the spot it's in (as an underdog, on the road, after a loss, against fast teams and so on). Each factor's weight is learned from earlier games and pulled toward 50% until it proves itself.",
     "Torvik": "Torvik's projected score vs the line, using only projections downloaded before tip-off. It starts from the belief that a 3-point disagreement (4 on a total) covers 54.5% of the time, and adjusts that every day from Torvik's actual pre-game record.",
-    "Auto Model": "Machine learning that teaches itself from every box score (this season and last). It compares each team's offense with the other's defense across ~40 stats (shooting, rebounding, turnovers, pace, free throws and more), plus rest (the gap in days off, back-to-backs, and how each team has handled having more or less rest than its opponent) and pace matchups (who controls tempo, how each team does against fast or slow opponents) and team situations (how each team has played in the spot it's in: as an underdog, on the road, after a loss, against good defenses and so on). Lines can over-correct for a team's past covers, so it sometimes goes against a team that has been covering in a spot. Each morning it tests these extra inputs on past weeks and only uses the ones that help. It re-learns every morning from every finished game, and checks its own past predictions so its percentages stay honest. Each pick lists what pushed it there. Its bars: Lean 52.5%, Strong 55%.",
+    "Auto Model": "Machine learning that teaches itself from every box score (this season and last). It compares each team's offense with the other's defense across ~40 stats (shooting, rebounding, turnovers, pace, free throws and more), plus rest (the gap in days off, back-to-backs, and how each team has handled having more or less rest than its opponent) and pace matchups (who controls tempo, how each team does against fast or slow opponents) and team situations (how each team has played in the spot it's in: as an underdog, on the road, after a loss, against good defenses and so on). Lines can over-correct for a team's past covers, so it sometimes goes against a team that has been covering in a spot (shown as Bounce-back vs the line). Each morning it tests these extra inputs on past weeks and only uses the ones that help. It re-learns every morning from every finished game, and checks its own past predictions so its percentages stay honest. Each pick lists what pushed it there. Its bars: Lean 52.5%, Strong 55%.",
     "Consensus": "A pick when 2+ methods lean the same way at 52%+ and none leans the other way. Each card shows how every method voted. Set how much each one counts in Settings (gear icon, top right).",
   };
   const LEAN = 0.545, STRONG = 0.57, PAYOUT = 100 / 110, PP = 25, AGREE = 0.52;
@@ -1892,7 +1892,7 @@ render.keepScroll = true;
       return o;
     });
     M.weights = rowsOf(data, "Method Weights");
-    M.spots = new Map(rowsOf(data, "Team Spots").map(r => [s(r["GameID"]), { plays: s(r["Plays"]), covers: s(r["Covers"]) }]));
+    M.spots = new Map(rowsOf(data, "Team Spots").map(r => [s(r["GameID"]), { plays: s(r["Plays"]) || "", covers: s(r["Covers"]) || "", playsNet: n(r["Plays Net"]) ?? 0, coversNet: n(r["Covers Net"]) ?? 0 }]));
     M.mode = s(M.weights[0]?.["Mode"]) || "learned";
     M.loaded = M.rows.length > 0;
     M.dates = [...new Set(M.rows.map(r => r.date))].sort();
@@ -2437,7 +2437,7 @@ render.keepScroll = true;
       : h("div", { class: "meter", title: "Model chance to win the bet (the tick is break-even at −110)" },
         h("div", { class: "bar" }, h("i", { style: `width:${fill}%` }), h("b", { style: `left:${even}%` })), h("b", { class: "num", text: pct(r.conf) })),
       sortNote ? h("div", { class: "h-sort", text: sortNote }) : null,
-      r.method === "Consensus" ? voteChips(r) : [detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null, teamNote(r) ? h("div", { class: "h-why", text: teamNote(r) }) : null]);
+      r.method === "Consensus" ? voteChips(r) : [detail(r) ? h("div", { class: "h-why", text: detail(r) }) : null, whyBlock(r)]);
   }
   function gameCell(r) {
     const open = () => typeof goMatchup === "function" && goMatchup(r.away, r.home, r.neutral ? "neutral" : "b", r.id);
@@ -2459,18 +2459,40 @@ render.keepScroll = true;
         h("td", null, r.tier ? pill(r.tier, r.tier === "Strong" ? "good" : r.tier === "Unproven" ? "unproven" : "edge") : h("span", { class: "muted", text: "lean only" })),
         h("td", null, resPill(r.result)), h("td", { text: scoreText(r) }),
         h("td", { class: "r", text: r.units == null ? "" : sgn(r.units) }),
-        r.method === "Consensus" ? h("td", { style: "white-space:normal;min-width:220px" }, voteChips(r)) : h("td", { class: "muted", style: "white-space:normal;min-width:160px", text: detail(r) }, teamNote(r) ? h("div", { style: "margin-top:4px", text: teamNote(r) }) : null),
+        r.method === "Consensus" ? h("td", { style: "white-space:normal;min-width:220px" }, voteChips(r)) : h("td", { class: "muted", style: `white-space:normal;min-width:${whyLines(r).length ? 360 : 160}px`, text: detail(r) }, whyBlock(r)),
         withNote ? h("td", { style: "white-space:normal;min-width:160px;color:var(--accent)", text: noteOf(r) || "" }) : null)))));
   }
-  /** What each team has tended to do in the spot it's in today: vs its usual play (Auto Model), vs the line (Trends). */
-  function teamNote(r) {
+  /** The case for and against a pick. Everything listed is a real number the models computed, sorted by
+      which side it helps; the concerns are always shown next to the good signs. */
+  function whyLines(r) {
+    const lines = [];
+    const add = (label, cls, items) => { if (items.length) lines.push([label, cls, items.join(" · ")]); };
+    if (r.method === "Auto Model" && r.whyAll) {
+      const e = Object.entries(r.whyAll).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])), show = ([g, v]) => `${g} ${sgn(v)}`;
+      add("For", "pos-t", e.filter(x => x[1] >= 0.1).slice(0, 4).map(show));
+      add("Against", "neg-t", e.filter(x => x[1] <= -0.1).slice(0, 3).map(show));
+    }
     const t = r.type === "Spread" && M.spots ? M.spots.get(r.id) : null;
-    const txt = !t ? null : r.method === "Auto Model" ? t.plays : ["Trends", "Model + Trends"].includes(r.method) ? t.covers : null;
-    return txt ? `Teams in this spot: ${txt}` : "";
+    const vsLine = r.method !== "Auto Model";
+    if (t && ["Auto Model", "Trends", "Model + Trends"].includes(r.method)) {
+      const mine = r.side === "home" ? "H" : "A", good = [], bad = [];
+      for (const part of (vsLine ? t.covers : t.plays || "").split(";")) {
+        const m = part.match(/^([HA]):(-?[\d.]+):(.+)$/); if (!m) continue;
+        const v = Number(m[2]), txt = `${m[1] === "H" ? r.home : r.away} ${m[3]}: ${Math.abs(v).toFixed(1)} pts ${v > 0 ? "better" : "worse"}`;
+        ((m[1] === mine) === (v > 0) ? good : bad).push(txt);
+      }
+      add("Good signs", "pos-t", good.slice(0, 4));
+      add("Concerns", "neg-t", bad.slice(0, 3));
+      const net = (vsLine ? t.coversNet : t.playsNet) * (mine === "H" ? 1 : -1);
+      if (good.length || bad.length) lines.push(["Net", "", `${Math.abs(net) < 0.5 ? "team spots are about even" : `team spots lean ${Math.abs(net) < 2 ? "slightly " : ""}${net > 0 ? "toward" : "against"} this pick`} (vs ${vsLine ? "the line" : "how each team usually plays"})`]);
+      if (!vsLine && r.whyAll && r.whyAll["Bounce-back vs the line"] >= 0.1) lines.push(["Bounce-back", "", `in these spots, results vs the line have favored ${mine === "H" ? r.away : r.home}; the model expects that to swing back`]);
+    }
+    return lines;
   }
+  const whyBlock = r => whyLines(r).map(([label, cls, txt]) => h("div", { class: "h-why" }, h("span", { class: cls, style: "font-weight:600", text: label + ": " }), txt));
   function detail(r) {
     const bits = [];
-    if (r.method === "Auto Model") return r.why ? `Why: ${r.why}` : "";
+    if (r.method === "Auto Model") return r.why && !r.whyAll ? `Why: ${r.why}` : "";
     if (r.method === "Torvik" && r.tgap != null) bits.push(`Torvik likes this side by ${Math.abs(r.tgap).toFixed(1)} more than the line`);
     else if (r.tgap != null && Math.abs(r.tgap) >= 3) bits.push(`Torvik ${r.tgap > 0 ? "agrees" : "disagrees"} by ${Math.abs(r.tgap).toFixed(1)}`);
     if (r.mval != null) bits.push(r.type === "Spread" ? `Projected home margin ${sgn(r.mval)}` : `Projected total ${r.mval.toFixed(1)}`);

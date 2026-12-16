@@ -155,13 +155,11 @@ def build(G, P, proj_margin, proj_total):
     return {"features": feats, "names": names, "plays": (ep, n_play), "covers": (ec, n_cover)}
 
 
-def notes(S, g, home, away, which, k=2):
-    """The spots that matter most for each team in game g, ready to read. which: plays or covers."""
+def facts(S, g, which):
+    """Every spot with enough behind it in game g, biggest first: "H:-1.1:after a win;A:0.4:on the road".
+    H/A = home or away team; points better (+) or worse (-) than that team usually is.
+    which: plays (against its own stats) or covers (against the betting line)."""
     est, cnt = S[which]
-    end = "than usual vs the line" if which == "covers" else "than usual"
-    out = []
-    for c, team in ((1, away), (0, home)):
-        e = est[g, :, c]
-        for j in [j for j in np.argsort(-np.abs(e)) if abs(e[j]) >= SHOW_PTS and cnt[g, j, c] >= SHOW_GAMES][:k]:
-            out.append(f"{team} {S['names'][j]}: {abs(e[j]):.1f} pts {'better' if e[j] > 0 else 'worse'} {end}")
-    return " · ".join(out)
+    out = [(est[g, j, c], "HA"[c], S["names"][j]) for c in (0, 1) for j in range(len(S["names"]))
+           if abs(est[g, j, c]) >= SHOW_PTS and cnt[g, j, c] >= SHOW_GAMES]
+    return ";".join(f"{side}:{v:.1f}:{name}" for v, side, name in sorted(out, key=lambda t: -abs(t[0])))

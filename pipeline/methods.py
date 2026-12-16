@@ -384,8 +384,9 @@ def run(teams, schedule, log, torvik_games, boxes=None, season=None):
 
 def spot_table(spots):
     """What each team tends to do in the spot it's in, for recent and upcoming games (notes on the site)."""
-    return pd.DataFrame([{"GameID": i, "Plays": v["note_plays"], "Covers": v["note_covers"]} for i, v in (spots or {}).items()
-                         if v["note_plays"] or v["note_covers"]], columns=["GameID", "Plays", "Covers"])
+    return pd.DataFrame([{"GameID": i, "Plays": v["note_plays"], "Covers": v["note_covers"],
+                          "Plays Net": round(v["plays"], 2), "Covers Net": round(v["covers"], 2)} for i, v in (spots or {}).items()
+                         if v["note_plays"] or v["note_covers"]], columns=["GameID", "Plays", "Covers", "Plays Net", "Covers Net"])
 
 
 def weight_table(wl, settings):

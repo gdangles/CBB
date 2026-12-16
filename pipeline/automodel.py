@@ -392,7 +392,7 @@ def sigmoid(z):
 # Explanations
 # ----------------------------------------------------------------------
 GROUPS = [
-    ("rst_", "Rest"), ("pcx_", "Pace matchup"), ("tms_", "Team situations"),
+    ("rst_", "Rest"), ("pcx_", "Pace matchup"), ("tms_covers", "Bounce-back vs the line"), ("tms_", "Team situations"),
     ("offensiveRebound", "Offensive rebounding"), ("rebounds_offensive", "Offensive rebounding"),
     ("rebounds_defensive", "Defensive rebounding"), ("rebounds", "Rebounding"),
     ("threePoint", "3-point shooting"), ("twoPoint", "2-point shooting"), ("freeThrow", "Free throws"),
@@ -568,12 +568,12 @@ def run(G_methods, season, boxes):
         pd.DataFrame(sorted(new_log.values(), key=lambda r: (r["date"], str(r["game_id"]), r["kind"]))).to_csv(AUTO_LOG, index=False)
     team_spots = {}
     if spots is not None:                        # for Trends, and for the site's notes
-        home, away = G["home"].to_numpy(), G["away"].to_numpy()
         for k in np.flatnonzero(this_season & (dates <= today + timedelta(days=1))):
             recent = dates[k] >= today - timedelta(days=14)
             team_spots[G.at[k, "game_id"]] = {
                 "covers": float(spots["features"]["tms_covers"][k]),
-                "note_plays": situations.notes(spots, k, home[k], away[k], "plays") if recent else "",
-                "note_covers": situations.notes(spots, k, home[k], away[k], "covers") if recent else ""}
+                "plays": float(spots["features"]["tms_plays"][k]),
+                "note_plays": situations.facts(spots, k, "plays") if recent else "",
+                "note_covers": situations.facts(spots, k, "covers") if recent else ""}
     return {"probs": probs, "why": why, "why_all": why_all, "factors": pd.DataFrame(imp), "summary": info,
             "team_spots": team_spots}
