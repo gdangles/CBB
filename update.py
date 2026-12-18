@@ -13,7 +13,7 @@ import os
 import sys
 import time
 
-from pipeline import api, config, export, methods, picks, records, rosters, torvik, ml_data
+from pipeline import api, config, export, methods, picks, players, records, rosters, torvik, ml_data
 
 
 LAST_METHODS = None
@@ -53,16 +53,24 @@ def main(argv):
         print(f"Auto Model data failed: {e!r}")
         ml_box = None
 
+    hist, player_games = players.load_history(), None
+    try:                                        # player box scores + D-I history; never blocks the rest
+        hist = players.sync_history(season)
+        player_games = players.sync(season, ml_box)
+    except Exception as e:
+        print(f"Player data failed: {e!r}")
+
     engine = picks.run(teams, schedule)
     try:
-        meth = methods.run(teams, schedule, engine["log"], tr_games, boxes=ml_box, season=season)
+        meth = methods.run(teams, schedule, engine["log"], tr_games, boxes=ml_box, season=season,
+                           player_data=(player_games, hist) if player_games else None)
     except Exception as e:                      # the main picks still go out if this breaks
         print(f"Methods engine failed: {e!r}")
         meth = {}
 
     global LAST_METHODS
     LAST_METHODS = meth
-    roster = rosters.load_or_refresh(season, teams)
+    roster = rosters.load_or_refresh(season, teams, hist, (player_games or {}).get(season))
 
     now = config.now_et()
     meta = {
@@ -88,6 +96,7 @@ def main(argv):
             "Method Factors": export.table(meth.get("method_factors")),
             "Method Weights": export.table(meth.get("method_weights")),
             "Team Spots": export.table(meth.get("team_spots")),
+            "Player Notes": export.table(meth.get("player_notes")),
             "Auto Model Factors": export.table(meth.get("auto_factors")),
             "Auto Model Summary": meth.get("auto_summary") or {},
         }),

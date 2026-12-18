@@ -678,38 +678,61 @@ function pickRow(r) {
   };
 }
 
-/* ---------------------------------------------------------------- rosters (name, #, position, class, height; no stats) */
+/* ---------------------------------------------------------------- rosters (name, #, position, class, height) + season stats */
 function setRoster(players, meta) {
   const m = new Map();
   for (const p of players) {
     if (!p.team || !p.name) continue;
     if (!m.has(p.team)) m.set(p.team, []);
-    m.get(p.team).push({ name: String(p.name), num: p.num == null ? null : String(p.num), pos: p.pos || null, cls: p.cls || null, ht: p.ht || null });
+    m.get(p.team).push({ name: String(p.name), num: p.num == null ? null : String(p.num), pos: p.pos || null, cls: p.cls || null, ht: p.ht || null,
+      wt: p.wt ?? null, st: p.st || null });
   }
   S.roster = m; S.rosterMeta = meta || null;
 }
+/** Roster sort: names and classes start A-Z / Fr-Gr; numbers start biggest first. */
+const ROSTER_ASC = new Set(["num", "name", "pos", "cls"]);
+function nextRosterSort(cur, k) { return cur.key === k ? { key: k, dir: -cur.dir } : { key: k, dir: ROSTER_ASC.has(k) ? 1 : -1 }; }
 function inches(ht) { const m = String(ht || "").match(/^(\d)\D+(\d{1,2})/); return m ? +m[1] * 12 + +m[2] : null; }
-function rosterTable(team, sortState, onSort) {
+function rosterTable(team, sortState, onSort, compact) {
   const players = S.roster.get(team) || [];
   if (!players.length) return el("p", { class: "muted", text: S.roster.size ? "No roster for this team in the rosters file." : "No roster for this team yet." });
   const order = { Fr: 1, So: 2, Jr: 3, Sr: 4, Gr: 5 };
-  return sortTable({
-    cols: [
-      { key: "num", label: "#", r: true, get: p => p.num == null ? null : (isNaN(+p.num) ? p.num : +p.num) },
-      { key: "name", label: "Player", get: p => p.name },
-      { key: "pos", label: "Pos", get: p => p.pos },
-      { key: "cls", label: "Class", get: p => order[p.cls] ?? null, fmt: (v, p) => p.cls || DASH },
-      { key: "ht", label: "Height", r: true, get: p => inches(p.ht), fmt: (v, p) => p.ht || DASH },
-    ],
-    rows: players, sort: sortState, onSort, maxH: "none",
-  });
+  const stat = (key, label, title, opt = {}) => ({ key, label, title, r: true, get: p => p.st ? (p.st[key] ?? null) : null,
+    fmt: v => v == null ? DASH : (opt.int ? String(v) : Number(v).toFixed(1)), ...opt });
+  const hasStats = players.some(p => p.st);
+  const cols = [
+    { key: "num", label: "#", r: true, get: p => p.num == null ? null : (isNaN(+p.num) ? p.num : +p.num) },
+    { key: "name", label: "Player", get: p => p.name },
+    compact ? null : { key: "pos", label: "Pos", get: p => p.pos },
+    { key: "cls", label: "Class", get: p => order[p.cls] ?? null, fmt: (v, p) => p.cls || DASH, title: "Counted from the player's first season on any D-I roster, so transfers keep their class. Redshirt and medical years aren't in the data, so those players can show one class too high." },
+    { key: "ht", label: "Ht", r: true, get: p => inches(p.ht), fmt: (v, p) => p.ht || DASH },
+    ...(hasStats ? [
+      stat("g", "G", "Games played", { int: true }),
+      compact ? null : stat("gs", "GS", "Games started", { int: true, more: true }),
+      stat("mpg", "MPG", "Minutes per game"), stat("ppg", "PPG", "Points per game"),
+      stat("rpg", "RPG", "Rebounds per game"), stat("apg", "APG", "Assists per game"),
+      ...(compact ? [] : [
+        stat("fg", "FG%", "Field goal %"), stat("tp", "3P%", "3-point %"), stat("ft", "FT%", "Free throw %"),
+        stat("tpm", "3PM", "3-pointers made per game", { more: true }), stat("spg", "SPG", "Steals per game", { more: true }),
+        stat("bpg", "BPG", "Blocks per game", { more: true }), stat("tpg", "TOV", "Turnovers per game", { more: true }),
+        stat("usg", "Usage", "Share of the team's possessions he uses while on the floor (minutes-weighted)", { more: true }),
+        stat("ortg", "ORtg", "Points produced per 100 possessions (minutes-weighted)", { more: true }),
+        { key: "wt", label: "Wt", r: true, more: true, get: p => p.wt, fmt: v => v == null ? DASH : String(v) },
+      ]),
+    ] : []),
+  ].filter(Boolean);
+  return sortTable({ cols, rows: players, sort: sortState, onSort, maxH: "none", moreKey: compact ? null : "roster" });
 }
 function rosterSummary(team) {
-  const hs = (S.roster.get(team) || []).map(p => inches(p.ht)).filter(v => v != null);
-  if (!hs.length) return "";
-  const a = hs.reduce((x, y) => x + y, 0) / hs.length, tall = Math.max(...hs);
+  const ps = S.roster.get(team) || [];
+  const hs = ps.map(p => inches(p.ht)).filter(v => v != null);
+  if (!hs.length && !ps.length) return "";
   const fmtIn = v => `${Math.floor(v / 12)}-${Math.round(v % 12)}`;
-  return `${hs.length} players · average height ${fmtIn(a)} · tallest ${fmtIn(tall)}`;
+  const bits = [`${ps.length} players`];
+  if (hs.length) bits.push(`average height ${fmtIn(hs.reduce((x, y) => x + y, 0) / hs.length)}`, `tallest ${fmtIn(Math.max(...hs))}`);
+  const top = ps.filter(p => p.st && p.st.ppg != null).sort((a, b) => b.st.ppg - a.st.ppg)[0];
+  if (top) bits.push(`leading scorer ${top.name} (${top.st.ppg.toFixed(1)} ppg)`);
+  return bits.join(" · ");
 }
 
 /* ---------------------------------------------------------------- derived numbers */
@@ -1341,10 +1364,10 @@ function viewTeam(root) {
   }
   root.append(el("div", { class: "grid2" }, betting, nextPanel));
 
-  const rs = S.rosterSort || (S.rosterSort = { key: "ht", dir: -1 });
+  const rs = S.rosterSort || (S.rosterSort = { key: "mpg", dir: -1 });
   root.append(el("section", { class: "panel", id: "roster" }, el("h3", { text: "Roster" }),
-    el("p", { class: "sub", text: rosterSummary(t.name) || "Name, number, position, class and height." }),
-    rosterTable(t.name, rs, k => { S.rosterSort = rs.key === k ? { key: k, dir: -rs.dir } : { key: k, dir: k === "ht" ? -1 : 1 }; render(); })));
+    el("p", { class: "sub", text: rosterSummary(t.name) || "Name, number, position, class, height and season stats." }),
+    rosterTable(t.name, rs, k => { S.rosterSort = nextRosterSort(rs, k); render(); })));
 
   const played = rows.filter(r => r.result != null);
   const chartPanel = el("section", { class: "panel" }, el("h3", { text: "Game by game" }),
@@ -1554,13 +1577,13 @@ function viewMatchup(root) {
       el("div", null, el("span", { text: "Meetings this season" }), el("span", { text: "None on the schedule" })));
   root.append(el("div", { class: "grid2" }, factors,
     el("section", { class: "panel" }, el("h3", { text: "Ratings" }), el("p", { class: "sub", text: "Bold blue = the better number. National rank in parentheses (pace isn't judged)." }), cmp, meet)));
-  const ms = S.mRosterSort || (S.mRosterSort = { key: "ht", dir: -1 });
-  const onSortM = k => { S.mRosterSort = ms.key === k ? { key: k, dir: -ms.dir } : { key: k, dir: k === "ht" ? -1 : 1 }; render(); };
+  const ms = S.mRosterSort || (S.mRosterSort = { key: "mpg", dir: -1 });
+  const onSortM = k => { S.mRosterSort = nextRosterSort(ms, k); render(); };
   root.append(el("section", { class: "panel" }, el("h3", { text: "Rosters" }),
     el("div", { class: "rosters" }, [A, B].map(t => el("div", null,
       el("div", { style: "font-weight:600;margin-bottom:2px" }, teamLink(t.name)),
       el("p", { class: "sub", style: "margin:0 0 6px", text: rosterSummary(t.name) }),
-      rosterTable(t.name, ms, onSortM))))));
+      rosterTable(t.name, ms, onSortM, true))))));
 }
 
 /* ---- Rankings */
@@ -1893,6 +1916,7 @@ render.keepScroll = true;
     });
     M.weights = rowsOf(data, "Method Weights");
     M.spots = new Map(rowsOf(data, "Team Spots").map(r => [s(r["GameID"]), { plays: s(r["Plays"]) || "", covers: s(r["Covers"]) || "", playsNet: n(r["Plays Net"]) ?? 0, coversNet: n(r["Covers Net"]) ?? 0 }]));
+    M.missing = new Map(rowsOf(data, "Player Notes").map(r => [s(r["GameID"]), { home: s(r["Home"]) || "", away: s(r["Away"]) || "" }]));
     M.mode = s(M.weights[0]?.["Mode"]) || "learned";
     M.loaded = M.rows.length > 0;
     M.dates = [...new Set(M.rows.map(r => r.date))].sort();
@@ -2471,6 +2495,17 @@ render.keepScroll = true;
       const e = Object.entries(r.whyAll).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])), show = ([g, v]) => `${g} ${sgn(v)}`;
       add("For", "pos-t", e.filter(x => x[1] >= 0.1).slice(0, 4).map(show));
       add("Against", "neg-t", e.filter(x => x[1] <= -0.1).slice(0, 3).map(show));
+    }
+    // rotation players who sat out a team's last game (from the player box scores; same-day injury news isn't in the data)
+    const miss = M.missing ? M.missing.get(r.id) : null;
+    if (miss && (miss.home || miss.away)) {
+      if (r.type === "Spread" && (r.side === "home" || r.side === "away")) {
+        const mine = r.side === "home" ? miss.home : miss.away, theirs = r.side === "home" ? miss.away : miss.home;
+        if (theirs) lines.push(["Opponent short-handed", "pos-t", theirs]);
+        if (mine) lines.push(["Pick short-handed", "neg-t", mine]);
+      } else {
+        for (const txt of [miss.away, miss.home]) if (txt) lines.push(["Missing players", "", txt]);
+      }
     }
     const t = r.type === "Spread" && M.spots ? M.spots.get(r.id) : null;
     const vsLine = r.method !== "Auto Model";

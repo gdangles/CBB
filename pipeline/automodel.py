@@ -19,6 +19,9 @@ Every run it:
                     TEAMS: how each team has done in the spot it's in today (as an underdog, on
                     the road, after a loss, against fast teams, ...), learned team by team. See
                     situations.py.
+                    PLAYERS: who sat out the team's last game (rotation players, weighted by their
+                    minutes and production), experience, size, depth and the top players' recent
+                    form. See players.py.
                     Each morning it tries Base and each of these added on, on past weeks, and
                     keeps the best; a bigger set must win by a margin to be used.
   3. LEARN          A ridge regression re-learns, from every finished game (last season too), how
@@ -39,7 +42,7 @@ from datetime import timedelta
 import numpy as np
 import pandas as pd
 
-from . import config, ml_data, situations
+from . import config, ml_data, players, situations
 
 HALF_LIFE_GAMES = 8       # a game this many games back counts half as much as the latest one
 PRIOR_GAMES = 3           # last season's profile counts like this many games at the start of a season
@@ -60,7 +63,9 @@ FEATURE_SETS = ("rest", "pace")   # extra feature groups features() builds by de
 # Each morning it tries these and keeps the one that did best on past weeks. A bigger set has to
 # beat the smaller one by MIN_GAIN (correlation) to be used, so noise alone can't switch one on.
 CANDIDATE_SETS = [("Base", ()), ("Rest", ("rest",)), ("Rest + Pace", ("rest", "pace")),
-                  ("Rest + Teams", ("rest", "teams"))]
+                  ("Rest + Teams", ("rest", "teams")),
+                  # PLAYERS: who's missing, experience, size, depth and player form (players.py)
+                  ("Rest + Players", ("rest", "players")), ("Rest + Teams + Players", ("rest", "teams", "players"))]
 MIN_GAIN = 0.002
 MIN_SCORE = 0.02          # and it has to show a real edge at all (totals don't yet, so they stay on Base)
 PAYOUT = 100 / 110
@@ -297,6 +302,8 @@ def features(G, P, sets=None):
         X.update(rest_features(P, TR, pace))
     if TR is not None and "pace" in sets and "pace" in ji:
         X.update(pace_features(P, TR, ji, eh, ea, total))
+    if "players" in sets and P.get("PLY") is not None:
+        X.update(P["PLY"]["X"])
     return pd.DataFrame(X, index=G.index)
 
 
@@ -392,6 +399,8 @@ def sigmoid(z):
 # Explanations
 # ----------------------------------------------------------------------
 GROUPS = [
+    ("ply_missing", "Missing players"), ("ply_exp", "Experience"), ("ply_height", "Size"),
+    ("ply_star", "Depth"), ("ply_bench", "Depth"), ("ply_form", "Player form"),
     ("rst_", "Rest"), ("pcx_", "Pace matchup"), ("tms_covers", "Bounce-back vs the line"), ("tms_", "Team situations"),
     ("offensiveRebound", "Offensive rebounding"), ("rebounds_offensive", "Offensive rebounding"),
     ("rebounds_defensive", "Defensive rebounding"), ("rebounds", "Rebounding"),
@@ -463,7 +472,7 @@ def load_log():
     return {}
 
 
-def run(G_methods, season, boxes):
+def run(G_methods, season, boxes, player_data=None):
     """Returns {"probs": {(game_id, kind): chance home covers / over hits}, "why", "why_all", "factors", "summary"}."""
     today = config.today_et()
     prev = season - 1
@@ -474,6 +483,14 @@ def run(G_methods, season, boxes):
     parts.append(Gc)
     G = pd.concat(parts, ignore_index=True).sort_values(["date", "game_id"]).reset_index(drop=True)
     P = profiles(boxes, G)
+    P["PLY"] = None
+    if player_data:
+        try:
+            P["PLY"] = players.build(G, player_data[0], player_data[1])
+        except Exception as e:                  # the other input sets still run if this breaks
+            import traceback
+            traceback.print_exc()
+            print(f"  Player inputs failed: {e!r}")
     base = features(G, P, ())
     spots = None
     try:
@@ -485,10 +502,14 @@ def run(G_methods, season, boxes):
         for name, sets in CANDIDATE_SETS:
             if "teams" in sets and spots is None:
                 continue
+            if "players" in sets and P["PLY"] is None:
+                continue
             Xdf = features(G, P, sets)
             if "teams" in sets:
                 use = ("tms_plays", "tms_covers") if kind == "spread" else ("tms_scoring",)
                 Xdf = Xdf.assign(**{c: spots["features"][c] for c in use})
+            if kind == "spread":                # both teams' player numbers added together only matter for totals
+                Xdf = Xdf.drop(columns=[c for c in Xdf.columns if c.startswith("ply_") and c.endswith("_sum")])
             Xsets[kind, name] = (Xdf.to_numpy(float), [group_of(c) for c in Xdf.columns])
     Y = targets(G)
     dates = G["date"].to_numpy()
@@ -575,5 +596,8 @@ def run(G_methods, season, boxes):
                 "plays": float(spots["features"]["tms_plays"][k]),
                 "note_plays": situations.facts(spots, k, "plays") if recent else "",
                 "note_covers": situations.facts(spots, k, "covers") if recent else ""}
+    player_notes = players.notes(G[this_season].reset_index(drop=True), None if P["PLY"] is None else {
+        k: (v[this_season] if isinstance(v, np.ndarray) else [x for x, keep in zip(v, this_season) if keep])
+        for k, v in P["PLY"].items() if k in ("miss_home", "miss_away")}, today)
     return {"probs": probs, "why": why, "why_all": why_all, "factors": pd.DataFrame(imp), "summary": info,
-            "team_spots": team_spots}
+            "team_spots": team_spots, "player_notes": player_notes}

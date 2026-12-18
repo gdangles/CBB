@@ -5,8 +5,9 @@ every morning.
 
 **How it works.** Every morning a GitHub Action runs `update.py`. It:
 
-1. pulls teams, ratings, every game and the betting lines from the
-   [CollegeBasketballData.com](https://collegebasketballdata.com) API (about 19 calls),
+1. pulls teams, ratings, every game, the betting lines, rosters and every player's box score from the
+   [CollegeBasketballData.com](https://collegebasketballdata.com) API (about 22 calls; the first run
+   after adding players also downloads past rosters and last season's player box scores once, ~40 calls),
 2. reads Torvik's game projections, which a small script on the Mac uploads (see below),
 3. grades yesterday's picks, re-learns the model and makes today's picks,
 4. writes the data the site reads (`site/data/*.json`) and publishes the site on GitHub Pages.
@@ -24,7 +25,9 @@ pipeline/
   situations.py        what each team does in certain spots (as an underdog, after a loss, ...), learned team by team
   travel.py            road-trip miles, from team_locations.csv (add a row there for a new D-I school)
   torvik.py            Torvik ratings + game projections (NAME_FIX maps Torvik names to ours)
-  rosters.py           rosters, refreshed weekly
+  rosters.py           rosters + each player's season stats, refreshed daily
+  players.py           player box scores, each player's first D-I season (so transfers keep their class),
+                       and the Auto Model's player inputs (missing players, experience, size, depth, form)
   config.py            settings (season, sportsbook order, ...)
 site/index.html        the website
 mac/torvik_uploader.py runs on the Mac: downloads Torvik's projections and uploads them
@@ -33,6 +36,8 @@ state/                 the model's memory, saved back to the repo after every ru
   games_log.csv        every game the engine has logged: projection, line, result
   model_params.json    what it has learned
   rosters.json         rosters (name, number, position, class, height)
+  player_history.json  each player's first season on any D-I roster, and height
+  ml/players_*.csv.gz  every player's line from every game
 .github/workflows/daily.yml   the schedule
 ```
 
@@ -46,7 +51,7 @@ state/                 the model's memory, saved back to the repo after every ru
    `https://<your-username>.github.io/<repo-name>/`.
 
 After that it runs every morning by itself. Use **Run workflow** any time you want a fresh
-update (each run uses about 19 API calls).
+update (each run uses about 22 API calls).
 
 ## Torvik uploader (on the Mac)
 

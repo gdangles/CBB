@@ -226,15 +226,15 @@ def consensus(probs):
 # ----------------------------------------------------------------------
 # Main loop
 # ----------------------------------------------------------------------
-def run(teams, schedule, log, torvik_games, boxes=None, season=None):
+def run(teams, schedule, log, torvik_games, boxes=None, season=None, player_data=None):
     today = config.today_et()
     d1 = set(teams["Team"].dropna())
     G = load_games(schedule, d1)
-    auto = {"probs": {}, "why": {}, "why_all": {}, "factors": pd.DataFrame(), "summary": {}, "team_spots": {}}
+    auto = {"probs": {}, "why": {}, "why_all": {}, "factors": pd.DataFrame(), "summary": {}, "team_spots": {}, "player_notes": {}}
     if boxes:
         try:
             from . import automodel
-            auto = automodel.run(G, season, boxes)
+            auto = automodel.run(G, season, boxes, player_data)
         except Exception as e:                  # the other methods still run if this breaks
             import traceback
             traceback.print_exc()
@@ -379,6 +379,7 @@ def run(teams, schedule, log, torvik_games, boxes=None, season=None):
     print_records(picks)
     return {"method_picks": picks, "method_factors": factors, "method_weights": weights,
             "team_spots": spot_table(auto.get("team_spots")),
+            "player_notes": note_table(auto.get("player_notes")),
             "auto_factors": auto["factors"], "auto_summary": auto["summary"]}
 
 
@@ -387,6 +388,12 @@ def spot_table(spots):
     return pd.DataFrame([{"GameID": i, "Plays": v["note_plays"], "Covers": v["note_covers"],
                           "Plays Net": round(v["plays"], 2), "Covers Net": round(v["covers"], 2)} for i, v in (spots or {}).items()
                          if v["note_plays"] or v["note_covers"]], columns=["GameID", "Plays", "Covers", "Plays Net", "Covers Net"])
+
+
+def note_table(notes):
+    """Rotation players who sat out each team's last game, for recent and upcoming games (players.py)."""
+    return pd.DataFrame([{"GameID": i, "Home": v["home"], "Away": v["away"]} for i, v in (notes or {}).items()],
+                        columns=["GameID", "Home", "Away"])
 
 
 def weight_table(wl, settings):

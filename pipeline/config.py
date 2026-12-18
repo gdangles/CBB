@@ -31,8 +31,7 @@ PREFERRED_PROVIDERS = ["DraftKings", "ESPN BET", "consensus", "Bovada"]
 # Line used for Spread Difference / O/U Difference: "open" or "close".
 ANALYSIS_LINE = "open"
 
-# Rosters change rarely; re-pull them from the API after this many days.
-ROSTER_MAX_AGE_DAYS = 7
+PLAYER_HISTORY_FILE = STATE / "player_history.json"   # each player's first D-I season (for classes)
 
 
 def today_et():
