@@ -19,8 +19,10 @@ Model inputs (named ply_*), each team's numbers from games played BEFORE the gam
     Experience       minutes-weighted years in D-I (from player_history.json, so transfers count)
     Size             minutes-weighted height
     Depth            how much of the scoring runs through the top player; how many minutes the
-                     bench plays
-    Player form      the top 3 players' last 3 games compared with their season averages
+                     bench plays; how productive the 6th-9th men are; how many players are in the
+                     rotation
+    Player form      the top 9 players' last 3 games compared with their season averages,
+                     weighted by their minutes (a 9th man counts less than a starter)
 """
 import json
 import re
@@ -40,6 +42,8 @@ MIN_TEAM_GAMES = 3         # a team needs this many games with player data befor
 ROTATION_MPG = 12          # "rotation player" = this many minutes a game or more ...
 ROTATION_SHARE = 0.4       # ... and played in at least this share of the team's games
 RECENT_GAMES = 6           # a missing player must have played in one of the team's last games before this
+ROTATION_SIZE = 9          # depth and form look at a team's top 9 players by minutes
+DEPTH_MPG = 10             # players averaging this much (and in 40% of games) count toward rotation size
 NOTE_DAYS = 14             # write "missing players" notes for games this recent (and upcoming)
 
 
@@ -346,10 +350,16 @@ def team_inputs(t, season, hist):
     top = by_min[:5]
     bench = 1 - sum(r[2] for r in top) / t.min_tot if t.min_tot else np.nan
     star = max((r[3] for r in rows), default=0) / t.pts_tot if t.pts_tot else np.nan
-    form = [np.mean(r[5]) - r[4] / r[1] for r in by_min[:3] if len(r[5]) >= 2]
+    rotation = by_min[:ROTATION_SIZE]
+    # bench production: the 6th-9th men's game score per team game (a bench that plays and produces)
+    bench_q = sum(r[4] for r in rotation[5:]) / t.n
+    rot_n = sum(1 for r in rows if r[2] / r[1] >= DEPTH_MPG and r[1] >= ROTATION_SHARE * t.n)
+    # form: each rotation player's last 3 games vs his season, weighted by his minutes per game
+    fw = [(r[2] / r[1], np.mean(r[5]) - r[4] / r[1]) for r in rotation if len(r[5]) >= 2]
+    form = sum(w * v for w, v in fw) / sum(w for w, _ in fw) if fw else 0.0
     vals = {"missing_val": miss_val, "missing_min": miss_min, "missing_n": float(len(missing)),
             "exp": s_exp / w_exp if w_exp else np.nan, "height": s_ht / w_ht if w_ht else np.nan,
-            "star": star, "bench": bench, "form": float(np.mean(form)) if form else 0.0}
+            "star": star, "bench": bench, "bench_q": bench_q, "rot_n": float(rot_n), "form": float(form)}
     return vals, missing
 
 
@@ -369,7 +379,7 @@ def build(G, pdata, hist):
     season_of = dict(zip(pg["date"], pg["season"]))
     season_of.update(dict(zip(G["date"], G["season"])))
     n = len(G)
-    keys = ["missing_val", "missing_min", "missing_n", "exp", "height", "star", "bench", "form"]
+    keys = ["missing_val", "missing_min", "missing_n", "exp", "height", "star", "bench", "bench_q", "rot_n", "form"]
     H = {k: np.full(n, np.nan) for k in keys}
     A = {k: np.full(n, np.nan) for k in keys}
     miss_h, miss_a = [None] * n, [None] * n
@@ -422,6 +432,8 @@ def build(G, pdata, hist):
         "ply_star": H["star"] - A["star"],
         "ply_bench": H["bench"] - A["bench"],
         "ply_bench_sum": H["bench"] + A["bench"],
+        "ply_bench_q": H["bench_q"] - A["bench_q"],
+        "ply_rotation": H["rot_n"] - A["rot_n"],
         "ply_form": H["form"] - A["form"],
         "ply_form_sum": H["form"] + A["form"],
     }

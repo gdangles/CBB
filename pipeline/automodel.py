@@ -400,7 +400,7 @@ def sigmoid(z):
 # ----------------------------------------------------------------------
 GROUPS = [
     ("ply_missing", "Missing players"), ("ply_exp", "Experience"), ("ply_height", "Size"),
-    ("ply_star", "Depth"), ("ply_bench", "Depth"), ("ply_form", "Player form"),
+    ("ply_star", "Depth"), ("ply_bench", "Depth"), ("ply_rotation", "Depth"), ("ply_form", "Player form"),
     ("rst_", "Rest"), ("pcx_", "Pace matchup"), ("tms_covers", "Bounce-back vs the line"), ("tms_", "Team situations"),
     ("offensiveRebound", "Offensive rebounding"), ("rebounds_offensive", "Offensive rebounding"),
     ("rebounds_defensive", "Defensive rebounding"), ("rebounds", "Rebounding"),
