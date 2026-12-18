@@ -40,7 +40,7 @@ def pull(season, teams, hist):
 
 
 def add_stats(players, stats):
-    """Attach each player's season stats; add anyone who has played but isn't on the roster file."""
+    """Attach each player's season stats; add any D-I player who has played but isn't on the roster file."""
     by_name = {}
     for (team, aid), st in stats.items():
         by_name.setdefault((team, P.norm_name(st["name"])), (aid, st))
@@ -55,8 +55,9 @@ def add_stats(players, stats):
         if st is not None:
             used.add(key)
             p["st"] = {k: v for k, v in st.items() if k != "name"}
+    d1 = {p["team"] for p in players}            # box scores also list non-D-I opponents' players; skip those
     for (team, aid), st in stats.items():
-        if (team, aid) not in used:
+        if (team, aid) not in used and team in d1:
             players.append({"team": team, "id": aid, "name": st["name"], "num": None, "pos": None, "cls": None,
                             "ht": None, "st": {k: v for k, v in st.items() if k != "name"}})
     return players
