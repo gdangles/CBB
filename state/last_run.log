@@ -1,45 +1,46 @@
-2026-12-22 11:42 ET
+2026-12-23 11:55 ET
 Pulling season 2026-27 ...
   ratings: Adj Net for 365 teams, SRS for 365
-  games: 11284 team-game rows (4801 with results), lines for 2216 games
+  games: 11284 team-game rows (4963 with results), lines for 2225 games
   365 teams across 32 conferences; best win / worst loss by SRS
-Torvik: 6074 games from barttorvik.com (downloaded Dec 22 11:41 AM); 5592 matched, 482 not on our schedule
+Torvik: direct download failed (2027_super_sked.json: download didn't return data (status 403))
+Torvik: 6074 games from the Mac uploader (downloaded Dec 23 11:53 AM); 5592 matched, 482 not on our schedule
   1146 games have a usable pre-game Torvik projection (downloaded before tip-off, at most 2 days ahead)
-    /games/teams 2026-12-17..2026-12-22: 542 rows, biggest call 542
-  Auto Model data: 4694 team-games this season, 11568 last season
-    /games/players 2026-12-18..2026-12-22: 5339 player-games, 1 calls, biggest call 490
-  Players: 59352 player-games this season (10182 players), 127499 last season
-Pick engine - Tue Dec 22: graded 48 newly finished games; 1106 graded in total (learned share 73%)
-  home court 3.64 pts, spread gap that comes true 0.08, total gap 0.10
+    /games/teams 2026-12-18..2026-12-23: 614 rows, biggest call 614
+  Auto Model data: 4852 team-games this season, 11568 last season
+    /games/players 2026-12-18..2026-12-23: 7250 player-games, 1 calls, biggest call 664
+  Players: 61263 player-games this season (10251 players), 127499 last season
+Pick engine - Wed Dec 23: graded 75 newly finished games; 1181 graded in total (learned share 75%)
+  home court 3.74 pts, spread gap that comes true 0.07, total gap 0.12
   pick record 36-43, units -10.27 (flagged picks tracked separately)
-    spread inputs Base         past-weeks correlation +0.0503
-    spread inputs Rest         past-weeks correlation +0.0549
-    spread inputs Rest + Pace  past-weeks correlation +0.0448
-    spread inputs Rest + Teams past-weeks correlation +0.0615
-    spread inputs Rest + Players past-weeks correlation +0.0538
-    spread inputs Rest + Teams + Players past-weeks correlation +0.0608
-  Auto Model spread: inputs Rest + Teams, 88 features, 6308 games to learn from, caution 0.1, past-weeks correlation +0.061
-    total inputs Base         past-weeks correlation +0.0072
-    total inputs Rest         past-weeks correlation +0.0097
-    total inputs Rest + Pace  past-weeks correlation +0.0098
-    total inputs Rest + Teams past-weeks correlation +0.0096
-    total inputs Rest + Players past-weeks correlation +0.0072
-    total inputs Rest + Teams + Players past-weeks correlation +0.0070
-  Auto Model total: inputs Base, 83 features, 6299 games to learn from, caution 0.003, past-weeks correlation +0.007
-Methods engine - Tue Dec 22: 5939 games, 2654 final; 1191 with logged model numbers, 1146 with Torvik numbers; trend weights: learned
+    spread inputs Base         past-weeks correlation +0.0483
+    spread inputs Rest         past-weeks correlation +0.0529
+    spread inputs Rest + Pace  past-weeks correlation +0.0429
+    spread inputs Rest + Teams past-weeks correlation +0.0589
+    spread inputs Rest + Players past-weeks correlation +0.0528
+    spread inputs Rest + Teams + Players past-weeks correlation +0.0592
+  Auto Model spread: inputs Rest + Teams, 88 features, 6383 games to learn from, caution 0.1, past-weeks correlation +0.059
+    total inputs Base         past-weeks correlation +0.0077
+    total inputs Rest         past-weeks correlation +0.0105
+    total inputs Rest + Pace  past-weeks correlation +0.0105
+    total inputs Rest + Teams past-weeks correlation +0.0105
+    total inputs Rest + Players past-weeks correlation +0.0081
+    total inputs Rest + Teams + Players past-weeks correlation +0.0080
+  Auto Model total: inputs Base, 83 features, 6374 games to learn from, caution 0.003, past-weeks correlation +0.008
+Methods engine - Wed Dec 23: 5939 games, 2741 final; 1191 with logged model numbers, 1146 with Torvik numbers; trend weights: learned
   records (picks that cleared the bar, graded at the closing line):
     Model           Spread    0-0    units +0.0
     Model           Total     0-0    units +0.0
-    Model + Trends  Spread  314-284  units +1.5
+    Model + Trends  Spread  317-292  units -3.8
     Model + Trends  Total    21-25   units -5.9
-    Trends          Spread  338-298  units +9.3
+    Trends          Spread  342-304  units +6.9
     Trends          Total    35-31   units +0.8
     Torvik          Spread   49-51   units -6.5
     Torvik          Total    42-42   units -3.8
-    Auto Model      Spread  303-242  units +33.5
+    Auto Model      Spread  306-249  units +29.2
     Auto Model      Total     0-0    units +0.0
-    Consensus       Spread  252-209  units +20.1
+    Consensus       Spread  253-217  units +13.0
     Consensus       Total    26-21   units +2.6
 Rosters: pulled 5583 players from the API; classes Fr 1861, So 1340, Jr 1003, Sr 862, Gr 517
-  Player stats: 5318 players with stats this season
-Wrote core.json (2.8 MB), methods.json (5.4 MB), rosters.json (1.5 MB) - 22 API calls, 55s
+  Player stats: 5335 players with stats this season
+Wrote core.json (2.8 MB), methods.json (5.4 MB), rosters.json (1.5 MB) - 22 API calls, 54s
