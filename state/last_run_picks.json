@@ -1,84 +1,10 @@
 {
- "2026-12-23": {
-  "Auto Model": {
-   "Spread": {
-    "games": 9,
-    "picks": 2,
-    "top_conf": 0.532
-   },
-   "Total": {
-    "games": 9,
-    "picks": 0,
-    "top_conf": 0.505
-   }
-  },
-  "Consensus": {
-   "Spread": {
-    "games": 9,
-    "picks": 1,
-    "top_conf": 0.551
-   },
-   "Total": {
-    "games": 9,
-    "picks": 0,
-    "top_conf": 0.51
-   }
-  },
-  "Model": {
-   "Spread": {
-    "games": 9,
-    "picks": 0,
-    "top_conf": 0.504
-   },
-   "Total": {
-    "games": 9,
-    "picks": 0,
-    "top_conf": 0.521
-   }
-  },
-  "Model + Trends": {
-   "Spread": {
-    "games": 9,
-    "picks": 1,
-    "top_conf": 0.549
-   },
-   "Total": {
-    "games": 9,
-    "picks": 0,
-    "top_conf": 0.517
-   }
-  },
-  "Torvik": {
-   "Spread": {
-    "games": 9,
-    "picks": 0,
-    "top_conf": 0.533
-   },
-   "Total": {
-    "games": 9,
-    "picks": 0,
-    "top_conf": 0.514
-   }
-  },
-  "Trends": {
-   "Spread": {
-    "games": 9,
-    "picks": 1,
-    "top_conf": 0.553
-   },
-   "Total": {
-    "games": 9,
-    "picks": 0,
-    "top_conf": 0.513
-   }
-  }
- },
  "season": {
   "Auto Model": {
    "Spread": {
-    "record": "306-249",
+    "record": "307-250",
     "pct": 0.551,
-    "units": 29.2,
+    "units": 29.1,
     "picks_per_day": 11.1
    },
    "Total": {
@@ -90,9 +16,9 @@
   },
   "Consensus": {
    "Spread": {
-    "record": "253-217",
-    "pct": 0.538,
-    "units": 13.0,
+    "record": "253-215",
+    "pct": 0.541,
+    "units": 15.0,
     "picks_per_day": 9.3
    },
    "Total": {
@@ -118,10 +44,10 @@
   },
   "Model + Trends": {
    "Spread": {
-    "record": "317-292",
-    "pct": 0.521,
-    "units": -3.8,
-    "picks_per_day": 13.1
+    "record": "317-288",
+    "pct": 0.524,
+    "units": 0.2,
+    "picks_per_day": 13.0
    },
    "Total": {
     "record": "21-25",
@@ -146,9 +72,9 @@
   },
   "Trends": {
    "Spread": {
-    "record": "342-304",
-    "pct": 0.529,
-    "units": 6.9,
+    "record": "343-302",
+    "pct": 0.532,
+    "units": 9.8,
     "picks_per_day": 12.8
    },
    "Total": {
