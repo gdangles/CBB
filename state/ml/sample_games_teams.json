@@ -1,144 +1,144 @@
 {
- "gameId": 378260,
+ "gameId": 376005,
  "season": 2027,
  "seasonLabel": "20262027",
  "seasonType": "regular",
  "tournament": null,
- "startDate": "2026-12-19T00:00:00.000Z",
+ "startDate": "2026-12-20T00:00:00.000Z",
  "startTimeTbd": false,
- "teamId": 78,
- "team": "Eastern Kentucky",
- "conference": "UAC",
+ "teamId": 751,
+ "team": "Montreat",
+ "conference": null,
  "teamSeed": null,
- "opponentId": 270,
- "opponent": "South Dakota State",
- "opponentConference": "Summit",
+ "opponentId": 81,
+ "opponent": "Elon",
+ "opponentConference": "CAA",
  "opponentSeed": null,
  "neutralSite": false,
- "isHome": true,
+ "isHome": false,
  "conferenceGame": false,
  "gameType": "STD",
  "notes": null,
  "gameMinutes": 40,
- "pace": 63.5,
+ "pace": 74.5,
  "teamStats": {
-  "possessions": 64,
-  "assists": 13,
-  "steals": 8,
-  "blocks": 4,
-  "trueShooting": 46.5,
-  "rating": 96.9,
-  "gameScore": 45.9,
+  "possessions": 74,
+  "assists": 11,
+  "steals": 12,
+  "blocks": 1,
+  "trueShooting": 38.1,
+  "rating": 75.7,
+  "gameScore": 28.4,
   "points": {
-   "total": 62,
+   "total": 56,
    "byPeriod": [
-    34,
-    28
+    20,
+    36
    ],
-   "largestLead": 8,
-   "fastBreak": 17,
-   "inPaint": 16,
-   "offTurnovers": 12
+   "largestLead": 0,
+   "fastBreak": 0,
+   "inPaint": 22,
+   "offTurnovers": 9
   },
   "twoPointFieldGoals": {
-   "made": 13,
-   "attempted": 27,
-   "pct": 48.1
+   "made": 14,
+   "attempted": 44,
+   "pct": 31.8
   },
   "threePointFieldGoals": {
-   "made": 10,
-   "attempted": 37,
+   "made": 6,
+   "attempted": 22,
    "pct": 27
   },
   "freeThrows": {
-   "made": 6,
-   "attempted": 6,
-   "pct": 100
+   "made": 10,
+   "attempted": 17,
+   "pct": 59
   },
   "fieldGoals": {
-   "made": 23,
-   "attempted": 64,
-   "pct": 36
+   "made": 20,
+   "attempted": 66,
+   "pct": 30
   },
   "turnovers": {
-   "total": 10,
+   "total": 9,
    "teamTotal": 0
   },
   "rebounds": {
-   "offensive": 14,
-   "defensive": 18,
-   "total": 32
+   "offensive": 8,
+   "defensive": 20,
+   "total": 28
   },
   "fouls": {
-   "total": 14,
+   "total": 24,
    "technical": 0,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 43.8,
-   "freeThrowRate": 9.4,
-   "turnoverRatio": 15.6,
-   "offensiveReboundPct": 43.8
+   "effectiveFieldGoalPct": 34.8,
+   "freeThrowRate": 25.8,
+   "turnoverRatio": 12.2,
+   "offensiveReboundPct": 28.6
   }
  },
  "opponentStats": {
-  "possessions": 63,
-  "assists": 13,
-  "steals": 6,
-  "blocks": 3,
-  "trueShooting": 59.1,
-  "rating": 109.5,
-  "gameScore": 55.09999999999998,
+  "possessions": 75,
+  "assists": 16,
+  "steals": 3,
+  "blocks": 4,
+  "trueShooting": 63.9,
+  "rating": 125.3,
+  "gameScore": 79.60000000000001,
   "points": {
-   "total": 69,
+   "total": 94,
    "byPeriod": [
-    39,
-    30
+    46,
+    48
    ],
-   "largestLead": 14,
-   "fastBreak": 17,
-   "inPaint": 20,
-   "offTurnovers": 10
+   "largestLead": 41,
+   "fastBreak": 23,
+   "inPaint": 48,
+   "offTurnovers": 9
   },
   "twoPointFieldGoals": {
-   "made": 12,
-   "attempted": 30,
-   "pct": 40
+   "made": 24,
+   "attempted": 40,
+   "pct": 60
   },
   "threePointFieldGoals": {
-   "made": 10,
-   "attempted": 20,
-   "pct": 50
+   "made": 9,
+   "attempted": 19,
+   "pct": 47
   },
   "freeThrows": {
-   "made": 15,
-   "attempted": 19,
-   "pct": 79
+   "made": 19,
+   "attempted": 33,
+   "pct": 58
   },
   "fieldGoals": {
-   "made": 22,
-   "attempted": 50,
-   "pct": 44
+   "made": 33,
+   "attempted": 59,
+   "pct": 56
   },
   "turnovers": {
-   "total": 14,
-   "teamTotal": 1
+   "total": 15,
+   "teamTotal": 0
   },
   "rebounds": {
-   "offensive": 11,
-   "defensive": 26,
-   "total": 37
+   "offensive": 16,
+   "defensive": 43,
+   "total": 59
   },
   "fouls": {
-   "total": 12,
+   "total": 17,
    "technical": 0,
    "flagrant": 0
   },
   "fourFactors": {
-   "effectiveFieldGoalPct": 54,
-   "freeThrowRate": 38,
-   "turnoverRatio": 22.2,
-   "offensiveReboundPct": 29.7
+   "effectiveFieldGoalPct": 63.6,
+   "freeThrowRate": 55.9,
+   "turnoverRatio": 20,
+   "offensiveReboundPct": 27.1
   }
  }
 }
