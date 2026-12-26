@@ -6,82 +6,22 @@
  "tournament": null,
  "startDate": "2026-12-20T00:00:00.000Z",
  "startTimeTbd": false,
- "teamId": 751,
- "team": "Montreat",
- "conference": null,
+ "teamId": 81,
+ "team": "Elon",
+ "conference": "CAA",
  "teamSeed": null,
- "opponentId": 81,
- "opponent": "Elon",
- "opponentConference": "CAA",
+ "opponentId": 751,
+ "opponent": "Montreat",
+ "opponentConference": null,
  "opponentSeed": null,
  "neutralSite": false,
- "isHome": false,
+ "isHome": true,
  "conferenceGame": false,
  "gameType": "STD",
  "notes": null,
  "gameMinutes": 40,
  "pace": 74.5,
  "teamStats": {
-  "possessions": 74,
-  "assists": 11,
-  "steals": 12,
-  "blocks": 1,
-  "trueShooting": 38.1,
-  "rating": 75.7,
-  "gameScore": 28.4,
-  "points": {
-   "total": 56,
-   "byPeriod": [
-    20,
-    36
-   ],
-   "largestLead": 0,
-   "fastBreak": 0,
-   "inPaint": 22,
-   "offTurnovers": 9
-  },
-  "twoPointFieldGoals": {
-   "made": 14,
-   "attempted": 44,
-   "pct": 31.8
-  },
-  "threePointFieldGoals": {
-   "made": 6,
-   "attempted": 22,
-   "pct": 27
-  },
-  "freeThrows": {
-   "made": 10,
-   "attempted": 17,
-   "pct": 59
-  },
-  "fieldGoals": {
-   "made": 20,
-   "attempted": 66,
-   "pct": 30
-  },
-  "turnovers": {
-   "total": 9,
-   "teamTotal": 0
-  },
-  "rebounds": {
-   "offensive": 8,
-   "defensive": 20,
-   "total": 28
-  },
-  "fouls": {
-   "total": 24,
-   "technical": 0,
-   "flagrant": 0
-  },
-  "fourFactors": {
-   "effectiveFieldGoalPct": 34.8,
-   "freeThrowRate": 25.8,
-   "turnoverRatio": 12.2,
-   "offensiveReboundPct": 28.6
-  }
- },
- "opponentStats": {
   "possessions": 75,
   "assists": 16,
   "steals": 3,
@@ -139,6 +79,66 @@
    "freeThrowRate": 55.9,
    "turnoverRatio": 20,
    "offensiveReboundPct": 27.1
+  }
+ },
+ "opponentStats": {
+  "possessions": 74,
+  "assists": 11,
+  "steals": 12,
+  "blocks": 1,
+  "trueShooting": 38.1,
+  "rating": 75.7,
+  "gameScore": 28.4,
+  "points": {
+   "total": 56,
+   "byPeriod": [
+    20,
+    36
+   ],
+   "largestLead": 0,
+   "fastBreak": 0,
+   "inPaint": 22,
+   "offTurnovers": 9
+  },
+  "twoPointFieldGoals": {
+   "made": 14,
+   "attempted": 44,
+   "pct": 31.8
+  },
+  "threePointFieldGoals": {
+   "made": 6,
+   "attempted": 22,
+   "pct": 27
+  },
+  "freeThrows": {
+   "made": 10,
+   "attempted": 17,
+   "pct": 59
+  },
+  "fieldGoals": {
+   "made": 20,
+   "attempted": 66,
+   "pct": 30
+  },
+  "turnovers": {
+   "total": 9,
+   "teamTotal": 0
+  },
+  "rebounds": {
+   "offensive": 8,
+   "defensive": 20,
+   "total": 28
+  },
+  "fouls": {
+   "total": 24,
+   "technical": 0,
+   "flagrant": 0
+  },
+  "fourFactors": {
+   "effectiveFieldGoalPct": 34.8,
+   "freeThrowRate": 25.8,
+   "turnoverRatio": 12.2,
+   "offensiveReboundPct": 28.6
   }
  }
 }
