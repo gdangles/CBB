@@ -1,11 +1,85 @@
 {
+ "2026-12-28": {
+  "Auto Model": {
+   "Spread": {
+    "games": 10,
+    "picks": 1,
+    "top_conf": 0.538
+   },
+   "Total": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.505
+   }
+  },
+  "Consensus": {
+   "Spread": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.533
+   },
+   "Total": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.507
+   }
+  },
+  "Model": {
+   "Spread": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.505
+   },
+   "Total": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.511
+   }
+  },
+  "Model + Trends": {
+   "Spread": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.538
+   },
+   "Total": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.513
+   }
+  },
+  "Torvik": {
+   "Spread": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.533
+   },
+   "Total": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.513
+   }
+  },
+  "Trends": {
+   "Spread": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.539
+   },
+   "Total": {
+    "games": 10,
+    "picks": 0,
+    "top_conf": 0.513
+   }
+  }
+ },
  "season": {
   "Auto Model": {
    "Spread": {
     "record": "307-250",
     "pct": 0.551,
     "units": 29.1,
-    "picks_per_day": 11.1
+    "picks_per_day": 10.9
    },
    "Total": {
     "record": "0-0",
@@ -19,7 +93,7 @@
     "record": "253-215",
     "pct": 0.541,
     "units": 15.0,
-    "picks_per_day": 9.3
+    "picks_per_day": 9.1
    },
    "Total": {
     "record": "26-21",
@@ -47,7 +121,7 @@
     "record": "318-288",
     "pct": 0.525,
     "units": 1.1,
-    "picks_per_day": 13.0
+    "picks_per_day": 12.7
    },
    "Total": {
     "record": "21-25",
@@ -61,13 +135,13 @@
     "record": "49-51",
     "pct": 0.49,
     "units": -6.5,
-    "picks_per_day": 3.9
+    "picks_per_day": 3.8
    },
    "Total": {
     "record": "42-42",
     "pct": 0.5,
     "units": -3.8,
-    "picks_per_day": 3.3
+    "picks_per_day": 3.1
    }
   },
   "Trends": {
@@ -75,7 +149,7 @@
     "record": "343-302",
     "pct": 0.532,
     "units": 9.8,
-    "picks_per_day": 12.8
+    "picks_per_day": 12.6
    },
    "Total": {
     "record": "35-31",
