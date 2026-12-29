@@ -1,158 +1,158 @@
 {
- "2026-12-28": {
-  "Auto Model": {
-   "Spread": {
-    "games": 11,
-    "picks": 1,
-    "top_conf": 0.541
-   },
-   "Total": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.505
-   }
-  },
-  "Consensus": {
-   "Spread": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.532
-   },
-   "Total": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.506
-   }
-  },
-  "Model": {
-   "Spread": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.505
-   },
-   "Total": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.513
-   }
-  },
-  "Model + Trends": {
-   "Spread": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.538
-   },
-   "Total": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.512
-   }
-  },
-  "Torvik": {
-   "Spread": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.539
-   },
-   "Total": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.51
-   }
-  },
-  "Trends": {
-   "Spread": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.539
-   },
-   "Total": {
-    "games": 11,
-    "picks": 0,
-    "top_conf": 0.515
-   }
-  }
- },
  "2026-12-29": {
   "Auto Model": {
    "Spread": {
-    "games": 36,
-    "picks": 7,
-    "top_conf": 0.538
+    "games": 55,
+    "picks": 9,
+    "top_conf": 0.537
    },
    "Total": {
-    "games": 36,
+    "games": 55,
     "picks": 0,
     "top_conf": 0.505
    }
   },
   "Consensus": {
    "Spread": {
-    "games": 36,
-    "picks": 0,
-    "top_conf": 0.538
+    "games": 55,
+    "picks": 1,
+    "top_conf": 0.549
    },
    "Total": {
-    "games": 36,
+    "games": 55,
     "picks": 0,
-    "top_conf": 0.512
+    "top_conf": 0.511
    }
   },
   "Model": {
    "Spread": {
-    "games": 36,
+    "games": 55,
     "picks": 0,
-    "top_conf": 0.505
+    "top_conf": 0.506
    },
    "Total": {
-    "games": 36,
+    "games": 55,
     "picks": 0,
     "top_conf": 0.519
    }
   },
   "Model + Trends": {
    "Spread": {
-    "games": 36,
-    "picks": 0,
-    "top_conf": 0.538
+    "games": 55,
+    "picks": 1,
+    "top_conf": 0.552
    },
    "Total": {
-    "games": 36,
+    "games": 55,
     "picks": 0,
-    "top_conf": 0.516
+    "top_conf": 0.523
    }
   },
   "Torvik": {
    "Spread": {
-    "games": 36,
+    "games": 55,
     "picks": 1,
-    "top_conf": 0.556
+    "top_conf": 0.55
    },
    "Total": {
-    "games": 36,
+    "games": 55,
     "picks": 0,
-    "top_conf": 0.518
+    "top_conf": 0.521
    }
   },
   "Trends": {
    "Spread": {
-    "games": 36,
-    "picks": 0,
-    "top_conf": 0.542
+    "games": 55,
+    "picks": 1,
+    "top_conf": 0.561
    },
    "Total": {
-    "games": 36,
+    "games": 55,
+    "picks": 0,
+    "top_conf": 0.516
+   }
+  }
+ },
+ "2026-12-30": {
+  "Auto Model": {
+   "Spread": {
+    "games": 28,
+    "picks": 7,
+    "top_conf": 0.535
+   },
+   "Total": {
+    "games": 28,
+    "picks": 0,
+    "top_conf": 0.505
+   }
+  },
+  "Consensus": {
+   "Spread": {
+    "games": 28,
+    "picks": 2,
+    "top_conf": 0.549
+   },
+   "Total": {
+    "games": 28,
+    "picks": 0,
+    "top_conf": 0.512
+   }
+  },
+  "Model": {
+   "Spread": {
+    "games": 28,
+    "picks": 0,
+    "top_conf": 0.506
+   },
+   "Total": {
+    "games": 28,
+    "picks": 0,
+    "top_conf": 0.519
+   }
+  },
+  "Model + Trends": {
+   "Spread": {
+    "games": 28,
+    "picks": 2,
+    "top_conf": 0.551
+   },
+   "Total": {
+    "games": 28,
+    "picks": 0,
+    "top_conf": 0.515
+   }
+  },
+  "Torvik": {
+   "Spread": {
+    "games": 28,
+    "picks": 0,
+    "top_conf": 0.536
+   },
+   "Total": {
+    "games": 28,
     "picks": 0,
     "top_conf": 0.517
+   }
+  },
+  "Trends": {
+   "Spread": {
+    "games": 28,
+    "picks": 4,
+    "top_conf": 0.561
+   },
+   "Total": {
+    "games": 28,
+    "picks": 0,
+    "top_conf": 0.516
    }
   }
  },
  "season": {
   "Auto Model": {
    "Spread": {
-    "record": "307-250",
-    "pct": 0.551,
-    "units": 29.1,
+    "record": "308-250",
+    "pct": 0.552,
+    "units": 30.0,
     "picks_per_day": 10.8
    },
    "Total": {
@@ -167,7 +167,7 @@
     "record": "253-215",
     "pct": 0.541,
     "units": 15.0,
-    "picks_per_day": 8.9
+    "picks_per_day": 8.8
    },
    "Total": {
     "record": "26-21",
@@ -192,10 +192,10 @@
   },
   "Model + Trends": {
    "Spread": {
-    "record": "317-290",
-    "pct": 0.522,
-    "units": -1.8,
-    "picks_per_day": 12.5
+    "record": "318-289",
+    "pct": 0.524,
+    "units": 0.1,
+    "picks_per_day": 12.3
    },
    "Total": {
     "record": "21-25",
@@ -209,27 +209,27 @@
     "record": "49-51",
     "pct": 0.49,
     "units": -6.5,
-    "picks_per_day": 3.7
+    "picks_per_day": 3.6
    },
    "Total": {
     "record": "42-42",
     "pct": 0.5,
     "units": -3.8,
-    "picks_per_day": 3.0
+    "picks_per_day": 2.9
    }
   },
   "Trends": {
    "Spread": {
-    "record": "344-302",
-    "pct": 0.533,
-    "units": 10.7,
-    "picks_per_day": 12.3
+    "record": "344-303",
+    "pct": 0.532,
+    "units": 9.7,
+    "picks_per_day": 12.2
    },
    "Total": {
     "record": "35-31",
     "pct": 0.53,
     "units": 0.8,
-    "picks_per_day": 1.3
+    "picks_per_day": 1.2
    }
   }
  }
